@@ -154,7 +154,11 @@ Só acontecem **depois** de o resgatador ser aceite. Cada um tem uma
 probabilidade em `config.py` (`PROB_DESISTE`, `PROB_NAO_APARECE`,
 `PROB_FALHA_CAIXA`), que cada resgatador pode ter diferente no cenário. Cada
 resgatador sorteia com o seu próprio gerador aleatório, com seed derivada de
-`SEED` e do nome: **a mesma seed dá os mesmos imprevistos**.
+`SEED` e do nome: com a mesma seed, cada resgatador tira **a mesma sequência** de
+sorteios. Mas qual lote apanha qual sorteio depende da ordem em que as
+mensagens chegam, que varia um pouco entre corridas. Por isso, duas corridas com
+a mesma seed podem dar números diferentes, e os cenários devem ser comparados
+pela **média de várias corridas**.
 
 | Imprevisto | O que o resgatador faz | Como o doador percebe |
 |---|---|---|
@@ -165,18 +169,27 @@ resgatador sorteia com o seu próprio gerador aleatório, com seed derivada de
 ### Nova tentativa (regra OL2)
 
 Quando o transporte falha, o doador (restaurante ou armazém, o código é o mesmo
-em `doador.py`) volta a lançar o `ContratarResgate`:
+em `doador.py`) decide pelo **motivo da falha** se ainda faz sentido tentar.
+**Não há um número fixo de tentativas:** o limite é a validade do lote.
 
-- até `MAX_TENTATIVAS_RESGATE` (3) vezes, com `PAUSA_ENTRE_TENTATIVAS_MIN` (20 min) entre elas, o tempo de alguém ficar livre;
-- só enquanto o lote estiver dentro da validade; se vencer, é **descartado**;
-- a **reserva do destino mantém-se** durante as tentativas e só é cancelada quando o doador desiste.
+| O que aconteceu | O que o doador faz | Porquê |
+|---|---|---|
+| Entrega confirmada | Fim (`lote_entregue`, com o número de tentativas) | |
+| O escolhido desistiu ou não apareceu | **Nova tentativa já** | Outros resgatadores podem estar livres agora |
+| Ninguém pôde levar, e **algum** recusou por `ocupado` | **Espera** `PAUSA_SE_OCUPADOS_MIN` (20 min) e tenta de novo | É temporário: alguém vai ficar livre |
+| Ninguém pôde levar, e **todos** por motivo permanente (capacidade, sem caixa, viagem longa demais para frio, chegaria vencido) | **Desiste já** (`transporte_abandonado`) | Esperar não muda nada e só prenderia a reserva do destino |
+| Recusado na inspeção (frio partido) | **Desiste**: o lote é descartado | O alimento já não é seguro |
+| O lote venceu enquanto se tentava | Descartado | Fim da regra OL2 ("enquanto o lote for seguro") |
 
-| Resultado da tentativa | O que acontece |
-|---|---|
-| Entrega confirmada | Fim (`lote_entregue`, com o número de tentativas) |
-| Ninguém pôde levar, desistência, no-show | Nova tentativa |
-| Recusado na inspeção (frio partido) | **Sem nova tentativa**: o alimento já não é seguro e é descartado |
-| Esgotou as tentativas | No restaurante, o lote perde-se (`lote_perdido`). No armazém, fica em estoque e volta a ser oferecido no próximo ciclo |
+Quando desiste, o doador cancela a reserva do destino (ver abaixo). No
+restaurante, a parte perde-se (`lote_perdido`). No armazém, o item fica em
+estoque e volta a ser oferecido no ciclo seguinte, talvez a uma ONG mais perto.
+
+**A reserva do destino.** Quando uma ONG (ou o armazém) aceita uma oferta, separa
+logo esses kg no seu espaço livre, para não prometer o mesmo espaço a outro
+doador enquanto o lote não chega (regra OS2). A reserva desfaz-se quando o lote
+chega (passa a recebido) ou quando o doador desiste e envia um `cancel`. Durante
+as novas tentativas, a ONG continua a guardar esse espaço para o lote.
 
 ### Reputação local (regra OL3)
 

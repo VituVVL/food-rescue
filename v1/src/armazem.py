@@ -297,7 +297,9 @@ class ArmazemAgent(Agent):
                 resultado = await self.contratar_resgate({**oferta, "kg": destino["kg"]},
                                                          destino, "ong")
                 # "entregue" ou "descartado": os kg saíram do armazém (o descarte
-                # já ficou registado em doador.py). "perdido": nunca saíram.
+                # já ficou registado em doador.py). "perdido": nenhum resgatador
+                # consegue fazer esta viagem; o item fica e volta a ser oferecido
+                # no próximo ciclo (talvez a uma ONG mais perto).
                 if resultado in ("entregue", "descartado"):
                     a.tirar_do_estoque(item_id, destino["kg"])
             finally:

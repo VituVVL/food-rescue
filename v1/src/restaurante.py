@@ -104,4 +104,4 @@ class RestauranteAgent(Agent):
             for parte, destino, tipo in partes:
                 if await self.contratar_resgate(parte, destino, tipo) == "perdido":
                     registar(a.nome, "lote_perdido", parte["id"], kg=parte["kg"],
-                             motivo="sem transporte; fica no restaurante e estraga")
+                             motivo="nenhum resgatador consegue levar; fica no restaurante e estraga")

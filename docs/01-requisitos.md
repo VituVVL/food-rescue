@@ -342,15 +342,23 @@ versão da Fatia 3, mas **nada se perdeu**: as quatro alterações já lá estav
 #### Imprevistos
 
 - **Antes:** nada falhava por acaso. Um resgatador aceite entregava sempre.
-- **Agora:** depois de aceite, o resgatador pode **desistir** (avisa com `failure`), **não aparecer** (deixa de responder) ou ter a **caixa térmica a falhar** (o lote de frio chega quente e é recusado na inspeção). As probabilidades estão em `config.py` (10%, 5% e 5% por omissão) e podem ser diferentes por resgatador. Uma **seed** fixa torna cada corrida reprodutível.
+- **Agora:** depois de aceite, o resgatador pode **desistir** (avisa com `failure`), **não aparecer** (deixa de responder) ou ter a **caixa térmica a falhar** (o lote de frio chega quente e é recusado na inspeção). As probabilidades estão em `config.py` (10%, 5% e 5% por omissão) e podem ser diferentes por resgatador. Com uma **seed** fixa, cada resgatador tira sempre a mesma sequência de sorteios. Mas qual lote apanha qual sorteio depende da ordem das mensagens, que varia entre corridas: a mesma seed **não** garante a mesma corrida (numa corrida com a seed 42 houve 20 kg descartados e noutra 0). Os cenários devem ser comparados pela média de várias corridas.
 - **Porquê:** sem falhas não há nada para a regra OL2 e para a reputação mostrarem. Os imprevistos só acontecem depois do `accept`, porque recusar um `cfp` não é um imprevisto: é uma resposta legítima.
 
 #### Nova tentativa (regra OL2)
 
 - **Antes:** se o transporte falhava, o doador cancelava e a parte perdia-se. No cenário de demonstração perdiam-se 35 kg (70% de resgate).
-- **Agora:** o doador volta a lançar o `ContratarResgate` até 3 vezes, com 20 min entre tentativas, enquanto o lote estiver na validade. A reserva do destino mantém-se. Um lote recusado por **frio partido não tem nova tentativa**: já não é seguro e é descartado. No armazém, um item que esgota as tentativas fica em estoque e volta a ser oferecido.
-- **Resultado:** o mesmo cenário, **com os imprevistos ligados**, passou a 100% de resgate em duas seeds (42 e 7). Todas as falhas de transporte foram recuperadas numa nova tentativa.
-- **Porquê:** é a regra OL2 ("uma falha de transporte leva sempre a uma nova tentativa, enquanto o lote for seguro"). A pausa de 20 min é o tempo de uma viagem: com 10 min, as 3 tentativas aconteciam antes de alguém ficar livre.
+- **Primeira versão (17/11, de manhã):** o doador relançava o `ContratarResgate` **até 3 vezes, sempre com 20 min de pausa**, enquanto o lote estivesse na validade. A reserva do destino mantinha-se (a ONG continuava a guardar o espaço para o lote). Um lote recusado por **frio partido não tinha nova tentativa**: já não é seguro e é descartado.
+- **Problemas que o grupo apontou:** (1) esperar 20 min não faz sentido quando o escolhido desistiu, porque outros podem estar livres na hora; (2) o limite de 3 era arbitrário (porquê 3 e não 4?); (3) no armazém, o limite era decorativo: o item voltava ao estoque e ganhava mais 3 tentativas no ciclo seguinte. A regra OL2 diz "enquanto o lote for seguro", não "até 3 vezes".
+- **Agora (17/11, à tarde):** sem número fixo de tentativas. O doador decide pelo **motivo da falha**:
+  - o escolhido desistiu ou não apareceu → **nova tentativa já**;
+  - ninguém pôde levar, mas algum estava `ocupado` → **espera 20 min** (o tempo de uma viagem) e tenta de novo, porque é temporário;
+  - ninguém pôde levar, todos por motivo permanente (capacidade, sem caixa, viagem longa demais para frio, chegaria vencido) → **desiste já** e cancela a reserva, porque esperar não muda nada e só prenderia o espaço da ONG;
+  - frio partido na entrega → descartado; lote vencido → descartado.
+  
+  O limite passa a ser a **validade do lote**, mais a viabilidade que os próprios resgatadores avaliam: quando nenhum consegue entregar a tempo, todos recusam por motivo permanente e o doador desiste.
+- **Testes:** o carro desiste → nova tentativa no mesmo instante, entregue na 2.ª; só bicicletas para um congelado longe → desiste na hora e o abrigo liberta a reserva; todos ocupados → espera e tenta até alguém ficar livre. O cenário de demonstração, com os imprevistos ligados, ficou entre 83% e 100% de resgate (contra 70% sem a regra OL2), e todas as falhas de transporte foram recuperadas.
+- **Porquê:** é a leitura literal da regra OL2, sem números arbitrários, e cada decisão tem uma razão que se explica na defesa.
 
 #### Reputação local (regra OL3)
 

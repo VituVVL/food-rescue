@@ -12,10 +12,11 @@ volta a oferecer o estoque, faz de doador (decisão D6: reaproveitar o
 ContratarResgate em vez de criar um protocolo de retirada).
 
 Fatia 4:
-  - Nova tentativa (regra OL2): se o transporte falhar (ninguém pode levar, o
-    resgatador desiste ou não aparece), o doador volta a lançar o
-    ContratarResgate, até MAX_TENTATIVAS_RESGATE vezes, enquanto o lote estiver
-    dentro da validade. A reserva do destino mantém-se durante as tentativas.
+  - Nova tentativa (regra OL2): se o transporte falhar, o doador volta a lançar
+    o ContratarResgate enquanto fizer sentido (ver contratar_resgate): já, se o
+    escolhido falhou; depois de uma pausa, se estavam todos ocupados; nunca, se
+    ninguém consegue fazer a viagem. O limite é a validade do lote, não um
+    número fixo de tentativas. A reserva do destino mantém-se entretanto.
   - Reputação local (regra OL3): o doador conta, por resgatador, as entregas
     cumpridas e as falhas DEPOIS de aceitar. As recusas ao cfp não contam: são
     respostas legítimas, antes de qualquer compromisso.
@@ -25,8 +26,7 @@ from __future__ import annotations
 from spade.behaviour import OneShotBehaviour
 
 from . import mensagens as M
-from .config import (ESCALA_S, MAX_TENTATIVAS_RESGATE, PAUSA_ENTRE_TENTATIVAS_MIN,
-                     PRAZO_RESPOSTAS_S, distancia)
+from .config import ESCALA_S, PAUSA_SE_OCUPADOS_MIN, PRAZO_RESPOSTAS_S, distancia
 from .registo import agora_min, registar
 
 
@@ -121,15 +121,29 @@ class ConduzirLote(OneShotBehaviour):
     # ---- ContratarResgate com nova tentativa (OL2) ---------------------------
     async def contratar_resgate(self, lote: dict, destino: dict, tipo_destino: str) -> str:
         """
-        Leva `lote` (já com os kg certos) até `destino`. Devolve:
+        Leva `lote` (já com os kg certos) até `destino`. Regra OL2: tenta de novo
+        enquanto fizer sentido, e não um número fixo de vezes:
+
+          - o resgatador escolhido desistiu ou não apareceu -> nova tentativa JÁ
+            (outros podem estar livres agora);
+          - ninguém pôde levar, mas algum estava "ocupado"  -> espera
+            PAUSA_SE_OCUPADOS_MIN e tenta de novo (é temporário);
+          - ninguém pôde levar e todos por motivo permanente (capacidade, sem
+            caixa, viagem longa demais para frio, chegaria vencido) -> desiste
+            já: esperar não muda nada e só prenderia a reserva do destino;
+          - o lote venceu -> descartado.
+
+        Devolve:
           "entregue"    o destino confirmou
-          "descartado"  o lote chegou estragado (frio partido) ou passou da validade
-          "perdido"     esgotaram-se as tentativas (quem chama decide o que isso
-                        significa: no restaurante perde-se; no armazém fica em estoque)
+          "descartado"  o lote chegou estragado (frio partido) ou venceu
+          "perdido"     nenhum resgatador consegue fazer esta viagem (quem chama
+                        decide: no restaurante perde-se; no armazém fica em estoque)
         Em "descartado" e "perdido", a reserva do destino é cancelada.
         """
         a = self.agent
-        for tentativa in range(1, MAX_TENTATIVAS_RESGATE + 1):
+        tentativa = 0
+        while True:
+            tentativa += 1
             if agora_min() > lote["criado_min"] + lote["validade_min"]:
                 registar(a.nome, "lote_descartado", lote["id"], kg=lote["kg"],
                          motivo="validade expirada antes do transporte")
@@ -151,19 +165,26 @@ class ConduzirLote(OneShotBehaviour):
                          motivo=f"recusado na entrega: {motivo}")
                 await self.cancelar_oferta(destino["jid"], lote["id"])
                 return "descartado"
-            registar(a.nome, "entrega_falhou", lote["id"], motivo=motivo, tentativa=tentativa)
-            if tentativa < MAX_TENTATIVAS_RESGATE:
-                await M.dormir_minutos(PAUSA_ENTRE_TENTATIVAS_MIN)
+            if resultado == "impossivel":
+                registar(a.nome, "transporte_abandonado", lote["id"], kg=lote["kg"],
+                         motivo=motivo, tentativas=tentativa)
+                await self.cancelar_oferta(destino["jid"], lote["id"])
+                return "perdido"
 
-        registar(a.nome, "transporte_abandonado", lote["id"], kg=lote["kg"],
-                 motivo=f"{MAX_TENTATIVAS_RESGATE} tentativas sem transporte")
-        await self.cancelar_oferta(destino["jid"], lote["id"])
-        return "perdido"
+            registar(a.nome, "entrega_falhou", lote["id"], motivo=motivo, tentativa=tentativa)
+            if resultado == "esperar":
+                await M.dormir_minutos(PAUSA_SE_OCUPADOS_MIN)
+            # resultado == "falhou": o escolhido falhou; tenta já com os outros.
 
     async def _uma_tentativa(self, lote: dict, destino: dict) -> tuple[str, str | None]:
         """
         Uma ronda de Contract Net e a espera pelo resultado. Devolve
-        (resultado, motivo), com resultado em: confirmada, recusada, falhou.
+        (resultado, motivo), com resultado em:
+          confirmada  entregue
+          recusada    recusado na inspeção do destino
+          falhou      o escolhido desistiu ou não apareceu (tentar já)
+          esperar     ninguém pôde levar, mas algum estava ocupado (tentar depois)
+          impossivel  ninguém pôde levar, todos por motivo permanente (desistir)
         """
         a = self.agent
         for jid in a.resgatadores:
@@ -174,14 +195,20 @@ class ConduzirLote(OneShotBehaviour):
                                               PRAZO_RESPOSTAS_S, performativas={"propose", "refuse"})
         propostas = [{"jid": M.quem(r), "tempo_min": M.conteudo(r)["tempo_min"]}
                      for r in respostas if M.performativa(r) == "propose"]
+        recusas = [M.conteudo(r).get("motivo") for r in respostas if M.performativa(r) == "refuse"]
         escolhido = escolher_resgatador(propostas, a.reputacao)
         for p in propostas:
             perf = "accept-proposal" if p is escolhido else "reject-proposal"
             await self.send(M.criar(p["jid"], perf, "resgate", lote["id"], {}))
 
         if escolhido is None:
-            registar(a.nome, "sem_resgatador", lote["id"], motivo="ninguém pôde levar", kg=lote["kg"])
-            return "falhou", "sem resgatador"
+            motivos = ", ".join(sorted(set(recusas))) or "sem resposta"
+            registar(a.nome, "sem_resgatador", lote["id"], kg=lote["kg"], recusas=motivos)
+            # Só vale a pena esperar se o impedimento for temporário: alguém
+            # ocupado (ou ninguém respondeu, e não sabemos porquê).
+            if "ocupado" in recusas or not recusas:
+                return "esperar", "todos ocupados"
+            return "impossivel", f"nenhum resgatador consegue fazer esta viagem ({motivos})"
         registar(a.nome, "resgatador_escolhido", lote["id"], resgatador=escolhido["jid"],
                  tempo_min=escolhido["tempo_min"],
                  reputacao=round(reputacao(a.reputacao, escolhido["jid"]), 2))

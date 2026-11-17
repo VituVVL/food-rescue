@@ -46,15 +46,16 @@ CICLO_ESTOQUE_MIN = 60          # de quanto em quanto tempo o armazém controla 
 # Probabilidade de cada imprevisto num transporte JÁ ACEITE (as recusas ao cfp
 # não são imprevistos: são respostas legítimas). Cada resgatador pode ter os
 # seus próprios valores no cenário (chaves com o mesmo nome em RESGATADORES).
-SEED = 42                       # mesma seed = mesmos imprevistos (reprodutível)
+SEED = 42                       # mesma sequência de sorteios por resgatador (ver README)
 PROB_DESISTE = 0.10             # aceita e depois desiste (avisa com failure)
 PROB_NAO_APARECE = 0.05         # aceita e não aparece (não responde mais)
 PROB_FALHA_CAIXA = 0.05         # a caixa térmica falha no caminho: o lote de frio chega quente
 
-# Regra OL2: uma falha de transporte leva a nova tentativa enquanto o lote for seguro.
-MAX_TENTATIVAS_RESGATE = 3      # tentativas de ContratarResgate por lote (ou parte)
-PAUSA_ENTRE_TENTATIVAS_MIN = 20 # espera antes de tentar de novo (≈ uma viagem: dá
-                                # tempo a algum resgatador de ficar livre)
+# Regra OL2: uma falha de transporte leva a nova tentativa enquanto o lote for
+# seguro. Não há número fixo de tentativas: se o escolhido falhou, tenta-se já;
+# se estavam todos ocupados, espera-se isto; se ninguém consegue fazer a viagem
+# (capacidade, caixa, frio, validade), desiste-se logo. O limite é a validade.
+PAUSA_SE_OCUPADOS_MIN = 20      # ≈ uma viagem: dá tempo a alguém de ficar livre
 
 # Reputação local (regra OL3): cada doador conta, por resgatador, as entregas
 # cumpridas e as falhas DEPOIS de aceitar. Na escolha, o tempo proposto é
