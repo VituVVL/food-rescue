@@ -8,8 +8,8 @@ Net). Para cada lote faz, em ordem:
   2. AnunciarOferta do excedente ao armazém -> o armazém guarda o que couber
   3. ContratarResgate para cada parte       -> um resgatador leva cada parte
 
-Não há ninguém a mandar: o restaurante só fala com quem conhece (as ONGs dentro
-de RAIO_DOADOR_KM e os armazéns), e cada um responde ou recusa por conta própria.
+Não há ninguém a mandar: o restaurante só fala com quem conhece
+(todos os receptores e armazéns), e cada um responde ou recusa por conta própria.
 O código das conversas está em doador.py (é o mesmo que o armazém usa).
 """
 from __future__ import annotations

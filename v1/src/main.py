@@ -49,15 +49,16 @@ async def main():
         restaurantes_ativos[0] -= 1
 
     # --- criar os agentes ----------------------------------------------------
-    ongs = [OngAgent(jid(d["nome"]), C.SENHA, d["pos"], d["categorias"], d["necessidade_kg"])
+    ongs = [OngAgent(jid(d["nome"]), C.SENHA, d["pos"], d["categorias"], d["necessidade_kg"],
+                     d.get("consumo_kg_h", 0))
             for d in C.ONGS]
     resgatadores = [ResgatadorAgent(jid(d["nome"]), C.SENHA, d["pos"], d["capacidade_kg"],
                                     d["caixa_termica"], d["velocidade_km_min"])
                     for d in C.RESGATADORES]
 
     # Cada agente só conhece os pares que lhe passamos aqui (não há diretório
-    # central). O armazém conhece todos os receptores; um restaurante só os que
-    # estão dentro de RAIO_DOADOR_KM.
+    # central). Numa cidade todos se conhecem; o que limita é a viabilidade de
+    # cada viagem, que o resgatador avalia (ver resgatador.py).
     resgatadores_conhecidos = [str(r.jid) for r in resgatadores]
     todas_ongs = [(str(o.jid), o.pos) for o in ongs]
     armazens = [ArmazemAgent(jid(d["nome"]), C.SENHA, d["pos"], d["zonas"], d["operadores"],
@@ -65,24 +66,24 @@ async def main():
                 for d in C.ARMAZENS]
     armazens_conhecidos = [(str(a.jid), a.pos) for a in armazens]
 
-    restaurantes = []
-    for d in C.RESTAURANTES:
-        perto = [(j, p) for j, p in todas_ongs if C.distancia(d["pos"], p) <= C.RAIO_DOADOR_KM]
-        restaurantes.append(RestauranteAgent(jid(d["nome"]), C.SENHA, d["pos"], perto,
-                                             resgatadores_conhecidos, armazens_conhecidos,
-                                             C.LOTES, contar_restaurante))
+    restaurantes = [RestauranteAgent(jid(d["nome"]), C.SENHA, d["pos"], todas_ongs,
+                                     resgatadores_conhecidos, armazens_conhecidos,
+                                     C.LOTES, contar_restaurante)
+                    for d in C.RESTAURANTES]
 
     # --- arrancar: primeiro quem responde, por fim quem inicia ---------------
     todos = ongs + resgatadores + armazens + restaurantes
     for a in todos:
         await a.start(auto_register=True)
+    registo.reiniciar_relogio()          # o tempo simulado começa agora
     print(f"{len(todos)} agentes a correr.\n", flush=True)
 
     # --- esperar o fim ------------------------------------------------------
-    # A corrida acaba quando todos os restaurantes terminaram os seus lotes E
-    # os armazéns já não têm nada em andamento (receções, envios, estoque novo).
+    # A corrida acaba ao fim de DURACAO_SIMULACAO_MIN, ou antes, se todos os
+    # restaurantes terminaram os seus lotes E os armazéns estão vazios e parados.
     async def fim():
-        while not (restaurantes_ativos[0] == 0 and all(a.ocioso() for a in armazens)):
+        while registo.agora_min() < C.DURACAO_SIMULACAO_MIN and not (
+                restaurantes_ativos[0] == 0 and all(a.ocioso() for a in armazens)):
             await asyncio.sleep(0.5)
     try:
         await asyncio.wait_for(fim(), timeout=TEMPO_MAXIMO_S)

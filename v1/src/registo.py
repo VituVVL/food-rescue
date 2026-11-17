@@ -18,6 +18,12 @@ EVENTOS: list[dict] = []
 _inicio = time.monotonic()
 
 
+def reiniciar_relogio() -> None:
+    """Põe o relógio a zero (chamado quando os agentes acabam de arrancar)."""
+    global _inicio
+    _inicio = time.monotonic()
+
+
 def agora_min() -> float:
     """Relógio simulado: minutos desde o início da corrida (ver ESCALA_S)."""
     from .config import ESCALA_S

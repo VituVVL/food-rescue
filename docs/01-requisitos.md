@@ -188,7 +188,8 @@ O enunciado pede pelo menos 3 cenários contrastantes. S4 é um extra.
 > **Fechadas em 13/11/2026.** Linha geral, sugerida pelo professor: primeiro um
 > trabalho **simples, mas completo e coerente**; os detalhes só entram depois de o
 > ecossistema funcionar. D6, D7 e D8 estão fechadas como se descreve abaixo. As
-> outras seguem a proposta.
+> outras seguem a proposta. O histórico completo (o que mudou, como era antes,
+> como ficou e porquê) está em 1.9.1 a 1.9.5, logo a seguir à tabela.
 
 | # | Questão | Proposta | Alternativa | Porquê a proposta |
 |---|---|---|---|---|
@@ -200,6 +201,141 @@ O enunciado pede pelo menos 3 cenários contrastantes. S4 é um extra.
 | D6 | Do armazém ao receptor, quem transporta | ✅ **Decidido:** um resgatador, via o mesmo `ContratarResgate` (o armazém faz de doador) | O receptor retira por conta própria | Menos código: reaproveita um protocolo |
 | D7 | Operadores | ✅ **Decidido:** não são agentes. OPERADOR é um papel desempenhado pelo agente Armazém, com N operadores internos (cada um com as funções que sabe fazer) e uma duração por tarefa | Agentes que pegam tarefas de um quadro (extra, se houver tempo) | Em Gaia, papel ≠ agente. Mantém o gargalo de S2 sem um protocolo a mais |
 | D8 | Reputação | ✅ **Decidido:** fica, mas local a cada agente; sem troca de testemunhos (o professor citou-a) | Troca de testemunhos (extra) | Mantém o modelo pequeno |
+| D9 | Autonomia da caixa térmica | ⚠️ Em aberto: hoje é o mesmo `LIMITE_FORA_DO_FRIO_MIN` (60 min) que limita a doca do armazém. Proposta: um valor por veículo (geleira 60 min; carrinha refrigerada sem limite) | Manter um valor único | Mais fiel, e é uma linha por veículo em `config.py` |
+| D10 | Como o armazém sabe quando oferecer o estoque | ⚠️ Em aberto: hoje oferece tudo a cada ciclo e cada ONG decide (recusas repetidas no log). Proposta: `AnunciarNecessidade` (P1) mínimo: a ONG avisa o armazém quando volta a ter espaço | Manter a oferta periódica | Orientado a eventos, menos mensagens, e implementa um protocolo que já está no modelo |
+| D11 | Lotes perdidos por falta de resgatador livre (35 kg no cenário de demonstração) | ⚠️ Fatia 4: nova tentativa (regra OL2) | — | É a regra OL2, já adotada |
+
+### 1.9.1 Linha do tempo
+
+| Data | Quem | O quê |
+|---|---|---|
+| 10/10 | Victor | Versão inicial (`v0/`): protótipo para explorar o SPADE |
+| 16/10 | Victor | Requisitos, análise Gaia e proposta FIPA (`docs/01` a `03`) |
+| 23/10 | Victor | Guia v1: o modelo do grupo, mais simples que o v0 |
+| 05/11 | Victor | **Fatia 1**: restaurante → ONG → resgatador em SPADE; docs atualizados para o armazém único |
+| 09/11 | Joe | **Fatia 2**: armazém passivo e atribuição parcial de lotes (PR #2) |
+| 13/11 | Grupo | Decisões D6, D7 e D8 fechadas; regras organizacionais adotadas |
+| 13/11 | Victor | **Fatia 3**: operadores internos, doca, controlo de validade, reoferta do estoque |
+| 13/11 | Rodrigo | Ajustes pequenos ao armazém (absorvidos pela Fatia 3, ver 1.9.4) |
+| 13/11 | Victor | Descarte na doca passa a ser imediato ao fim do limite de frio |
+| 16/11 | Grupo | Raio removido; viabilidade da viagem, consumo das ONGs e FEFO |
+| 19–20/11 | — | Entrega |
+
+### 1.9.2 Modelo: do v0 ao v1
+
+**Antes (v0 e primeira versão do v1).** Vários tipos de doador, várias
+geladeiras comunitárias espalhadas, famílias como receptores, 8 protocolos
+(incluindo `UsarArmazenamento` e `TrocarTestemunho`).
+
+**Agora (v1).** Um tipo de doador (restaurante), **um armazém** com zonas (seco,
+refrigerado, congelado) e operadores voluntários, ONGs e abrigos como
+receptores, 7 protocolos.
+
+**Porquê.** Um modelo que já começa complexo fica inviável. Famílias são mais
+delicadas (privacidade, sem estrutura de entidade) e ficam para depois.
+
+### 1.9.3 Decisões de modelação (fechadas a 13/11)
+
+#### D6: do armazém ao receptor, quem transporta?
+
+- **Antes:** em aberto. Hipóteses: um resgatador, ou o receptor vir buscar.
+- **Agora:** um resgatador, com o **mesmo** protocolo `ContratarResgate`. O armazém faz o papel de doador e usa o mesmo código que o restaurante (`v1/src/doador.py`).
+- **Porquê:** menos código (não há protocolo de retirada) e coerência: quem tem o lote conduz a conversa, seja restaurante ou armazém.
+
+#### D7: os operadores são agentes?
+
+- **Antes:** proposta de serem agentes que pegam tarefas de um quadro, com o protocolo P6 `DistribuirTarefas` como Contract Net.
+- **Agora:** **não são agentes.** O papel Gaia OPERADOR é desempenhado pelo agente Armazém. Os operadores são um recurso interno: cada um tem um nome e as funções que sabe fazer (`config.py`), e faz uma tarefa de cada vez. P6 passou a ser interno, sem mensagens.
+- **Porquê:** em Gaia, **papel ≠ agente** (um agente pode desempenhar vários papéis), por isso é coerente com a análise. Poupa um protocolo inteiro e mantém o efeito que interessa: os operadores limitam a vazão do armazém (o gargalo do cenário S2). Operadores como agentes ficam como extra.
+
+#### D8: reputação
+
+- **Antes:** proposta de a deixar como extra.
+- **Agora:** **fica**, na versão mais simples: cada agente guarda **localmente** quantas vezes cada par cumpriu ou falhou e usa isso nas escolhas. Sem papel Avaliador nem `TrocarTestemunho`. Entra na Fatia 4.
+- **Porquê:** o professor citou-a. A versão local é pequena e cobre o RF09 e o objetivo G6.
+
+#### O armazém centraliza a rede?
+
+- **Antes:** dúvida aberta ("o armazém é um ponto único de falha?").
+- **Agora:** o armazém é um **serviço de armazenagem, não um coordenador**. Não decide destinos por ninguém: só decide o que entra (conforme o espaço da zona) e o que volta a oferecer. O restaurante oferece **primeiro** às ONGs e só o excedente vai para o armazém. Se o armazém falhar, a rede continua a funcionar.
+- **Porquê:** responde ao "sem despachante central" do enunciado. **O professor concordou.**
+
+#### Regras organizacionais
+
+- **Antes:** o guia dizia "ainda por escrever", mas o `docs/02-analise-gaia.md` §2.5 já tinha 14 regras (OL1–OL6, OS1–OS8).
+- **Agora:** para a primeira versão completa adotámos um subconjunto (§2.5.1): OS2 (um destino e um resgatador por lote), OS6 (capacidades), OS4 + OS5 (frio e validade), OL1 + OL5 (nenhum lote esquecido), OL2 (nova tentativa, Fatia 4) e OL3 (reputação, Fatia 4).
+- **Porquê:** são as que a simulação consegue garantir e mostrar no log. As restantes ficam no modelo e entram se houver tempo.
+
+### 1.9.4 Implementação, fatia a fatia
+
+#### Fatia 1 (05/11): o núcleo
+
+Restaurante → ONG → resgatador, com AnunciarOferta, ContratarResgate (Contract
+Net) e EntregarLote. Decisões técnicas que ficaram:
+
+- **Servidor XMPP embutido** no SPADE 4 (`embedded_xmpp_server=True`), em vez de um servidor à parte. A comunicação continua real (FIPA-ACL sobre XMPP). Consequência: só pode correr **uma simulação de cada vez** por máquina (porta 5222).
+- **Campo `fase`** (pedido/resposta) nas mensagens: o SPADE entrega uma mensagem a todos os comportamentos cujo Template combina, e a `fase` evita que a mesma mensagem vá parar a dois comportamentos.
+- **Reserva na proposta:** quem propõe receber já reserva os kg, para não prometer o mesmo espaço duas vezes (OS2, OS6).
+
+#### Fatia 2 (09/11, Joe): armazém passivo
+
+- **Antes:** só existiam ONGs; o que nenhuma ONG queria ficava "sem destino".
+- **Agora:** o restaurante oferece primeiro às ONGs e o **excedente** ao armazém. O armazém tem três zonas com capacidade própria, reserva o espaço na proposta e inspeciona na entrega (categoria, kg e cadeia de frio). Um lote pode ser **dividido**: parte para uma ONG, parte para o armazém.
+- **Resumo da corrida:** passou a separar kg entregues às ONGs e ao armazém.
+
+#### Fatia 3 (13/11): operadores e reoferta do estoque
+
+- **Código do doador partilhado** (`doador.py`): o restaurante e o armazém usam as mesmas funções para AnunciarOferta e ContratarResgate (decisão D6).
+- **Operadores internos** (decisão D7) com três tarefas: `receber` (10 min), `controlar` (5 min) e `preparar` (15 min). Uma tarefa espera até haver um operador livre que a saiba fazer.
+- **Doca:** um lote entregue fica na doca até um operador o receber.
+- **Controlo de validade:** em cada ciclo, a tarefa `controlar` descarta o que expirou.
+- **Reoferta do estoque:** o armazém volta a oferecer o estoque às ONGs, como doador. Cada item do estoque ganha um id novo (`<lote>-A`), para as conversas do armazém não se misturarem com as do lote original.
+- **Fim da corrida:** quando os restaurantes terminaram e o armazém está parado (mais tarde, também um tempo máximo; ver 1.9.5).
+- **Métricas:** o resumo separa o que chegou direto aos receptores, o que entrou no armazém, o que saiu dele para receptores, o que ficou em estoque, o que foi descartado e o que se perdeu. A **taxa de resgate** passou a contar só o que chegou a quem precisa (o que entra no armazém ainda não está resgatado).
+
+**Alterações do Rodrigo (13/11).** Documentou o comportamento do armazém,
+corrigiu a indentação de `livre_kg`, trocou o `-18` fixo pela constante
+`TEMP_MAX_CONGELADO_C` e removeu um `#` solto. No merge com a Fatia 3 ficou a
+versão da Fatia 3, mas **nada se perdeu**: as quatro alterações já lá estavam
+(a constante, inclusive, também passou a ser usada pelas ONGs).
+
+### 1.9.5 Ajustes depois da Fatia 3
+
+#### Descarte na doca: imediato ao fim do limite (13/11)
+
+- **Antes:** um lote de frio só era descartado quando um operador ficava livre e o pegava. Num teste, um lote esperou **96,9 min** antes de ser descartado, com um limite de 60.
+- **Agora:** a espera por operador tem um prazo máximo. Para lotes de frio esse prazo é `LIMITE_FORA_DO_FRIO_MIN` (60 min). Passado o prazo sem operador, o **armazém** descarta o lote na hora e tira-o da fila (no teste: 60,2 min). Os secos continuam sem prazo.
+- **Porquê:** não faz sentido esperar por um operador para declarar estragado um lote que já passou do limite. Quem vigia é o armazém (atividade *MonitorarTemperatura* do papel Armazenador), sem precisar de operador.
+
+#### Raio do restaurante: introduzido e depois removido (13/11 → 16/11)
+
+- **Primeira versão (13/11):** cada restaurante só conhecia as ONGs a 10 km (`RAIO_DOADOR_KM`); o armazém conhecia todas. Objetivo: mostrar o valor do armazém, que alcançava ONGs que o restaurante não alcançava.
+- **Problema:** isto criava uma **assimetria estrutural**. Algumas ONGs só eram alcançáveis através do armazém, que assim passava a ser, para elas, um ponto central, contra a ideia de "sem despachante central". Também não é realista: numa cidade, os participantes conhecem-se.
+- **Agora (16/11):** **sem raio: todos conhecem todos.** O que limita é a **viabilidade de cada viagem**, avaliada pelo resgatador (ver `v1/src/README.md`, "Regras de decisão em detalhe").
+- **Porquê:** é mais realista, a decisão é local (de quem faz a viagem) e o armazém deixa de ter um papel privilegiado.
+
+#### Necessidade das ONGs: de fixa a renovável (16/11)
+
+- **Antes:** cada ONG tinha uma necessidade fixa (ex.: 30 kg). Quando enchia, nunca mais abria espaço.
+- **Agora:** cada ONG **distribui** `consumo_kg_h` por hora (ex.: 10 kg/h) e esse espaço volta a ficar livre.
+- **Porquê:** sem o raio, o armazém só tem utilidade se a necessidade se renovar; senão o estoque nunca sairia. Assim o armazém passa a ser um **buffer no tempo**: guarda o excedente de agora e devolve-o quando as ONGs voltarem a precisar. É o papel realista de um banco alimentar e reforça que o armazém é um serviço, não um coordenador.
+
+#### FEFO: o que vence primeiro sai primeiro (16/11)
+
+- **Antes:** o armazém oferecia os itens todos de uma vez, sem ordem, e os operadores pegavam as tarefas por ordem de chegada. Um item que vencia em 1 h podia perder o lugar para um seco que durava 3 dias.
+- **Agora**, em dois pontos:
+  1. **Na oferta:** em cada ciclo, o armazém oferece o estoque **um item de cada vez, por ordem de vencimento**. O espaço livre das ONGs vai primeiro para o mais urgente.
+  2. **Nos operadores:** as tarefas à espera formam uma **fila por prioridade**. Um operador livre pega sempre a mais urgente que sabe fazer (a de prazo mais próximo: a validade do lote, ou o limite do frio na doca).
+- **Teste:** dois refrigerados no armazém; o L2-A chegou primeiro, mas o L3-A (vence em 3 h) saiu antes do L2-A (vence em 8 h).
+- **Porquê:** é a regra de logística usada em bancos alimentares e reduz o descarte por validade.
+
+#### Duração da corrida (16/11)
+
+- **Antes:** a corrida acabava quando o armazém ficava parado.
+- **Agora:** dura no máximo `DURACAO_SIMULACAO_MIN` (10 h simuladas ≈ 30 s reais), ou menos se os restaurantes terminarem e o armazém ficar vazio. O relógio simulado começa quando os agentes arrancam (antes incluía os ~10 s de arranque do servidor XMPP).
+- **Porquê:** com a reoferta contínua do estoque, o armazém só fica parado quando está vazio.
+
+---
 
 ## 1.10 Rastreabilidade (requisito → análise)
 

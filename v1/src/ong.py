@@ -5,26 +5,30 @@ Responde às ofertas dos restaurantes e do armazém e recebe as entregas. Um abr
 mesmo código com outros parâmetros (categorias aceites e necessidade).
 
 Regra de segurança do guia: "não declara necessidade acima do que consegue
-guardar". Aqui: kg reservados + kg já recebidos nunca passam da necessidade.
+guardar". Aqui: kg reservados + kg em mãos nunca passam da necessidade.
+
+A necessidade renova-se: a ONG distribui `consumo_kg_h` por hora, e esse espaço
+volta a ficar livre. É por isso que o estoque do armazém pode sair mais tarde.
 """
 from __future__ import annotations
 
 from spade.agent import Agent
-from spade.behaviour import CyclicBehaviour
+from spade.behaviour import CyclicBehaviour, PeriodicBehaviour
 
 from . import mensagens as M
-from .config import TEMP_MAX_CONGELADO_C, TEMP_MAX_REFRIGERADO_C
+from .config import ESCALA_S, TEMP_MAX_CONGELADO_C, TEMP_MAX_REFRIGERADO_C
 from .registo import registar
 
 
 class OngAgent(Agent):
-    def __init__(self, jid, senha, pos, categorias, necessidade_kg):
+    def __init__(self, jid, senha, pos, categorias, necessidade_kg, consumo_kg_h=0.0):
         super().__init__(jid, senha)
         self.pos = pos
         self.categorias = categorias            # o que aceita (ex.: {"seco", "refrigerado"})
         self.necessidade_kg = necessidade_kg    # quanto quer receber no total
         self.reservado_kg = 0.0                 # prometido a lotes que ainda não chegaram
-        self.recebido_kg = 0.0
+        self.recebido_kg = 0.0                  # em mãos (recebido e ainda não distribuído)
+        self.consumo_kg_h = consumo_kg_h        # quanto distribui por hora
         self.reservas: dict[str, float] = {}    # lote -> kg reservados
         self.nome = str(jid).split("@")[0]
 
@@ -35,6 +39,18 @@ class OngAgent(Agent):
     async def setup(self):
         # A Inbox só vê PEDIDOS (ver mensagens.py).
         self.add_behaviour(self.Inbox(), M.template_pedidos())
+        if self.consumo_kg_h > 0:
+            self.add_behaviour(self.Distribuir(period=60 * ESCALA_S))   # uma vez por hora simulada
+
+    class Distribuir(PeriodicBehaviour):
+        """A ONG entrega comida às pessoas; o espaço volta a ficar livre."""
+
+        async def run(self):
+            a = self.agent
+            kg = min(a.consumo_kg_h, a.recebido_kg)
+            if kg > 0:
+                a.recebido_kg -= kg
+                registar(a.nome, "distribuiu", "", kg=kg, livre_kg=a.livre_kg)
 
     class Inbox(CyclicBehaviour):
         async def run(self):

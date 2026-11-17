@@ -412,7 +412,7 @@ O `reply-by` é o parâmetro `prazo_s` de `esperar_respostas`.
 | I2 | AnunciarNecessidade | Mensagem `inform` periódica aos que conhece | Subscribe (o receptor subscreve doadores vizinhos) |
 | I3 | Uma ou várias rondas | Contract Net simples, relançado se falhar (regra OL2) | Iterated Contract Net |
 | I4 | Duração do `reply-by` | ~3 s reais por ronda (na Fatia 1, `PRAZO_RESPOSTAS_S`) | Adaptativa à urgência do lote |
-| I5 | Vizinhança (quem recebe o `cfp`) | ✅ Restaurante: receptores a `RAIO_DOADOR_KM` (10 km) + armazéns; armazém: todos os receptores | Os *k* mais próximos |
+| I5 | Vizinhança (quem recebe o `cfp`) | ✅ Todos conhecem todos (numa cidade não há razão para um raio). O limite é a viabilidade da viagem: o resgatador recusa um lote de frio que ficaria mais de 60 min fora da refrigeração, ou um lote que chegaria fora da validade | Raio fixo ou os *k* mais próximos |
 | I6 | P6 DistribuirTarefas | ✅ Interno ao armazém (D7), sem mensagens | Contract Net com operadores agentes (extra) |
 | I7 | Do armazém ao receptor | ✅ Resgatador, via `resgate` com o armazém como gestor | O receptor retira por conta própria |
 

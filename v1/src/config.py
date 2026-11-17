@@ -19,6 +19,10 @@ ESCALA_S = 0.05
 # por quem nunca responde.
 PRAZO_RESPOSTAS_S = 3.0
 
+# Duração de uma corrida, em minutos simulados (10 h ≈ 30 s reais). A corrida
+# acaba antes se os restaurantes terminarem e o armazém ficar vazio.
+DURACAO_SIMULACAO_MIN = 600
+
 # ---- Mapa ------------------------------------------------------------------
 # Posições são (x, y) em km numa grelha; a distância é Manhattan.
 def distancia(a: tuple[int, int], b: tuple[int, int]) -> int:
@@ -27,18 +31,16 @@ def distancia(a: tuple[int, int], b: tuple[int, int]) -> int:
 # ---- Segurança alimentar ---------------------------------------------------
 TEMP_MAX_REFRIGERADO_C = 5      # acima disto, quem recebe recusa um lote refrigerado
 TEMP_MAX_CONGELADO_C = -18      # acima disto, quem recebe recusa um lote congelado
-LIMITE_FORA_DO_FRIO_MIN = 60    # "limite L": um lote de frio parado na doca do armazém
-                                # mais do que isto estraga e é descartado
+LIMITE_FORA_DO_FRIO_MIN = 60    # "limite L": tempo máximo de um lote de frio fora da
+                                # refrigeração. Vale na viagem (da recolha à entrega,
+                                # o resgatador recusa se passar disto) e na doca do
+                                # armazém (passado isto sem operador, é descartado)
 
 # ---- Armazém (Fatia 3) -----------------------------------------------------
 # Os operadores não são agentes: são um recurso interno do armazém. Cada tarefa
 # ocupa um operador que saiba fazê-la durante estes minutos simulados.
 DURACAO_TAREFAS_MIN = {"receber": 10, "controlar": 5, "preparar": 15}
 CICLO_ESTOQUE_MIN = 60          # de quanto em quanto tempo o armazém controla e reoferece
-
-# Um restaurante só conhece as ONGs a esta distância (km, Manhattan). O armazém,
-# por estar no centro, conhece todas: é por ele que a comida chega às mais longe.
-RAIO_DOADOR_KM = 10
 
 # ---- Cenário ----------------------------------------------------------------
 # Pequeno de propósito, para ler o log. Para testar outros tamanhos, basta
@@ -48,21 +50,26 @@ RESTAURANTES = [
     {"nome": "restaurante1", "pos": (2, 3)},
 ]
 
+# Não há raio: numa cidade, todos os participantes se conhecem. O que limita é a
+# viabilidade de cada viagem (frio e validade), avaliada pelo resgatador.
+
 RESGATADORES = [
     # velocidade em km por minuto simulado: carro ~30 km/h = 0.5 ; bicicleta ~15 km/h = 0.25
-    {"nome": "resgatador1", "pos": (5, 5), "capacidade_kg": 60,
+    {"nome": "resgatador1", "pos": (5, 5), "capacidade_kg": 60,      # carro com caixa térmica
      "caixa_termica": True, "velocidade_km_min": 0.5},
-    {"nome": "resgatador2", "pos": (4, 7), "capacidade_kg": 15,
+    {"nome": "resgatador2", "pos": (4, 7), "capacidade_kg": 15,      # bicicleta simples
      "caixa_termica": False, "velocidade_km_min": 0.25},
+    {"nome": "resgatador3", "pos": (3, 3), "capacidade_kg": 25,      # bicicleta de carga com caixa:
+     "caixa_termica": True, "velocidade_km_min": 0.25},              # leva frio, mas só perto
 ]
 
 # ONGs e abrigos são o mesmo agente (papel Receptor) com parâmetros diferentes.
-# O abrigo1 fica fora do raio do restaurante: só recebe através do armazém.
+# A necessidade renova-se: cada uma distribui `consumo_kg_h` por hora.
 ONGS = [
     {"nome": "ong1", "pos": (8, 7), "categorias": {"seco", "refrigerado"},
-     "necessidade_kg": 30},
+     "necessidade_kg": 30, "consumo_kg_h": 10},
     {"nome": "abrigo1", "pos": (9, 9), "categorias": {"seco", "congelado"},
-     "necessidade_kg": 25},
+     "necessidade_kg": 25, "consumo_kg_h": 5},
 ]
 
 ARMAZENS = [
@@ -71,18 +78,18 @@ ARMAZENS = [
      "operadores": [
          {"nome": "op1", "funcoes": {"receber", "controlar"}},
          {"nome": "op2", "funcoes": {"preparar"}},
+         {"nome": "op3", "funcoes": {"receber", "preparar"}},
      ]},
 ]
 
-# Lotes que o restaurante gera (um de cada vez, com pausa entre eles).
-#  L1 seco: a ONG fica com tudo.
-#  L2 refrigerado: a ONG só precisa de parte; o resto vai para o armazém.
-#  L3 congelado: a ONG não aceita; vai para o armazém, que o passa ao abrigo.
+# Lotes que o restaurante gera (um de cada vez, com pausa entre eles). São
+# maiores do que a necessidade das ONGs de propósito: o excedente vai para o
+# armazém, que o devolve à medida que as ONGs distribuem e voltam a ter espaço.
+# Os dois refrigerados (L2 e L4) mostram o FEFO: sai primeiro o que vence antes.
 LOTES = [
-    {"categoria": "seco",        "kg": 20, "validade_min": 3 * 24 * 60},
-    {"categoria": "refrigerado", "kg": 15, "validade_min": 6 * 60},
-    {"categoria": "congelado",   "kg": 10, "validade_min": 7 * 24 * 60},
+    {"categoria": "seco",        "kg": 40, "validade_min": 3 * 24 * 60},
+    {"categoria": "refrigerado", "kg": 25, "validade_min": 6 * 60},
+    {"categoria": "congelado",   "kg": 30, "validade_min": 7 * 24 * 60},
+    {"categoria": "refrigerado", "kg": 20, "validade_min": 4 * 60},
 ]
-# Com poucos resgatadores, um lote novo enquanto eles ainda estão na estrada
-# recebe "ocupado". Baixem para 1.0 para ver isso.
-PAUSA_ENTRE_LOTES_S = 7.0
+PAUSA_ENTRE_LOTES_S = 4.0       # 4 s reais = 80 min simulados
