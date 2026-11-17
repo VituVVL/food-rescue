@@ -1,4 +1,4 @@
-# v1/src/: implementação do grupo (Fatias 1 a 3)
+# v1/src/: implementação do grupo (Fatias 1 a 4)
 
 Implementação do modelo v1 (ver [`../guia_v1.html`](../guia_v1.html)). Cobre:
 
@@ -6,7 +6,9 @@ Implementação do modelo v1 (ver [`../guia_v1.html`](../guia_v1.html)). Cobre:
 - **Fatia 2:** armazém passivo. O restaurante oferece primeiro às ONGs e o excedente ao armazém, que aceita conforme o espaço da zona.
 - **Fatia 3:** operadores internos ao armazém (receber, controlar, preparar), doca com limite de frio, controlo de validade, e o armazém a voltar a oferecer o estoque às ONGs como doador.
 
-Falta a Fatia 4: imprevistos com nova tentativa (OL2), reputação local e cenários S1–S4.
+- **Fatia 4, Bloco A:** imprevistos depois de aceite (desistência, no-show, caixa térmica que falha), nova tentativa do transporte (regra OL2) e reputação local dos resgatadores (regra OL3).
+
+Falta o Bloco B da Fatia 4: cenários S1–S4 e métricas em ficheiro.
 
 ## Como correr
 
@@ -146,13 +148,55 @@ qualquer lote de frio.
 > daria a cada veículo a sua autonomia (ex.: geleira 60 min; carrinha
 > refrigerada sem limite). É uma linha a mais em `config.py` por veículo.
 
-### As recusas afetam a reputação?
+### Imprevistos (Fatia 4)
 
-**Não devem**, e a Fatia 4 vai implementá-la assim. No Contract Net há uma
-diferença clara entre dois momentos:
+Só acontecem **depois** de o resgatador ser aceite. Cada um tem uma
+probabilidade em `config.py` (`PROB_DESISTE`, `PROB_NAO_APARECE`,
+`PROB_FALHA_CAIXA`), que cada resgatador pode ter diferente no cenário. Cada
+resgatador sorteia com o seu próprio gerador aleatório, com seed derivada de
+`SEED` e do nome: **a mesma seed dá os mesmos imprevistos**.
 
-- **Antes do compromisso (`refuse` ao `cfp`):** recusar é uma resposta legítima. O resgatador ainda não prometeu nada, e as recusas por viabilidade (verificações 4 e 5) até **evitam** desperdício. **Não conta para a reputação.**
-- **Depois do compromisso (`accept-proposal` recebido):** se falhar, conta. São os casos de desistir (`failure`), não aparecer (sem resposta até ao prazo) ou entregar um lote que é recusado na inspeção (frio partido).
+| Imprevisto | O que o resgatador faz | Como o doador percebe |
+|---|---|---|
+| Desiste | A meio do caminho para a recolha, avisa com `failure` | Recebe o `failure` |
+| Não aparece | Nada: não responde mais | O prazo acaba (3 × o tempo da viagem + margem) |
+| Caixa térmica falha | Leva o lote, mas ele chega a 12 °C | O destino recusa na inspeção (`quebra da cadeia de frio`) |
+
+### Nova tentativa (regra OL2)
+
+Quando o transporte falha, o doador (restaurante ou armazém, o código é o mesmo
+em `doador.py`) volta a lançar o `ContratarResgate`:
+
+- até `MAX_TENTATIVAS_RESGATE` (3) vezes, com `PAUSA_ENTRE_TENTATIVAS_MIN` (20 min) entre elas, o tempo de alguém ficar livre;
+- só enquanto o lote estiver dentro da validade; se vencer, é **descartado**;
+- a **reserva do destino mantém-se** durante as tentativas e só é cancelada quando o doador desiste.
+
+| Resultado da tentativa | O que acontece |
+|---|---|
+| Entrega confirmada | Fim (`lote_entregue`, com o número de tentativas) |
+| Ninguém pôde levar, desistência, no-show | Nova tentativa |
+| Recusado na inspeção (frio partido) | **Sem nova tentativa**: o alimento já não é seguro e é descartado |
+| Esgotou as tentativas | No restaurante, o lote perde-se (`lote_perdido`). No armazém, fica em estoque e volta a ser oferecido no próximo ciclo |
+
+### Reputação local (regra OL3)
+
+Cada doador guarda, **só para si**, quantas entregas cada resgatador cumpriu e
+quantas falhou **depois de aceitar**:
+
+```
+reputação = (cumpridas + 1) / (cumpridas + falhas + 2)      # 0.5 para quem não se conhece
+escolha   = menor  tempo proposto ÷ reputação
+```
+
+Um resgatador que costuma falhar perde para um um pouco mais lento, mas
+fiável. A reputação **pondera a escolha, mas não exclui ninguém**: se for o
+único a propor, continua a ser escolhido (melhor do que perder o lote).
+
+**O que conta e o que não conta.** No Contract Net há dois momentos:
+
+- **Antes do compromisso (`refuse` ao `cfp`):** recusar é uma resposta legítima. O resgatador ainda não prometeu nada, e as recusas por viabilidade (verificações 4 e 5) até **evitam** desperdício. **Não conta.**
+- **Depois do compromisso (`accept-proposal` recebido):** conta como falha desistir, não aparecer ou entregar um lote recusado por **frio partido**. Uma entrega confirmada conta como cumprida.
+- **Exceções que não contam:** um `failure` com motivo `ocupado` (foi escolhido por dois doadores ao mesmo tempo; é concorrência, não falta de palavra) e uma recusa na inspeção por outro motivo que não o frio (não é culpa de quem transporta).
 
 Resumo: a reputação mede **se cumpre o que aceitou**, não o que recusou.
 
@@ -178,10 +222,10 @@ das decisões locais das ONGs, não algo que o armazém saiba de antemão.
 | `config.py` | | **Todos os números** (mapa, tempos, frio, armazém, operadores, consumo das ONGs, agentes, lotes) |
 | `mensagens.py` | | Como se cria e se lê uma mensagem; templates; esperar respostas com prazo |
 | `registo.py` | | Relógio simulado; imprime e guarda os eventos; métricas do resumo. **Não** é um agente |
-| `doador.py` | Doador | Código partilhado de AnunciarOferta e ContratarResgate. As decisões estão em `escolher_destino` e `escolher_resgatador` |
+| `doador.py` | Doador | Código partilhado de AnunciarOferta e ContratarResgate, com nova tentativa e reputação local. As decisões estão em `escolher_destino`, `escolher_resgatador` e `reputacao` |
 | `restaurante.py` | Doador | Gera lotes; ONGs primeiro, excedente ao armazém, um resgatador por parte |
 | `armazem.py` | Armazenador + Operador (+ Doador do estoque) | Reserva por zona, inspeciona, operadores internos, controlo de validade, reoferta do estoque |
-| `resgatador.py` | Resgatador | Propõe ou recusa transportes (capacidade, caixa térmica, viabilidade da viagem); recolhe e entrega |
+| `resgatador.py` | Resgatador | Propõe ou recusa transportes (capacidade, caixa térmica, viabilidade da viagem); recolhe e entrega; sorteia os imprevistos depois de aceite |
 | `ong.py` | Receptor | Reserva kg ao propor, inspeciona na entrega, distribui por hora. Serve para ONGs e abrigos |
 | `main.py` | | Cria os agentes (com o que cada um conhece), espera o fim, mostra o resumo |
 
@@ -194,14 +238,14 @@ das decisões locais das ONGs, não algo que o armazém saiba de antemão.
 
 ## Limitações conhecidas (o que falta)
 
-- Se o resgatador **desiste ou não aparece**, ou se não há resgatador livre, o doador só cancela e essa parte perde-se. Falta reabrir o `ContratarResgate` (regra OL2). → Fatia 4
-- Falta a reputação local (OL3). → Fatia 4
+- Um no-show só é detetado ao fim de 3 × o tempo da viagem (até ~180 min simulados), porque o doador só espera pelo resultado final. Com o `ConfirmarColeta` (P4), o doador perceberia na hora da recolha. Ver D12 em `docs/01-requisitos.md` §1.9.
+- Se um transporte falha de vez, o restaurante não volta a oferecer essa parte a outro destino (por exemplo, ao armazém); só reabre o `ContratarResgate`.
+- A reputação é só dos resgatadores, vista pelos doadores. Os receptores não avaliam os doadores (rotulagem errada, do cenário S4).
 - O restaurante contrata o transporte das partes em sequência (com poucos resgatadores, em paralelo daria `ocupado`).
 - Os operadores não têm turnos.
 - O armazém oferece todo o estoque a cada ciclo, mesmo que nada tenha mudado (dá recusas repetidas no log): não conhece a necessidade das ONGs, porque `AnunciarNecessidade` não está implementado.
-- Falta o `ConfirmarColeta` (comparar kg e temperatura declarados com os medidos).
 - A temperatura é fixa por tipo de veículo e categoria.
 
-## Próxima fatia
+## Próximo passo
 
-4. Imprevistos com nova tentativa (OL2), reputação local (OL3), métricas em ficheiro e cenários S1–S4.
+Fatia 4, Bloco B: cenários S1–S4 com nome (`python -m v1.src.main S2`), métricas do §1.7 dos requisitos em ficheiro, e a tabela comparativa para o relatório.

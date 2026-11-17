@@ -595,8 +595,8 @@ tempo.
 | OS6: ninguém aceita acima da capacidade (veículo, zona, necessidade do receptor; um operador, uma tarefa) | `livre_kg`, `recusa_porque`, operador livre/ocupado | ✅ Fatias 1–3 |
 | OS4 + OS5: frio partido ou validade expirada nunca é aceite | o resgatador recusa viagens de frio > 60 min ou que chegariam fora da validade; inspeção na entrega; descarte na doca ao fim de 60 min sem operador; controlo de validade no estoque, que sai por ordem de vencimento (FEFO) | ✅ Fatias 2–3 |
 | OL1 + OL5: todo o lote acaba entregue, em estoque ou descartado, nunca esquecido | o estoque é reoferecido em ciclo e controlado | ✅ Fatia 3 |
-| OL2: uma falha de transporte leva a nova tentativa enquanto o lote for seguro | reabrir `ContratarResgate` | ⏳ Fatia 4 |
-| OL3: toda a entrega alimenta a reputação local | contador local de sucessos e falhas por par | ⏳ Fatia 4 |
+| OL2: uma falha de transporte leva a nova tentativa enquanto o lote for seguro | reabrir `ContratarResgate` até 3 vezes, com 20 min entre tentativas, enquanto o lote estiver na validade; frio partido não tem nova tentativa | ✅ Fatia 4 |
+| OL3: toda a entrega alimenta a reputação local | cada doador conta, por resgatador, entregas cumpridas e falhas depois de aceitar; escolhe pelo tempo ÷ reputação. Só os doadores avaliam (os receptores ainda não) | ✅ Fatia 4 |
 
 ---
 

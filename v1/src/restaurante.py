@@ -43,6 +43,7 @@ class RestauranteAgent(Agent):
         self.ao_terminar = ao_terminar
         self.nome = str(jid).split("@")[0]
         self.lotes_pendentes = len(lotes)
+        self.reputacao: dict[str, tuple[int, int]] = {}   # resgatador -> (cumpridas, falhas)
 
     async def setup(self):
         self.add_behaviour(self.GerarLotes())
@@ -101,4 +102,6 @@ class RestauranteAgent(Agent):
             # ---- 3. um resgatador para cada parte --------------------------
             # Em sequência: com poucos resgatadores, em paralelo daria "ocupado".
             for parte, destino, tipo in partes:
-                await self.contratar_resgate(parte, destino, tipo)
+                if await self.contratar_resgate(parte, destino, tipo) == "perdido":
+                    registar(a.nome, "lote_perdido", parte["id"], kg=parte["kg"],
+                             motivo="sem transporte; fica no restaurante e estraga")

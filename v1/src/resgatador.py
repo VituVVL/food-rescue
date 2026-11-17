@@ -13,13 +13,23 @@ Regras de segurança do guia que já aparecem aqui:
     mais de LIMITE_FORA_DO_FRIO_MIN fora da refrigeração (da recolha à entrega),
     ou um lote que chegaria ao destino já fora da validade.
 Não há raio: todos conhecem todos. É a viabilidade da viagem que limita.
+
+Imprevistos (Fatia 4): depois de ACEITE, o resgatador pode desistir (avisa com
+failure), não aparecer (não responde mais) ou ter a caixa térmica a falhar no
+caminho (o lote de frio chega quente e é recusado na inspeção). As
+probabilidades vêm de config.py e cada resgatador tira-as do seu próprio
+gerador aleatório, com uma seed fixa, para as corridas serem reprodutíveis.
 """
 from __future__ import annotations
+
+import random
+import zlib
 
 from spade.agent import Agent
 from spade.behaviour import CyclicBehaviour, OneShotBehaviour
 
 from . import mensagens as M
+from . import config as C
 from .config import LIMITE_FORA_DO_FRIO_MIN, PRAZO_RESPOSTAS_S, distancia
 from .registo import agora_min, registar
 
@@ -33,7 +43,10 @@ TEMPERATURA_SEM_CAIXA_C = 12       # temperatura simulada sem caixa térmica
 
 
 class ResgatadorAgent(Agent):
-    def __init__(self, jid, senha, pos, capacidade_kg, caixa_termica, velocidade_km_min):
+    def __init__(self, jid, senha, pos, capacidade_kg, caixa_termica, velocidade_km_min,
+                 imprevistos: dict | None = None):
+        """imprevistos: probabilidades próprias (prob_desiste, prob_nao_aparece,
+        prob_falha_caixa); o que faltar vem de config.py."""
         super().__init__(jid, senha)
         self.pos = pos
         self.capacidade_kg = capacidade_kg
@@ -42,6 +55,23 @@ class ResgatadorAgent(Agent):
         self.ocupado = False
         self.pedidos: dict[str, dict] = {}   # lote -> detalhes do cfp a que nos propusemos
         self.nome = str(jid).split("@")[0]
+        imp = imprevistos or {}
+        self.prob_desiste = imp.get("prob_desiste", C.PROB_DESISTE)
+        self.prob_nao_aparece = imp.get("prob_nao_aparece", C.PROB_NAO_APARECE)
+        self.prob_falha_caixa = imp.get("prob_falha_caixa", C.PROB_FALHA_CAIXA)
+        # Um gerador por resgatador, com seed derivada do nome: reprodutível.
+        self.sorte = random.Random(C.SEED + zlib.crc32(self.nome.encode()))
+
+    def sortear_imprevisto(self) -> str | None:
+        """Tira à sorte o que vai correr mal neste transporte (ou None)."""
+        x = self.sorte.random()
+        if x < self.prob_nao_aparece:
+            return "nao_aparece"
+        if x < self.prob_nao_aparece + self.prob_desiste:
+            return "desiste"
+        if self.sorte.random() < self.prob_falha_caixa:
+            return "falha_caixa"
+        return None
 
     async def setup(self):
         self.add_behaviour(self.Inbox(), M.template_pedidos())
@@ -101,19 +131,51 @@ class ResgatadorAgent(Agent):
                     # Já fomos escolhidos por outro lote: desistimos e avisamos (failure).
                     await self.send(M.responder(msg, "failure", {"motivo": "ocupado"}))
                     return
+                imprevisto = a.sortear_imprevisto()
+                if imprevisto == "nao_aparece":
+                    # Não responde mais. Só fica no registo (instrumentação):
+                    # o doador só vai perceber quando o prazo acabar.
+                    a.pedidos.pop(lote_id, None)
+                    registar(a.nome, "imprevisto", lote_id, tipo="não aparece")
+                    return
                 a.ocupado = True
-                a.add_behaviour(a.Entrega(msg), M.template_respostas(lote_id))
+                if imprevisto == "desiste":
+                    a.add_behaviour(a.Desistir(msg))
+                else:
+                    a.add_behaviour(a.Entrega(msg, falha_caixa=imprevisto == "falha_caixa"),
+                                    M.template_respostas(lote_id))
 
             elif perf == "reject-proposal":
                 registar(a.nome, "resgate_nao_escolhido", lote_id)
 
     # -------------------------------------------------------------------------
-    class Entrega(OneShotBehaviour):
-        """Vai ao restaurante, vai à ONG, entrega e avisa o restaurante."""
+    class Desistir(OneShotBehaviour):
+        """Imprevisto: aceitou, mas desiste a meio do caminho para a recolha e avisa."""
 
         def __init__(self, msg_accept):
             super().__init__()
             self.accept = msg_accept
+
+        async def run(self):
+            a = self.agent
+            lote_id = M.lote(self.accept)
+            try:
+                dados = a.pedidos.pop(lote_id)
+                ida = distancia(a.pos, tuple(dados["lote"]["origem"])) / a.velocidade
+                await M.dormir_minutos(ida / 2)
+                registar(a.nome, "imprevisto", lote_id, tipo="desistiu")
+                await self.send(M.criar(M.quem(self.accept), "failure", "resgate", lote_id,
+                                        {"motivo": "desistiu"}, fase="resposta"))
+            finally:
+                a.ocupado = False
+
+    class Entrega(OneShotBehaviour):
+        """Vai ao doador, vai ao destino, entrega e avisa o doador."""
+
+        def __init__(self, msg_accept, falha_caixa: bool = False):
+            super().__init__()
+            self.accept = msg_accept
+            self.falha_caixa = falha_caixa
 
         async def run(self):
             a = self.agent
@@ -137,8 +199,10 @@ class ResgatadorAgent(Agent):
                 # 3) EntregarLote: dizemos o que trazemos; a ONG inspeciona e responde
                 
                 # Determinar a temperatura simulada conforme a categoria do lote.
-                if not a.caixa_termica:
+                if not a.caixa_termica or self.falha_caixa:
                     temperatura = TEMPERATURA_SEM_CAIXA_C
+                    if self.falha_caixa and lote["categoria"] in ("refrigerado", "congelado"):
+                        registar(a.nome, "imprevisto", lote_id, tipo="caixa térmica falhou")
                 elif lote["categoria"] == "congelado":
                     temperatura = TEMPERATURA_CONGELADO_C
                 else:
@@ -147,10 +211,12 @@ class ResgatadorAgent(Agent):
                 await self.send(M.criar(destino, "inform", "entrega", lote_id,
                                         {"lote": lote, "temperatura_c": temperatura}))
                 resposta = await M.esperar_respostas(self, "entrega", 1, PRAZO_RESPOSTAS_S)
-                resultado = M.conteudo(resposta[0]).get("resultado") if resposta else "sem resposta"
+                c = M.conteudo(resposta[0]) if resposta else {}
+                resultado = c.get("resultado", "sem resposta")
 
                 # 4) avisar o restaurante (fecha o Contract Net)
                 await self.send(M.criar(restaurante, "inform", "resgate", lote_id,
-                                        {"resultado": resultado}, fase="resposta"))
+                                        {"resultado": resultado, "motivo": c.get("motivo")},
+                                        fase="resposta"))
             finally:
                 a.ocupado = False

@@ -61,6 +61,7 @@ class ArmazemAgent(Agent):
         self.pos = pos
         self.ongs = ongs
         self.resgatadores = resgatadores
+        self.reputacao: dict[str, tuple[int, int]] = {}   # resgatador -> (cumpridas, falhas)
 
         self.capacidades_kg = dict(zonas)
         self.armazenado_kg = {c: 0.0 for c in zonas}   # inclui o que está na doca
@@ -293,9 +294,11 @@ class ArmazemAgent(Agent):
                     return          # fica em estoque; volta a ser oferecido no próximo ciclo
 
                 await a.executar_tarefa("preparar", item_id, vencimento(item))
-                entregue = await self.contratar_resgate({**oferta, "kg": destino["kg"]},
-                                                        destino, "ong")
-                if entregue:
+                resultado = await self.contratar_resgate({**oferta, "kg": destino["kg"]},
+                                                         destino, "ong")
+                # "entregue" ou "descartado": os kg saíram do armazém (o descarte
+                # já ficou registado em doador.py). "perdido": nunca saíram.
+                if resultado in ("entregue", "descartado"):
                     a.tirar_do_estoque(item_id, destino["kg"])
             finally:
                 self.anunciado.set()

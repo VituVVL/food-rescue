@@ -53,7 +53,8 @@ async def main():
                      d.get("consumo_kg_h", 0))
             for d in C.ONGS]
     resgatadores = [ResgatadorAgent(jid(d["nome"]), C.SENHA, d["pos"], d["capacidade_kg"],
-                                    d["caixa_termica"], d["velocidade_km_min"])
+                                    d["caixa_termica"], d["velocidade_km_min"],
+                                    {k: v for k, v in d.items() if k.startswith("prob_")})
                     for d in C.RESGATADORES]
 
     # Cada agente só conhece os pares que lhe passamos aqui (não há diretório

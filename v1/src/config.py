@@ -1,5 +1,5 @@
 """
-Parâmetros da simulação (Fatias 1 a 3).
+Parâmetros da simulação (Fatias 1 a 4).
 
 Tudo o que é "número" fica aqui, para que ninguém tenha de caçar valores
 espalhados pelo código. Estes valores vêm da tabela de parâmetros do guia
@@ -41,6 +41,25 @@ LIMITE_FORA_DO_FRIO_MIN = 60    # "limite L": tempo máximo de um lote de frio f
 # ocupa um operador que saiba fazê-la durante estes minutos simulados.
 DURACAO_TAREFAS_MIN = {"receber": 10, "controlar": 5, "preparar": 15}
 CICLO_ESTOQUE_MIN = 60          # de quanto em quanto tempo o armazém controla e reoferece
+
+# ---- Imprevistos e nova tentativa (Fatia 4) --------------------------------
+# Probabilidade de cada imprevisto num transporte JÁ ACEITE (as recusas ao cfp
+# não são imprevistos: são respostas legítimas). Cada resgatador pode ter os
+# seus próprios valores no cenário (chaves com o mesmo nome em RESGATADORES).
+SEED = 42                       # mesma seed = mesmos imprevistos (reprodutível)
+PROB_DESISTE = 0.10             # aceita e depois desiste (avisa com failure)
+PROB_NAO_APARECE = 0.05         # aceita e não aparece (não responde mais)
+PROB_FALHA_CAIXA = 0.05         # a caixa térmica falha no caminho: o lote de frio chega quente
+
+# Regra OL2: uma falha de transporte leva a nova tentativa enquanto o lote for seguro.
+MAX_TENTATIVAS_RESGATE = 3      # tentativas de ContratarResgate por lote (ou parte)
+PAUSA_ENTRE_TENTATIVAS_MIN = 20 # espera antes de tentar de novo (≈ uma viagem: dá
+                                # tempo a algum resgatador de ficar livre)
+
+# Reputação local (regra OL3): cada doador conta, por resgatador, as entregas
+# cumpridas e as falhas DEPOIS de aceitar. Na escolha, o tempo proposto é
+# dividido pela reputação: reputação = (cumpridas + 1) / (cumpridas + falhas + 2),
+# que vale 0.5 para quem ainda não se conhece.
 
 # ---- Cenário ----------------------------------------------------------------
 # Pequeno de propósito, para ler o log. Para testar outros tamanhos, basta

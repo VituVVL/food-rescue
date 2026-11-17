@@ -194,6 +194,9 @@ que é seu. Com esta escolha, são 7 protocolos (análise §2.4):
 > **No código** ([`../v1/src/`](../v1/src/)), Fatias 1 a 3: estão implementados P2, P3
 > e P5 (com `inform` na entrega) e o `cancel` do P2, tanto com o restaurante
 > como com o armazém a fazer de doador. P6 é interno ao armazém. Ver `v1/src/README.md`.
+> **Fatia 4:** o P7 TratarImprevisto está implementado na forma mínima. Um `failure`
+> do resgatador (ou a falta de resposta até ao prazo) leva o doador a relançar o
+> P3 (regra OL2), e o `inform` final passa a trazer o `motivo` de uma entrega recusada.
 
 **P6 ficou interno (decisão D7).** Como os operadores não são agentes, a
 distribuição de tarefas não troca mensagens FIPA: o armazém tem os seus

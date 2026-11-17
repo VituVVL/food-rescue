@@ -189,7 +189,7 @@ O enunciado pede pelo menos 3 cenários contrastantes. S4 é um extra.
 > trabalho **simples, mas completo e coerente**; os detalhes só entram depois de o
 > ecossistema funcionar. D6, D7 e D8 estão fechadas como se descreve abaixo. As
 > outras seguem a proposta. O histórico completo (o que mudou, como era antes,
-> como ficou e porquê) está em 1.9.1 a 1.9.5, logo a seguir à tabela.
+> como ficou e porquê) está em 1.9.1 a 1.9.6, logo a seguir à tabela.
 
 | # | Questão | Proposta | Alternativa | Porquê a proposta |
 |---|---|---|---|---|
@@ -203,7 +203,8 @@ O enunciado pede pelo menos 3 cenários contrastantes. S4 é um extra.
 | D8 | Reputação | ✅ **Decidido:** fica, mas local a cada agente; sem troca de testemunhos (o professor citou-a) | Troca de testemunhos (extra) | Mantém o modelo pequeno |
 | D9 | Autonomia da caixa térmica | ⚠️ Em aberto: hoje é o mesmo `LIMITE_FORA_DO_FRIO_MIN` (60 min) que limita a doca do armazém. Proposta: um valor por veículo (geleira 60 min; carrinha refrigerada sem limite) | Manter um valor único | Mais fiel, e é uma linha por veículo em `config.py` |
 | D10 | Como o armazém sabe quando oferecer o estoque | ⚠️ Em aberto: hoje oferece tudo a cada ciclo e cada ONG decide (recusas repetidas no log). Proposta: `AnunciarNecessidade` (P1) mínimo: a ONG avisa o armazém quando volta a ter espaço | Manter a oferta periódica | Orientado a eventos, menos mensagens, e implementa um protocolo que já está no modelo |
-| D11 | Lotes perdidos por falta de resgatador livre (35 kg no cenário de demonstração) | ⚠️ Fatia 4: nova tentativa (regra OL2) | — | É a regra OL2, já adotada |
+| D11 | Lotes perdidos por falta de resgatador livre (35 kg no cenário de demonstração) | ✅ **Resolvido (17/11):** nova tentativa, regra OL2 (ver 1.9.6). O mesmo cenário passou a 100% de resgate, com os imprevistos ligados | — | É a regra OL2, já adotada |
+| D12 | Como o doador deteta que o resgatador não apareceu | ⚠️ Em aberto: hoje só ao fim de 3 × o tempo da viagem, porque espera pelo resultado final. Proposta: `ConfirmarColeta` (P4) mínimo: o resgatador avisa quando recolhe, e o doador deteta o no-show na hora prevista da recolha | Manter o prazo longo | Mais realista (o restaurante sabe a que horas devia vir alguém) e implementa um protocolo que já está no modelo |
 
 ### 1.9.1 Linha do tempo
 
@@ -219,6 +220,7 @@ O enunciado pede pelo menos 3 cenários contrastantes. S4 é um extra.
 | 13/11 | Rodrigo | Ajustes pequenos ao armazém (absorvidos pela Fatia 3, ver 1.9.4) |
 | 13/11 | Victor | Descarte na doca passa a ser imediato ao fim do limite de frio |
 | 16/11 | Grupo | Raio removido; viabilidade da viagem, consumo das ONGs e FEFO |
+| 17/11 | Victor | **Fatia 4, Bloco A**: imprevistos, nova tentativa (OL2) e reputação local (OL3) |
 | 19–20/11 | — | Entrega |
 
 ### 1.9.2 Modelo: do v0 ao v1
@@ -334,6 +336,29 @@ versão da Fatia 3, mas **nada se perdeu**: as quatro alterações já lá estav
 - **Antes:** a corrida acabava quando o armazém ficava parado.
 - **Agora:** dura no máximo `DURACAO_SIMULACAO_MIN` (10 h simuladas ≈ 30 s reais), ou menos se os restaurantes terminarem e o armazém ficar vazio. O relógio simulado começa quando os agentes arrancam (antes incluía os ~10 s de arranque do servidor XMPP).
 - **Porquê:** com a reoferta contínua do estoque, o armazém só fica parado quando está vazio.
+
+### 1.9.6 Fatia 4, Bloco A: falhas, nova tentativa e reputação (17/11)
+
+#### Imprevistos
+
+- **Antes:** nada falhava por acaso. Um resgatador aceite entregava sempre.
+- **Agora:** depois de aceite, o resgatador pode **desistir** (avisa com `failure`), **não aparecer** (deixa de responder) ou ter a **caixa térmica a falhar** (o lote de frio chega quente e é recusado na inspeção). As probabilidades estão em `config.py` (10%, 5% e 5% por omissão) e podem ser diferentes por resgatador. Uma **seed** fixa torna cada corrida reprodutível.
+- **Porquê:** sem falhas não há nada para a regra OL2 e para a reputação mostrarem. Os imprevistos só acontecem depois do `accept`, porque recusar um `cfp` não é um imprevisto: é uma resposta legítima.
+
+#### Nova tentativa (regra OL2)
+
+- **Antes:** se o transporte falhava, o doador cancelava e a parte perdia-se. No cenário de demonstração perdiam-se 35 kg (70% de resgate).
+- **Agora:** o doador volta a lançar o `ContratarResgate` até 3 vezes, com 20 min entre tentativas, enquanto o lote estiver na validade. A reserva do destino mantém-se. Um lote recusado por **frio partido não tem nova tentativa**: já não é seguro e é descartado. No armazém, um item que esgota as tentativas fica em estoque e volta a ser oferecido.
+- **Resultado:** o mesmo cenário, **com os imprevistos ligados**, passou a 100% de resgate em duas seeds (42 e 7). Todas as falhas de transporte foram recuperadas numa nova tentativa.
+- **Porquê:** é a regra OL2 ("uma falha de transporte leva sempre a uma nova tentativa, enquanto o lote for seguro"). A pausa de 20 min é o tempo de uma viagem: com 10 min, as 3 tentativas aconteciam antes de alguém ficar livre.
+
+#### Reputação local (regra OL3)
+
+- **Antes:** o doador escolhia sempre o resgatador mais rápido.
+- **Agora:** cada doador guarda, só para si, as entregas cumpridas e as falhas de cada resgatador. Reputação = (cumpridas + 1) / (total + 2), que vale 0.5 para quem não se conhece. A escolha é o menor **tempo ÷ reputação**.
+- **O que conta:** só o que acontece **depois do compromisso**: entrega confirmada (sobe), desistência, no-show ou frio partido (desce). **Não contam** as recusas ao `cfp` (são legítimas e até evitam desperdício), um `failure` por `ocupado` (concorrência entre dois doadores, não falta de palavra) nem uma recusa na inspeção por outro motivo que não o frio.
+- **Teste:** com o carro a desistir sempre, a reputação dele desce (0.5 → 0.33 → 0.25 → 0.2 → 0.17) e as novas tentativas vão para a bicicleta de carga (sobe até 0.8). Os 3 lotes foram entregues.
+- **Porquê:** decisão D8 (local, sem troca de testemunhos). A reputação **pondera, mas não exclui**: se o resgatador pouco fiável for o único a propor, continua a ser escolhido, porque é melhor do que perder o lote.
 
 ---
 

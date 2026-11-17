@@ -84,12 +84,14 @@ def template_respostas(lote_id: str) -> Template:
 
 # ---- Esperar respostas (o "reply-by" do Contract Net) ----------------------
 async def esperar_respostas(comportamento, protocolo_esperado: str, quantas: int,
-                            prazo_s: float, performativas: set[str] | None = None) -> list[Message]:
+                            prazo_s: float, performativas: set[str] | None = None,
+                            de: str | None = None) -> list[Message]:
     """
     Espera até `quantas` respostas do protocolo indicado, ou até o prazo acabar.
     Respostas que não chegam a tempo são simplesmente ignoradas.
     `performativas` (opcional) filtra por tipo, útil para descartar propostas
-    atrasadas de uma fase anterior.
+    atrasadas de uma fase anterior. `de` (opcional) só aceita respostas desse
+    JID (ex.: o resgatador escolhido, numa nova tentativa).
     """
     recebidas: list[Message] = []
     limite = time.monotonic() + prazo_s
@@ -101,7 +103,8 @@ async def esperar_respostas(comportamento, protocolo_esperado: str, quantas: int
         if msg is None:
             break
         if protocolo(msg) == protocolo_esperado and (
-                performativas is None or performativa(msg) in performativas):
+                performativas is None or performativa(msg) in performativas) and (
+                de is None or quem(msg) == de):
             recebidas.append(msg)
     return recebidas
 
