@@ -11,3 +11,4 @@ v1/*.pptx
 # Corridas feitas pela interface web e ficheiros de entrega gerados
 interface/corridas/
 entrega/
+v2/resultados/logs/

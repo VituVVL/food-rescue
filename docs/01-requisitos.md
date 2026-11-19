@@ -189,7 +189,7 @@ O enunciado pede pelo menos 3 cenários contrastantes. S4 é um extra.
 > trabalho **simples, mas completo e coerente**; os detalhes só entram depois de o
 > ecossistema funcionar. D6, D7 e D8 estão fechadas como se descreve abaixo. As
 > outras seguem a proposta. O histórico completo (o que mudou, como era antes,
-> como ficou e porquê) está em 1.9.1 a 1.9.8, logo a seguir à tabela.
+> como ficou e porquê) está em 1.9.1 a 1.9.9, logo a seguir à tabela.
 
 | # | Questão | Proposta | Alternativa | Porquê a proposta |
 |---|---|---|---|---|
@@ -517,6 +517,38 @@ Registadas a 18/11, para não ficarem perdidas (detalhe no `ideias.txt` do grupo
   - **Interface web** (`interface/`, `python -m interface` → http://localhost:8765): escolher cenário, seed e parâmetros e correr; ver os acontecimentos em direto; repetição animada da noite no mapa; gráficos dos resultados; comparação dos cenários (e de versões); correr baterias. Inspirada no painel web do SPADE (slide 11 da aula 1), mas focada no problema e não em cada agente.
   - **`--param NOME=VALOR`** muda um parâmetro de `config.py` só nessa corrida, também nos módulos que o importaram pelo nome (antes, um cenário que mudasse um parâmetro importado assim não tinha efeito nesse módulo).
 - **Porquê:** o professor sugeriu uma interface amigável para correr os testes e mudar a configuração. A interface **não faz parte do sistema multiagente**: só lança o mesmo comando do terminal e lê os ficheiros de resultados, por isso não cria nenhuma visão global a que os agentes tenham acesso. Usa só a biblioteca padrão do Python (sem dependências novas) e funciona sem internet.
+
+### 1.9.9 v2: as ideias do trabalho futuro, implementadas (19/11, em curso)
+
+- **Antes:** a v1 ficou fechada como entrega, com uma lista de ideias para melhorar (1.9.7, "Trabalho futuro").
+- **Agora:** a pasta `v2/` parte do código da v1 e implementa as ideias que podiam melhorar o resultado: distância com peso e equidade na escolha da ONG, poupar os veículos grandes, dividir um lote entre resgatadores, refrigerados que esperam por uma ONG antes do armazém, `AnunciarNecessidade` (P1, D10), `TrocarTestemunho` (D8) e um cenário novo, **S5**, com falhas **depois** da recolha (o resgatador que some com a comida é excluído; o que tem um acidente avisa e não é culpado). A tabela antes → agora → porquê de cada melhoria está em `v2/src/README.md`. Cada uma tem um interruptor em `v2/src/config.py`; posto a 0 ou `False`, volta ao comportamento da v1.
+- **Porquê:** a entrega fica na v1 (completa e testada); a v2 só a substitui se, com os mesmos cenários, for melhor.
+- **Ficou por fazer:** a avaria da zona a meio da corrida, a autonomia da caixa térmica (D9) e reatribuir entregas já aceites (só se poupa o veículo grande na escolha e se divide o lote).
+
+#### Primeiros resultados (v1 contra v2, mesmas seeds)
+
+| Cenário | Versão | Corridas | Resgate (mín–máx) | Sem desperdício | Entrega direta | Desperdiçado kg | Sobra no fecho kg | Entrou no armazém kg | Oferta → entrega min | km/kg | Jain | Msg/entrega |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| S1 | v1 | 5 | 0.91 (0.81–0.99) | 0.92 | 0.50 | 27 | 0 | 161 | 214 | 1.73 | 0.96 | 39 |
+| S1 | **v2** | 5 | **0.93** (0.89–0.95) | 0.95 | 0.67 | 17 | 0 | 97 | 198 | 1.80 | 0.95 | 48 |
+| S2 | v1 | 5 | 0.27 (0.23–0.29) | 0.48 | 0.21 | 341 | 99 | 228 | 277 | 2.04 | 0.83 | 96 |
+| S2 | **v2** | 5 | **0.32** (0.29–0.34) | 0.51 | 0.24 | 319 | 68 | 233 | 280 | 1.69 | 0.75 | 118 |
+| S3 | v1 | 5 | 0.92 (0.89–0.95) | 0.92 | 0.60 | 27 | 0 | 127 | 217 | 1.77 | 0.93 | 49 |
+| S3 | **v2** | 4 | **0.92** (0.90–0.96) | 0.94 | 0.63 | 22 | 0 | 104 | 207 | 1.91 | 0.96 | 55 |
+
+**Leitura (parcial):**
+
+- **S2 é onde a v2 mais ganha: 0.27 → 0.32**, com os intervalos das 5 corridas sem sobreposição. As sobras deitadas fora no fecho caem de 99 para 68 kg e o km/kg de 2.04 para 1.69: os lotes de 30 kg deixam de esperar por um carro (dividem-se entre os veículos livres) e a distância pesa na escolha da ONG.
+- **S1: 0.91 → 0.93**, dentro da variação, mas o desperdício cai de 27 para 17 kg e a entrega direta sobe de 0.50 para 0.67: entra muito menos comida no armazém (161 → 97 kg), porque os refrigerados esperam por uma ONG e a comida vai mais vezes direta.
+- **S3: igual (0.92).**
+- **Custos:** mais mensagens por entrega (S1 39 → 48, S2 96 → 118), sobretudo dos testemunhos; e, no S2, **a equidade piora** (Jain 0.83 → 0.75). Com pouco transporte, pesar a distância concentra as entregas nas ONGs perto dos restaurantes, e o peso da equidade (0.5) não chega para compensar.
+- **Por correr** (a bateria foi interrompida): S4 e S4 sem reputação, S1×2, S1/S3 sem folga e o **S5** (com e sem testemunhos, sem reputação), que é o teste principal da reputação partilhada e da exclusão. Para completar:
+
+  ```
+  python -m v2.src.experimentos S4 S4-sem-rep --corridas 15
+  python -m v2.src.experimentos S1x2 S1-sem-folga S3-sem-folga --corridas 5
+  python -m v2.src.experimentos S5 S5-sem-testemunhos S5-sem-rep --corridas 10
+  ```
 
 ---
 

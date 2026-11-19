@@ -143,12 +143,28 @@ mudam só o que o cenário testa.
   Análise completa: docs/01-requisitos.md, secção 1.9.7.
 
 
-6. ESTRUTURA
+6. VERSÃO 2 (EM DESENVOLVIMENTO)
+--------------------------------
+A pasta v2/ parte da v1 e implementa as ideias do trabalho futuro: distância
+e equidade na escolha da ONG, poupar veículos grandes, dividir lotes entre
+resgatadores, refrigerados que esperam por uma ONG, AnunciarNecessidade (P1),
+TrocarTestemunho e um cenário novo (S5) com falhas depois da recolha. Corre-se
+da mesma forma, trocando v1 por v2:
+
+       python -m v2.src.main S1
+       python -m v2.src.experimentos S1 S2 --corridas 5
+
+Na interface web, escolhe-se a versão na barra lateral. Detalhes:
+v2/src/README.md e docs/01-requisitos.md, secção 1.9.9.
+
+
+7. ESTRUTURA
 ------------
   README.txt                 este ficheiro (instalação e execução)
   requirements.txt           dependências com versões
   interface/                 interface web (servidor.py + static/)
   v1/src/                    código do sistema multiagente (v1, entregue)
+  v2/src/, v2/resultados/    versão 2 (melhorias) e os seus resultados
     main.py                  cria os agentes de um cenário e mostra o resumo
     restaurante.py           agente Restaurante (doador)
     resgatador.py            agente Resgatador

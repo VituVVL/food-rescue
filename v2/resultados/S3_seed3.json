@@ -1,0 +1,58 @@
+{
+  "cenario": "S3",
+  "seed": 3,
+  "lotes_gerados": 15,
+  "kg_gerados": 335,
+  "kg_direto_receptores": 165.0,
+  "kg_entraram_armazem": 160.0,
+  "kg_armazem_para_receptores": 137.0,
+  "kg_em_estoque_no_fim": 15.0,
+  "kg_descartados": 18.0,
+  "kg_perdidos": 0,
+  "kg_por_resolver_no_fim": 0.0,
+  "taxa_de_resgate": 0.901,
+  "taxa_entrega_direta": 0.493,
+  "desperdicio_por_motivo": {
+    "recusado na entrega: quebra da cadeia de frio": 8.0,
+    "validade expirada antes do transporte": 10.0
+  },
+  "tempo_oferta_entrega_min": 264.0,
+  "violacoes_cadeia_frio": 1,
+  "mal_rotulados_detetados": 0,
+  "partes_com_falha_de_transporte": 11,
+  "recuperadas_em_nova_tentativa": 11,
+  "taxa_de_recuperacao": 1.0,
+  "conflitos_de_concorrencia": 7,
+  "km_por_kg_entregue": 2.288,
+  "equidade_jain": 0.986,
+  "mensagens": 2579,
+  "mensagens_por_entrega": 49.6,
+  "ocupacao_zonas": {
+    "armazem1/seco": 0.036,
+    "armazem1/refrigerado": 0.028,
+    "armazem1/congelado": 0.374
+  },
+  "espera_armazem_min": 10.0,
+  "utilizacao_operadores": 0.16,
+  "duracao_min": 740.0,
+  "sobras": [
+    {
+      "lote": "restaurante4-L3-A",
+      "categoria": "congelado",
+      "kg": 5.0,
+      "onde": "armazem1",
+      "porque": "não saiu até ao fecho (sem ONG com espaço ou sem resgatador livre)",
+      "feito": "fica em estoque (vence daqui a 160 h)"
+    },
+    {
+      "lote": "restaurante1-L3-A",
+      "categoria": "congelado",
+      "kg": 10.0,
+      "onde": "armazem1",
+      "porque": "não saiu até ao fecho (sem ONG com espaço ou sem resgatador livre)",
+      "feito": "fica em estoque (vence daqui a 160 h)"
+    }
+  ],
+  "kg_descartados_no_fecho": 0,
+  "taxa_sem_desperdicio": 0.946
+}
