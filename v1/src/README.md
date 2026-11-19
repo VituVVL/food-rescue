@@ -35,6 +35,20 @@ O `experimentos` grava cada corrida em `v1/resultados/<cenário>_seed<n>.json`,
 a média em `v1/resultados/resumo.json` e imprime a tabela comparativa. Os logs
 de cada corrida ficam em `v1/resultados/logs/` (fora do git).
 
+**O que aparece na consola** (`consola.py`). Por omissão, uma linha por
+acontecimento importante, com a hora simulada (a noite começa às 18:00): lote
+oferecido (`+`), entregue ou guardado (`>`), perdido (`x`) e imprevistos (`!`).
+No fim, um resumo legível: para onde foi a comida (com barras), indicadores e
+sobras da noite. `--detalhe` mostra todos os eventos (cada mensagem e decisão,
+como antes) e o JSON completo; `--silencioso` só o resumo. `--param NOME=VALOR`
+muda um parâmetro de `config.py` só nessa corrida; `--eventos f.json` grava o
+mapa, os eventos e o resumo (é o que a interface usa).
+
+**Interface web.** `python -m interface` (na pasta `food_rescue`) abre
+`http://localhost:8765`: correr cenários com parâmetros à escolha, mapa animado
+da noite, gráficos dos resultados, comparação de cenários e baterias. Ver o
+`README.txt` da raiz.
+
 ## Ambiente virtual e servidor XMPP (e a justificativa)
 
 **Ambiente virtual.** É necessário: o SPADE (`spade==4.1.4`, ver `pyproject.toml`)
@@ -274,6 +288,7 @@ das decisões locais das ONGs, não algo que o armazém saiba de antemão.
 | `ong.py` | Receptor | Reserva kg ao propor, inspeciona na entrega, distribui por hora. Serve para ONGs e abrigos |
 | `main.py` | | Cria os agentes do cenário pedido (com o que cada um conhece), espera o fim, mostra e grava o resumo |
 | `cenarios.py` | | Os cenários S1–S4 do relatório (§1.8 dos requisitos), todos a partir do mesmo mundo base |
+| `consola.py` | | O que se mostra na consola: linhas resumidas por acontecimento e o resumo final legível. Só apresentação |
 | `experimentos.py` | | Corre os cenários várias vezes (um processo por corrida) e faz a média das métricas |
 
 ## SPADE em 4 ideias (o suficiente para ler o código)

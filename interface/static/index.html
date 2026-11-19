@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Food Rescue · Painel</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="lateral">
+    <div class="marca">🍲 Food Rescue<small>Sistema multiagente · SPADE</small></div>
+    <div class="versao">Versão do modelo
+      <select id="sel-versao"></select>
+    </div>
+    <nav>
+      <a data-pag="simular" class="ativo"><span class="ic">▶</span>Simular</a>
+      <a data-pag="mapa"><span class="ic">🗺</span>Mapa da noite</a>
+      <a data-pag="resultados"><span class="ic">📊</span>Resultados</a>
+      <a data-pag="comparar"><span class="ic">⚖</span>Comparar cenários</a>
+      <a data-pag="bateria"><span class="ic">🔁</span>Bateria de testes</a>
+      <a data-pag="como"><span class="ic">💡</span>Como funciona</a>
+    </nav>
+    <div class="estado-lateral"><span class="ponto" id="ponto"></span><span id="estado-txt">parado</span></div>
+  </aside>
+
+  <main>
+    <!-- ============ SIMULAR ============ -->
+    <section class="pagina ativa" id="pag-simular">
+      <div class="cabecalho"><h1>Simular uma noite</h1>
+        <p>Escolhe o cenário, ajusta os parâmetros e corre. A noite começa às 18:00; às 04:00 os restaurantes fecham.</p></div>
+      <div class="grelha g-sim">
+        <div class="cartao topo-verde">
+          <h3>Configuração</h3>
+          <div class="corpo">
+            <label class="campo"><span>Cenário</span><select id="sel-cenario"></select></label>
+            <div class="descricao-cen" id="desc-cenario"></div>
+            <label class="campo"><span>Seed (sorteio dos imprevistos)</span><input type="number" id="seed" value="1" min="1"></label>
+            <div style="font-weight:600;margin:6px 0 2px">Parâmetros</div>
+            <div class="mudo">A laranja: diferente do valor do cenário.</div>
+            <div id="params"></div>
+            <div class="acoes">
+              <button class="botao" id="bt-correr">▶ Correr simulação</button>
+              <button class="botao sec" id="bt-repor">Repor valores</button>
+              <button class="botao perigo" id="bt-parar" style="display:none">■ Parar</button>
+            </div>
+          </div>
+        </div>
+        <div class="grelha">
+          <div class="cartao">
+            <h3>Acontecimentos <span class="mudo" id="sim-info"></span></h3>
+            <div class="consola" id="consola">Ainda não correu nenhuma simulação.</div>
+          </div>
+          <div class="cartao">
+            <h3>Corridas anteriores <button class="botao sec" id="bt-atualizar" style="padding:3px 10px">↻</button></h3>
+            <div class="corpo"><table class="tab" id="tab-corridas"></table></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ MAPA ============ -->
+    <section class="pagina" id="pag-mapa">
+      <div class="cabecalho"><h1>Mapa da noite</h1>
+        <p id="mapa-sub">Repetição animada da última corrida: quem levou o quê, de onde, para onde.</p></div>
+      <div class="grelha" style="grid-template-columns: 1fr 340px">
+        <div class="cartao">
+          <h3><span class="contadores" id="contadores"></span></h3>
+          <div class="mapa-envolto"><svg class="mapa" id="mapa"></svg></div>
+          <div class="controles">
+            <button class="botao" id="bt-play">▶</button>
+            <span class="relogio" id="relogio">18:00</span>
+            <input type="range" id="tempo" min="0" max="600" value="0" step="1">
+            <select id="velocidade">
+              <option value="20">20 min/s</option><option value="40" selected>40 min/s</option>
+              <option value="90">90 min/s</option><option value="5">5 min/s</option>
+            </select>
+          </div>
+        </div>
+        <div class="cartao"><h3>O que está a acontecer</h3><div class="corpo feed" id="feed"></div></div>
+      </div>
+      <div class="mudo" style="margin-top:10px">🍽 restaurante · 🏠 ONG · ⛺ abrigo · 🏭 armazém · 🚗 carro · 🛺 bicicleta de carga · 🚲 bicicleta.
+        A barra por baixo de cada receptor mostra quanto já recebeu face ao que podia receber até essa hora (necessidade inicial + o que já distribuiu). O número sobre o armazém é o estoque.</div>
+    </section>
+
+    <!-- ============ RESULTADOS ============ -->
+    <section class="pagina" id="pag-resultados">
+      <div class="cabecalho"><h1>Resultados</h1><p id="res-sub">Corre uma simulação para ver os resultados.</p></div>
+      <div id="res-conteudo"><div class="vazio">Sem resultados ainda.</div></div>
+    </section>
+
+    <!-- ============ COMPARAR ============ -->
+    <section class="pagina" id="pag-comparar">
+      <div class="cabecalho"><h1>Comparar cenários</h1>
+        <p>Médias da última bateria de testes (várias corridas por cenário, seeds diferentes).</p></div>
+      <div class="cartao topo-verde" style="margin-bottom:16px">
+        <h3>Indicador <select id="sel-metrica" style="width:auto"></select></h3>
+        <div class="corpo" id="cmp-grafico"></div>
+      </div>
+      <div class="cartao"><h3>Tabela</h3><div class="corpo" style="overflow:auto" id="cmp-tabela"></div></div>
+    </section>
+
+    <!-- ============ BATERIA ============ -->
+    <section class="pagina" id="pag-bateria">
+      <div class="cabecalho"><h1>Bateria de testes</h1>
+        <p>Corre vários cenários várias vezes (seeds 1, 2, …) e faz a média. Cada corrida demora 30–60 s.</p></div>
+      <div class="grelha g-sim">
+        <div class="cartao topo-laranja"><h3>Escolher</h3>
+          <div class="corpo">
+            <div id="bat-cenarios"></div>
+            <label class="campo" style="margin-top:10px"><span>Corridas por cenário</span><input type="number" id="bat-corridas" value="5" min="1" max="30"></label>
+            <div class="acoes"><button class="botao" id="bt-bateria">▶ Correr bateria</button></div>
+            <p class="mudo" id="bat-estimativa"></p>
+          </div>
+        </div>
+        <div class="cartao"><h3>Progresso</h3><div class="consola" id="bat-consola">—</div></div>
+      </div>
+    </section>
+
+    <!-- ============ COMO FUNCIONA ============ -->
+    <section class="pagina" id="pag-como">
+      <div class="cabecalho"><h1>Como funciona</h1>
+        <p>Ninguém manda: cada agente decide com o que sabe e coordena-se só por mensagens FIPA-ACL (Contract Net).</p></div>
+      <div class="grelha g2" id="como-agentes"></div>
+      <div class="grelha g2" style="margin-top:16px">
+        <div class="cartao"><h3>A vida de um lote</h3><div class="corpo"><ol class="passos">
+          <li><b>Oferta (P2).</b> O restaurante anuncia o lote às ONGs; cada uma propõe os kg de que precisa e reserva-os. O lote é repartido por quem quer mais; o excedente é oferecido ao armazém.</li>
+          <li><b>Transporte (P3).</b> Para cada parte, o restaurante pede propostas aos resgatadores. Cada um recusa o que não consegue cumprir (ocupado, capacidade, frio, viagem longa) ou propõe o tempo. Ganha o menor tempo ÷ reputação.</li>
+          <li><b>Recolha (P4).</b> Ao recolher, o resgatador mede a temperatura (recusa lotes mal rotulados) e avisa o restaurante. Sem aviso até à hora prevista + 15 min, é um no-show: tenta-se outro.</li>
+          <li><b>Entrega (P5).</b> Quem recebe inspeciona (frio, kg) e confirma ou recusa. O restaurante atualiza a reputação do resgatador.</li>
+          <li><b>Armazém.</b> Guarda o excedente por zonas (seco, refrigerado, congelado) e volta a oferecê-lo às ONGs, o que vence primeiro primeiro (FEFO).</li>
+          <li><b>Fecho (04:00).</b> O que ficou no restaurante sem transporte é descartado; o que está em viagem termina; o armazém guarda o resto.</li>
+        </ol></div></div>
+        <div class="cartao"><h3>Regras que garantem o comportamento</h3><div class="corpo">
+          <p><span class="chip">OL1</span> Nenhum lote esquecido: o que fica sem destino volta a ser oferecido de 20 em 20 min.</p>
+          <p><span class="chip">OL2</span> Nova tentativa pelo motivo da falha: já, se o escolhido falhou; depois de esperar, se estavam todos ocupados; nunca, se ninguém consegue a viagem.</p>
+          <p><span class="chip">OL3</span> Reputação local: (cumpridas + 1) ÷ (total + 2). Pondera a escolha, não exclui.</p>
+          <p><span class="chip">OS2</span> Nada prometido duas vezes: quem propõe reserva os kg.</p>
+          <p><span class="chip">OS3</span> Quem doa não certifica o próprio alimento: verificação na recolha e na entrega.</p>
+          <p><span class="chip">OS4/OS5</span> Cadeia de frio: lote de frio quente é recusado; sem operador na doca ao fim de 60 min é descartado.</p>
+          <p class="mudo">Documentação completa: docs/01-requisitos.md (decisões e resultados), docs/02 (Gaia), docs/03 (protocolos).</p>
+        </div></div>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

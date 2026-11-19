@@ -189,7 +189,7 @@ O enunciado pede pelo menos 3 cenários contrastantes. S4 é um extra.
 > trabalho **simples, mas completo e coerente**; os detalhes só entram depois de o
 > ecossistema funcionar. D6, D7 e D8 estão fechadas como se descreve abaixo. As
 > outras seguem a proposta. O histórico completo (o que mudou, como era antes,
-> como ficou e porquê) está em 1.9.1 a 1.9.7, logo a seguir à tabela.
+> como ficou e porquê) está em 1.9.1 a 1.9.8, logo a seguir à tabela.
 
 | # | Questão | Proposta | Alternativa | Porquê a proposta |
 |---|---|---|---|---|
@@ -508,6 +508,15 @@ Registadas a 18/11, para não ficarem perdidas (detalhe no `ideias.txt` do grupo
 5. **Distância com peso na escolha do destino:** pontuar kg e distância em conjunto, em vez de a distância só desempatar (no S1×2, ~38% das entregas atravessam para o outro bairro).
 6. **Reputação partilhada (protocolo `TrocarTestemunho`, D8):** depois de cada entrega cumprida ou falhada, o doador manda um `inform` (protocolo `testemunho`) aos outros doadores que conhece. Cada um guarda o que viu e o que lhe contaram, e junta os dois com menos peso no que lhe contaram (ex.: (cumpridas próprias + 0.5 × cumpridas contadas + 1) / (total próprio + 0.5 × total contado + 2)), porque um doador pode mentir ou enganar-se. Sem central: cada um decide com o que sabe. Não foi feito (~1,5–2 h) porque, nos três testes ao S4, a reputação local não mudou o resultado por razões que a partilha não resolve (o pouco fiável é muitas vezes o único a propor; a falha custa tempo, não comida). Valeria mais junto com falhas que custam comida (ponto 3), ou com uma regra de "esperar por um fiável" quando o único a propor tem reputação baixa e o lote ainda tem tempo.
 7. **Avaria a meio da corrida**, em vez de desde o início; D9 e D10, ainda em aberto.
+
+### 1.9.8 Ver os resultados: consola e interface web (19/11)
+
+- **Antes:** cada corrida escrevia uma linha por evento (mais de 1000 linhas no S1, com o nome interno de cada evento) e, no fim, o resumo em JSON. Difícil de ler numa primeira olhada.
+- **Agora:**
+  - **Consola** (`v1/src/consola.py`): por omissão, só os acontecimentos importantes (lote oferecido, entregue ou guardado, perdido, imprevistos), com a hora simulada (18:00 = minuto 0), e no fim um resumo legível (para onde foi a comida com barras, indicadores, sobras). O registo completo continua disponível com `--detalhe`, e as baterias usam-no nos logs.
+  - **Interface web** (`interface/`, `python -m interface` → http://localhost:8765): escolher cenário, seed e parâmetros e correr; ver os acontecimentos em direto; repetição animada da noite no mapa; gráficos dos resultados; comparação dos cenários (e de versões); correr baterias. Inspirada no painel web do SPADE (slide 11 da aula 1), mas focada no problema e não em cada agente.
+  - **`--param NOME=VALOR`** muda um parâmetro de `config.py` só nessa corrida, também nos módulos que o importaram pelo nome (antes, um cenário que mudasse um parâmetro importado assim não tinha efeito nesse módulo).
+- **Porquê:** o professor sugeriu uma interface amigável para correr os testes e mudar a configuração. A interface **não faz parte do sistema multiagente**: só lança o mesmo comando do terminal e lê os ficheiros de resultados, por isso não cria nenhuma visão global a que os agentes tenham acesso. Usa só a biblioteca padrão do Python (sem dependências novas) e funciona sem internet.
 
 ---
 

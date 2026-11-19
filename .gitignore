@@ -8,3 +8,6 @@ __pycache__/
 v1/resultados/logs/
 # Apresentação (pptx do grupo, fica fora do repositório)
 v1/*.pptx
+# Corridas feitas pela interface web e ficheiros de entrega gerados
+interface/corridas/
+entrega/

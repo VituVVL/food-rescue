@@ -30,7 +30,7 @@ import spade
 
 from . import config as C
 from . import mensagens as M
-from . import registo
+from . import consola, registo
 from .cenarios import CENARIOS
 from .ong import OngAgent
 from .restaurante import RestauranteAgent
@@ -50,7 +50,49 @@ def ler_argumentos():
                    help=f"demo (config.py) ou um de: {', '.join(CENARIOS)}")
     p.add_argument("--seed", type=int, default=C.SEED)
     p.add_argument("--json", help="grava o resumo das métricas neste ficheiro")
+    p.add_argument("--eventos", help="grava o mundo, todos os eventos e o resumo neste "
+                                     "ficheiro (usado pela interface web)")
+    p.add_argument("--param", action="append", default=[], metavar="NOME=VALOR",
+                   help="muda um parâmetro de config.py nesta corrida (ex.: PROB_DESISTE=0.3); "
+                        "pode repetir-se")
+    modo = p.add_mutually_exclusive_group()
+    modo.add_argument("--detalhe", action="store_true", help="mostra todos os eventos")
+    modo.add_argument("--silencioso", action="store_true", help="só mostra o resumo final")
     return p.parse_args()
+
+
+def mudar_parametro(nome: str, valor) -> None:
+    """Muda um parâmetro de config.py. Também nos módulos que o importaram pelo
+    nome (from .config import X), senão a mudança não chegava lá."""
+    if not hasattr(C, nome):
+        raise SystemExit(f"Parâmetro desconhecido: {nome}")
+    setattr(C, nome, valor)
+    prefixo = __package__ + "."
+    for nome_mod, mod in list(sys.modules.items()):
+        if nome_mod.startswith(prefixo) and mod is not C and hasattr(mod, nome):
+            setattr(mod, nome, valor)
+
+
+def ler_valor(texto: str):
+    """'0.3' -> 0.3, 'true' -> True, '600' -> 600; o resto fica texto."""
+    try:
+        return json.loads(texto)
+    except ValueError:
+        return {"True": True, "False": False}.get(texto, texto)
+
+
+def mundo(cen: dict) -> dict:
+    """O mapa do cenário, para a interface desenhar (sets passam a listas)."""
+    def limpo(d):
+        return {k: (sorted(v) if isinstance(v, set) else v) for k, v in d.items()}
+    return {
+        "restaurantes": [limpo(r) for r in cen["restaurantes"]],
+        "resgatadores": [limpo(r) for r in cen["resgatadores"]],
+        "ongs": [limpo(o) for o in cen["ongs"]],
+        "armazens": [{**limpo(a), "operadores": [limpo(o) for o in a["operadores"]]}
+                     for a in cen["armazens"]],
+        "escala_s": C.ESCALA_S, "fecho_min": C.FECHO_MIN,
+    }
 
 
 def preparar_cenario(nome: str) -> dict:
@@ -61,7 +103,7 @@ def preparar_cenario(nome: str) -> dict:
                 "resgatadores": C.RESGATADORES, "ongs": C.ONGS, "armazens": C.ARMAZENS}
     cen = CENARIOS[nome]
     for chave, valor in cen.get("parametros", {}).items():
-        setattr(C, chave, valor)
+        mudar_parametro(chave, valor)
     return cen
 
 
@@ -92,24 +134,23 @@ def sobras(armazens) -> list[dict]:
     return lista
 
 
-def imprimir_sobras(lista: list[dict]) -> None:
-    print("\nSobras no fim da noite:", flush=True)
-    if not lista:
-        print("  nenhuma", flush=True)
-    for s in lista:
-        print(f"  {s['lote']:<20} {s['categoria']:<12} {s['kg']:>5} kg  {s['onde']:<12} "
-              f"{s['porque']} -> {s['feito']}", flush=True)
-
-
 async def main():
     try:
         sys.stdout.reconfigure(encoding="utf-8")   # acentos corretos na consola do Windows
     except Exception:
         pass
     args = ler_argumentos()
+    consola.MODO[0] = "detalhe" if args.detalhe else "silencioso" if args.silencioso else "resumido"
     cen = preparar_cenario(args.cenario)
+    mudados = {}
+    for item in args.param:
+        nome, _, texto = item.partition("=")
+        mudados[nome.strip()] = ler_valor(texto.strip())
+        mudar_parametro(nome.strip(), mudados[nome.strip()])
     C.SEED = args.seed
     print(f"Cenário {args.cenario} (seed {args.seed}): {cen['descricao']}", flush=True)
+    if mudados:
+        print("Parâmetros mudados: " + ", ".join(f"{k}={v}" for k, v in mudados.items()), flush=True)
     restaurantes_ativos = [len(cen["restaurantes"])]
 
     def contar_restaurante():
@@ -188,8 +229,15 @@ async def main():
     # Não desperdiçado = chegou a um receptor OU ficou em estoque para o dia seguinte.
     resumo["taxa_sem_desperdicio"] = round(
         1 - (resumo["kg_descartados"] + resumo["kg_perdidos"]) / resumo["kg_gerados"], 3)
-    imprimir_sobras(resumo["sobras"])
-    print("\nResumo:", json.dumps(resumo, ensure_ascii=False, indent=2), flush=True)
+    consola.imprimir_resumo(resumo, args.cenario, args.seed, cen["descricao"])
+    if args.detalhe:
+        print("\nResumo (JSON):", json.dumps(resumo, ensure_ascii=False, indent=2), flush=True)
+    if args.eventos:
+        Path(args.eventos).write_text(json.dumps(
+            {"cenario": args.cenario, "seed": args.seed, "descricao": cen["descricao"],
+             "parametros_mudados": mudados, "mundo": mundo(cen),
+             "eventos": registo.EVENTOS, "resumo": resumo},
+            ensure_ascii=False, default=str), encoding="utf-8")
     if args.json:
         Path(args.json).write_text(json.dumps(
             {"cenario": args.cenario, "seed": args.seed, **resumo},

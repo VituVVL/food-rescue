@@ -61,7 +61,7 @@ def correr(cenario: str, seed: int) -> dict | None:
     log = PASTA / "logs" / f"{cenario}_seed{seed}.log"
     with open(log, "w", encoding="utf-8") as f:
         subprocess.run([sys.executable, "-m", "v1.src.main", cenario, "--seed", str(seed),
-                        "--json", str(saida)], cwd=RAIZ, stdout=f, stderr=subprocess.STDOUT,
+                        "--json", str(saida), "--detalhe"], cwd=RAIZ, stdout=f, stderr=subprocess.STDOUT,
                        timeout=300)
     if not saida.exists():
         print(f"  {cenario} seed {seed}: FALHOU (ver {log})", flush=True)

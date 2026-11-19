@@ -36,11 +36,12 @@ def agora_min() -> float:
 
 
 def registar(agente: str, evento: str, lote: str = "", **dados) -> None:
+    from .config import ESCALA_S
+    from .consola import mostrar
     t = time.monotonic() - _inicio
     EVENTOS.append({"t_s": round(t, 2), "agente": agente, "evento": evento,
                     "lote": lote, **dados})
-    detalhe = " ".join(f"{k}={v}" for k, v in dados.items())
-    print(f"[{t:6.2f}s] {agente:<13} {evento:<22} {lote:<16} {detalhe}", flush=True)
+    mostrar(t / ESCALA_S, t, agente, evento, lote, dados)
 
 
 
