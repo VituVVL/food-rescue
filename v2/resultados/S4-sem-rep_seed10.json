@@ -1,0 +1,40 @@
+{
+  "cenario": "S4-sem-rep",
+  "seed": 10,
+  "lotes_gerados": 15,
+  "kg_gerados": 335,
+  "kg_direto_receptores": 192.0,
+  "kg_entraram_armazem": 78.0,
+  "kg_armazem_para_receptores": 78.0,
+  "kg_em_estoque_no_fim": 0,
+  "kg_descartados": 65.0,
+  "kg_perdidos": 0,
+  "kg_por_resolver_no_fim": 0.0,
+  "taxa_de_resgate": 0.806,
+  "taxa_entrega_direta": 0.573,
+  "desperdicio_por_motivo": {
+    "recusado na entrega: rotulagem errada: já estava quente na recolha": 65.0
+  },
+  "tempo_oferta_entrega_min": 170.2,
+  "violacoes_cadeia_frio": 0,
+  "mal_rotulados_detetados": 3,
+  "partes_com_falha_de_transporte": 12,
+  "recuperadas_em_nova_tentativa": 10,
+  "taxa_de_recuperacao": 0.83,
+  "conflitos_de_concorrencia": 0,
+  "km_por_kg_entregue": 1.481,
+  "equidade_jain": 0.961,
+  "mensagens": 1871,
+  "mensagens_por_entrega": 56.7,
+  "ocupacao_zonas": {
+    "armazem1/seco": 0.012,
+    "armazem1/refrigerado": 0.0,
+    "armazem1/congelado": 0.169
+  },
+  "espera_armazem_min": 10.0,
+  "utilizacao_operadores": 0.068,
+  "duracao_min": 661.6,
+  "sobras": [],
+  "kg_descartados_no_fecho": 0,
+  "taxa_sem_desperdicio": 0.806
+}

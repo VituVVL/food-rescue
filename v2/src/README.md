@@ -21,22 +21,23 @@ interface web (`python -m interface`), escolher "v2" na barra lateral. Os
 resultados ficam em `v2/resultados/` e comparam-se com a v1 na página
 "Comparar cenários". A análise está em `docs/01-requisitos.md` §1.9.9.
 
-## Primeiros resultados (v1 contra v2)
+## Resultados (v1 contra v2)
 
-| Cenário | Versão | Corridas | Resgate (mín–máx) | Sem desperdício | Entrega direta | Desperdiçado kg | Sobra no fecho kg | Entrou no armazém kg | Oferta → entrega min | km/kg | Jain | Msg/entrega |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| S1 | v1 | 5 | 0.91 (0.81–0.99) | 0.92 | 0.50 | 27 | 0 | 161 | 214 | 1.73 | 0.96 | 39 |
-| S1 | **v2** | 5 | **0.93** (0.89–0.95) | 0.95 | 0.67 | 17 | 0 | 97 | 198 | 1.80 | 0.95 | 48 |
-| S2 | v1 | 5 | 0.27 (0.23–0.29) | 0.48 | 0.21 | 341 | 99 | 228 | 277 | 2.04 | 0.83 | 96 |
-| S2 | **v2** | 5 | **0.32** (0.29–0.34) | 0.51 | 0.24 | 319 | 68 | 233 | 280 | 1.69 | 0.75 | 118 |
-| S3 | v1 | 5 | 0.92 (0.89–0.95) | 0.92 | 0.60 | 27 | 0 | 127 | 217 | 1.77 | 0.93 | 49 |
-| S3 | **v2** | 4 | **0.92** (0.90–0.96) | 0.94 | 0.63 | 22 | 0 | 104 | 207 | 1.91 | 0.96 | 55 |
+| Cenário | Corridas v1 / v2 | Resgate v1 | Resgate v2 | Desperdiçado kg v1 → v2 | Entrou no armazém kg v1 → v2 | km/kg v1 → v2 | Jain v1 → v2 | Msg/entrega v1 → v2 |
+|---|---|---|---|---|---|---|---|---|
+| S1 | 5 / 5 | 0.91 (0.81–0.99) | **0.93** (0.89–0.95) | 27 → 17 | 161 → 97 | 1.73 → 1.80 | 0.96 → 0.95 | 39 → 48 |
+| S2 | 5 / 5 | 0.27 (0.23–0.29) | **0.32** (0.29–0.34) | 341 → 319 | 228 → 233 | 2.04 → 1.69 | 0.83 → 0.75 | 96 → 118 |
+| S3 | 5 / 5 | 0.92 (0.89–0.95) | **0.92** (0.85–0.94) | 27 → 26 | 127 → 92 | 1.77 → 1.84 | 0.93 → 0.96 | 49 → 56 |
+| S1-sem-folga (4 resgatadores) | 10 / 5 | 0.69 (0.56–0.75) | **0.82** (0.76–0.90) | 66 → 46 | 119 → 97 | 1.33 → 1.56 | 0.87 → 0.92 | 71 → 51 |
+| S3-sem-folga (4 resgatadores) | 10 / 5 | 0.68 (0.57–0.76) | **0.78** (0.71–0.89) | 70 → 53 | 106 → 92 | 1.38 → 1.65 | 0.87 → 0.90 | 78 → 60 |
+| S4 | 15 / 15 | 0.76 (0.73–0.81) | **0.77** (0.69–0.80) | 80 → 77 | 110 → 73 | 1.41 → 1.54 | 0.94 → 0.95 | 52 → 63 |
+| S4 sem reputação | 15 / 12 | 0.77 (0.74–0.81) | **0.77** (0.74–0.81) | 78 → 68 | 110 → 67 | 1.31 → 1.29 | 0.94 → 0.89 | 55 → 72 |
+| S1×2 | 5 / 5 | 0.89 (0.85–0.92) | **0.91** (0.87–0.97) | 61 → 44 | 239 → 175 | 2.22 → 2.26 | 0.93 → 0.95 | 75 → 87 |
 
-A v2 melhora o S2 (0.27 → 0.32, sem sobreposição entre corridas) e reduz o
-desperdício do S1 (27 → 17 kg), com mais mensagens por entrega e, no S2, pior
-equidade. Ainda faltam correr o S4, o S1×2, os cenários sem folga e o S5; a
-leitura completa e os comandos para os correr estão em
-`docs/01-requisitos.md` §1.9.9.
+A v2 ganha sobretudo onde falta transporte (sem folga: +10 a +13 pontos; S2:
++5) e reduz o desperdício em todos os cenários; a reputação continua sem efeito
+no S4; equidade e distância anulam-se (no S1×2 as entregas entre bairros
+aumentaram). Falta correr o S5. Leitura completa: `docs/01-requisitos.md` §1.9.9.
 
 ---
 

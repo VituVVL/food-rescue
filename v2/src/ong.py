@@ -53,7 +53,11 @@ class OngAgent(Agent):
                 a.recebido_kg -= kg
                 registar(a.nome, "distribuiu", "", kg=kg, livre_kg=a.livre_kg)
             # v2, AnunciarNecessidade (P1): diz aos armazéns quanto espaço tem.
-            if C.ANUNCIAR_NECESSIDADE:
+            # Não no primeiro ciclo: corre no arranque, antes de o armazém estar a
+            # ouvir (e, até ao primeiro anúncio, o armazém já a trata como "com espaço").
+            primeiro = not getattr(self, "ja_correu", False)
+            self.ja_correu = True
+            if C.ANUNCIAR_NECESSIDADE and not primeiro:
                 for armazem in getattr(a, "armazens", []):
                     await M.enviar(self, M.criar(armazem, "inform", "necessidade", "",
                                                  {"livre_kg": a.livre_kg, "categorias": sorted(a.categorias)}))

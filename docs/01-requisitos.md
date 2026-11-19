@@ -525,28 +525,30 @@ Registadas a 18/11, para não ficarem perdidas (detalhe no `ideias.txt` do grupo
 - **Porquê:** a entrega fica na v1 (completa e testada); a v2 só a substitui se, com os mesmos cenários, for melhor.
 - **Ficou por fazer:** a avaria da zona a meio da corrida, a autonomia da caixa térmica (D9) e reatribuir entregas já aceites (só se poupa o veículo grande na escolha e se divide o lote).
 
-#### Primeiros resultados (v1 contra v2, mesmas seeds)
+#### Resultados (v1 contra v2, mesmas seeds; médias, mínimo–máximo do resgate)
 
-| Cenário | Versão | Corridas | Resgate (mín–máx) | Sem desperdício | Entrega direta | Desperdiçado kg | Sobra no fecho kg | Entrou no armazém kg | Oferta → entrega min | km/kg | Jain | Msg/entrega |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| S1 | v1 | 5 | 0.91 (0.81–0.99) | 0.92 | 0.50 | 27 | 0 | 161 | 214 | 1.73 | 0.96 | 39 |
-| S1 | **v2** | 5 | **0.93** (0.89–0.95) | 0.95 | 0.67 | 17 | 0 | 97 | 198 | 1.80 | 0.95 | 48 |
-| S2 | v1 | 5 | 0.27 (0.23–0.29) | 0.48 | 0.21 | 341 | 99 | 228 | 277 | 2.04 | 0.83 | 96 |
-| S2 | **v2** | 5 | **0.32** (0.29–0.34) | 0.51 | 0.24 | 319 | 68 | 233 | 280 | 1.69 | 0.75 | 118 |
-| S3 | v1 | 5 | 0.92 (0.89–0.95) | 0.92 | 0.60 | 27 | 0 | 127 | 217 | 1.77 | 0.93 | 49 |
-| S3 | **v2** | 4 | **0.92** (0.90–0.96) | 0.94 | 0.63 | 22 | 0 | 104 | 207 | 1.91 | 0.96 | 55 |
+| Cenário | Corridas v1 / v2 | Resgate v1 | Resgate v2 | Desperdiçado kg v1 → v2 | Entrou no armazém kg v1 → v2 | km/kg v1 → v2 | Jain v1 → v2 | Msg/entrega v1 → v2 |
+|---|---|---|---|---|---|---|---|---|
+| S1 | 5 / 5 | 0.91 (0.81–0.99) | **0.93** (0.89–0.95) | 27 → 17 | 161 → 97 | 1.73 → 1.80 | 0.96 → 0.95 | 39 → 48 |
+| S2 | 5 / 5 | 0.27 (0.23–0.29) | **0.32** (0.29–0.34) | 341 → 319 | 228 → 233 | 2.04 → 1.69 | 0.83 → 0.75 | 96 → 118 |
+| S3 | 5 / 5 | 0.92 (0.89–0.95) | **0.92** (0.85–0.94) | 27 → 26 | 127 → 92 | 1.77 → 1.84 | 0.93 → 0.96 | 49 → 56 |
+| S1-sem-folga (4 resgatadores) | 10 / 5 | 0.69 (0.56–0.75) | **0.82** (0.76–0.90) | 66 → 46 | 119 → 97 | 1.33 → 1.56 | 0.87 → 0.92 | 71 → 51 |
+| S3-sem-folga (4 resgatadores) | 10 / 5 | 0.68 (0.57–0.76) | **0.78** (0.71–0.89) | 70 → 53 | 106 → 92 | 1.38 → 1.65 | 0.87 → 0.90 | 78 → 60 |
+| S4 | 15 / 15 | 0.76 (0.73–0.81) | **0.77** (0.69–0.80) | 80 → 77 | 110 → 73 | 1.41 → 1.54 | 0.94 → 0.95 | 52 → 63 |
+| S4 sem reputação | 15 / 12 | 0.77 (0.74–0.81) | **0.77** (0.74–0.81) | 78 → 68 | 110 → 67 | 1.31 → 1.29 | 0.94 → 0.89 | 55 → 72 |
+| S1×2 | 5 / 5 | 0.89 (0.85–0.92) | **0.91** (0.87–0.97) | 61 → 44 | 239 → 175 | 2.22 → 2.26 | 0.93 → 0.95 | 75 → 87 |
 
-**Leitura (parcial):**
+**Leitura (falta o S5):**
 
-- **S2 é onde a v2 mais ganha: 0.27 → 0.32**, com os intervalos das 5 corridas sem sobreposição. As sobras deitadas fora no fecho caem de 99 para 68 kg e o km/kg de 2.04 para 1.69: os lotes de 30 kg deixam de esperar por um carro (dividem-se entre os veículos livres) e a distância pesa na escolha da ONG.
-- **S1: 0.91 → 0.93**, dentro da variação, mas o desperdício cai de 27 para 17 kg e a entrega direta sobe de 0.50 para 0.67: entra muito menos comida no armazém (161 → 97 kg), porque os refrigerados esperam por uma ONG e a comida vai mais vezes direta.
-- **S3: igual (0.92).**
-- **Custos:** mais mensagens por entrega (S1 39 → 48, S2 96 → 118), sobretudo dos testemunhos; e, no S2, **a equidade piora** (Jain 0.83 → 0.75). Com pouco transporte, pesar a distância concentra as entregas nas ONGs perto dos restaurantes, e o peso da equidade (0.5) não chega para compensar.
-- **Por correr** (a bateria foi interrompida): S4 e S4 sem reputação, S1×2, S1/S3 sem folga e o **S5** (com e sem testemunhos, sem reputação), que é o teste principal da reputação partilhada e da exclusão. Para completar:
+- **A v2 ganha sobretudo onde falta transporte.** Sem folga (4 resgatadores): S1 0.69 → **0.82** e S3 0.68 → **0.78** (+10 a +13 pontos, sem sobreposição entre corridas); S2 0.27 → **0.32**. Os lotes grandes deixam de esperar por um carro (dividem-se entre os veículos livres) e os carros deixam de ficar presos com lotes pequenos. Com folga (S1, S3, S4, S1×2) a taxa de resgate fica igual dentro da variação, mas o **desperdício desce** em todos (S1 27 → 17 kg, S1×2 61 → 44 kg) e entra muito menos comida no armazém (os refrigerados esperam por uma ONG e a comida vai mais vezes direta).
+- **A reputação continua sem efeito no S4** (0.77 com e sem). Era o esperado: as razões da v1 mantêm-se (falhas antes da recolha). O teste da reputação partilhada e da exclusão é o S5, que ainda falta correr.
+- **Equidade e distância anulam-se.** No S1×2, as entregas entre bairros **aumentaram** (~38% → ~45%) em vez de diminuírem, e o km/kg não desceu. O peso da equidade (0.5 por kg já doado) empurra cada restaurante para as ONGs a quem deu menos, que tendem a ser as do outro bairro; depois de dar 40 kg a uma ONG perto, a penalização (20) iguala 10 km de distância. No S2, pelo contrário, pesa a distância e a equidade piora (Jain 0.83 → 0.75). Os dois pesos precisam de ser afinados em conjunto (ou a equidade medir-se pela necessidade relativa da ONG, e não pelo que o restaurante já deu).
+- **Custos:** mais mensagens por entrega onde há folga (testemunhos: S1 39 → 48); menos onde não há (S1-sem-folga 71 → 51, porque há menos tentativas falhadas).
+- **Corrida inválida retirada:** uma corrida do S4 sem reputação (seed 4) ficou parada por falta de memória da máquina (189 mensagens, "2020 min"); não conta.
+- **Ainda por correr:** o S5 (com e sem testemunhos, sem reputação) e duas corridas do S4 sem reputação:
 
   ```
-  python -m v2.src.experimentos S4 S4-sem-rep --corridas 15
-  python -m v2.src.experimentos S1x2 S1-sem-folga S3-sem-folga --corridas 5
+  python -m v2.src.experimentos S4-sem-rep --corridas 15
   python -m v2.src.experimentos S5 S5-sem-testemunhos S5-sem-rep --corridas 10
   ```
 
