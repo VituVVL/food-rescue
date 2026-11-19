@@ -169,4 +169,5 @@ mudam só o que o cenário testa.
                              decisões (antes -> agora -> porquê) e resultados
     02-analise-gaia.md       análise Gaia: papéis, interações, regras organizacionais
     03-interacoes-fipa.md    protocolos (Speech Acts, FIPA-ACL, Contract Net)
-  v0/                        protótipo inicial de exploração do SPADE (só referência)
+  v0/                        protótipo inicial de exploração do SPADE (só no repositório,
+                             não faz parte da entrega)
