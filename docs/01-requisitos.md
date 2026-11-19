@@ -518,7 +518,7 @@ Registadas a 18/11, para não ficarem perdidas (detalhe no `ideias.txt` do grupo
   - **`--param NOME=VALOR`** muda um parâmetro de `config.py` só nessa corrida, também nos módulos que o importaram pelo nome (antes, um cenário que mudasse um parâmetro importado assim não tinha efeito nesse módulo).
 - **Porquê:** o professor sugeriu uma interface amigável para correr os testes e mudar a configuração. A interface **não faz parte do sistema multiagente**: só lança o mesmo comando do terminal e lê os ficheiros de resultados, por isso não cria nenhuma visão global a que os agentes tenham acesso. Usa só a biblioteca padrão do Python (sem dependências novas) e funciona sem internet.
 
-### 1.9.9 v2: as ideias do trabalho futuro, implementadas (19/11, em curso)
+### 1.9.9 v2: as ideias do trabalho futuro, implementadas (19/11)
 
 - **Antes:** a v1 ficou fechada como entrega, com uma lista de ideias para melhorar (1.9.7, "Trabalho futuro").
 - **Agora:** a pasta `v2/` parte do código da v1 e implementa as ideias que podiam melhorar o resultado: distância com peso e equidade na escolha da ONG, poupar os veículos grandes, dividir um lote entre resgatadores, refrigerados que esperam por uma ONG antes do armazém, `AnunciarNecessidade` (P1, D10), `TrocarTestemunho` (D8) e um cenário novo, **S5**, com falhas **depois** da recolha (o resgatador que some com a comida é excluído; o que tem um acidente avisa e não é culpado). A tabela antes → agora → porquê de cada melhoria está em `v2/src/README.md`. Cada uma tem um interruptor em `v2/src/config.py`; posto a 0 ou `False`, volta ao comportamento da v1.
@@ -535,22 +535,30 @@ Registadas a 18/11, para não ficarem perdidas (detalhe no `ideias.txt` do grupo
 | S1-sem-folga (4 resgatadores) | 10 / 5 | 0.69 (0.56–0.75) | **0.82** (0.76–0.90) | 66 → 46 | 119 → 97 | 1.33 → 1.56 | 0.87 → 0.92 | 71 → 51 |
 | S3-sem-folga (4 resgatadores) | 10 / 5 | 0.68 (0.57–0.76) | **0.78** (0.71–0.89) | 70 → 53 | 106 → 92 | 1.38 → 1.65 | 0.87 → 0.90 | 78 → 60 |
 | S4 | 15 / 15 | 0.76 (0.73–0.81) | **0.77** (0.69–0.80) | 80 → 77 | 110 → 73 | 1.41 → 1.54 | 0.94 → 0.95 | 52 → 63 |
-| S4 sem reputação | 15 / 12 | 0.77 (0.74–0.81) | **0.77** (0.74–0.81) | 78 → 68 | 110 → 67 | 1.31 → 1.29 | 0.94 → 0.89 | 55 → 72 |
+| S4 sem reputação | 15 / 15 | 0.77 (0.74–0.81) | **0.75** (0.69–0.80) | 78 → 79 | 110 → 67 | 1.31 → 1.29 | 0.94 → 0.89 | 55 → 66 |
 | S1×2 | 5 / 5 | 0.89 (0.85–0.92) | **0.91** (0.87–0.97) | 61 → 44 | 239 → 175 | 2.22 → 2.26 | 0.93 → 0.95 | 75 → 87 |
 
-**Leitura (falta o S5):**
+**Leitura (bateria completa):**
 
 - **A v2 ganha sobretudo onde falta transporte.** Sem folga (4 resgatadores): S1 0.69 → **0.82** e S3 0.68 → **0.78** (+10 a +13 pontos, sem sobreposição entre corridas); S2 0.27 → **0.32**. Os lotes grandes deixam de esperar por um carro (dividem-se entre os veículos livres) e os carros deixam de ficar presos com lotes pequenos. Com folga (S1, S3, S4, S1×2) a taxa de resgate fica igual dentro da variação, mas o **desperdício desce** em todos (S1 27 → 17 kg, S1×2 61 → 44 kg) e entra muito menos comida no armazém (os refrigerados esperam por uma ONG e a comida vai mais vezes direta).
-- **A reputação continua sem efeito no S4** (0.77 com e sem). Era o esperado: as razões da v1 mantêm-se (falhas antes da recolha). O teste da reputação partilhada e da exclusão é o S5, que ainda falta correr.
+- **A reputação continua sem efeito no S4** (0.77 com, 0.75 sem, dentro da variação). Era o esperado: as razões da v1 mantêm-se (falhas antes da recolha). O teste da reputação partilhada e da exclusão é o S5 (abaixo).
 - **Equidade e distância anulam-se.** No S1×2, as entregas entre bairros **aumentaram** (~38% → ~45%) em vez de diminuírem, e o km/kg não desceu. O peso da equidade (0.5 por kg já doado) empurra cada restaurante para as ONGs a quem deu menos, que tendem a ser as do outro bairro; depois de dar 40 kg a uma ONG perto, a penalização (20) iguala 10 km de distância. No S2, pelo contrário, pesa a distância e a equidade piora (Jain 0.83 → 0.75). Os dois pesos precisam de ser afinados em conjunto (ou a equidade medir-se pela necessidade relativa da ONG, e não pelo que o restaurante já deu).
 - **Custos:** mais mensagens por entrega onde há folga (testemunhos: S1 39 → 48); menos onde não há (S1-sem-folga 71 → 51, porque há menos tentativas falhadas).
-- **Corrida inválida retirada:** uma corrida do S4 sem reputação (seed 4) ficou parada por falta de memória da máquina (189 mensagens, "2020 min"); não conta.
-- **Ainda por correr:** o S5 (com e sem testemunhos, sem reputação) e duas corridas do S4 sem reputação:
+- **Defeito conhecido:** quando um lote dividido entre resgatadores falha a meio, a reserva do destino é cancelada e a parte seguinte é recusada ("kg acima do reservado", "lote sem reserva"). Custa 1–2,5 kg por corrida.
+- **Nota:** o S4 sem reputação e o S5 correram depois de uma pequena correção (as ONGs não anunciam a necessidade no arranque, quando o armazém ainda não está a ouvir); os outros cenários da v2 correram antes. O efeito é só no primeiro ciclo.
 
-  ```
-  python -m v2.src.experimentos S4-sem-rep --corridas 15
-  python -m v2.src.experimentos S5 S5-sem-testemunhos S5-sem-rep --corridas 10
-  ```
+#### S5: quando a falha custa comida (só v2, 10 corridas cada)
+
+| Variante | Resgate (mín–máx) | Roubos por corrida | kg roubados por corrida | Desperdiçado kg | Venceu à espera de transporte kg |
+|---|---|---|---|---|---|
+| S5: reputação + testemunhos + exclusão | **0.78** (0.66–0.86) | **2.8** | **33** | **66** | 11 |
+| S5 sem testemunhos (reputação e exclusão só locais) | 0.77 (0.56–0.88) | 4.7 | 52 | 73 | 4 |
+| S5 sem reputação (nem exclusão) | 0.74 (0.45–0.89) | 5.3 | 61 | 84 | 4 |
+
+- **Aqui a reputação conta.** Com testemunhos, quem some com a comida é excluído por todos os doadores logo à primeira vez: os roubos caem de 5.3 para 2.8 por corrida e a comida roubada de 61 para 33 kg (−46%). Só com a reputação local, cada doador tem de ser roubado para aprender (4.7 roubos).
+- **Na taxa de resgate a diferença é pequena** (0.78 contra 0.74) e está dentro da variação, que é grande neste cenário: um roubo leva um lote inteiro (até 30 kg).
+- **Trade-off:** excluir os dois desonestos (um deles é um carro) tira capacidade de transporte, e vence mais comida à espera (11 contra 4 kg). Mesmo assim, o desperdício total desce (84 → 66 kg).
+- **Confirma a hipótese da v1:** a reputação vale quando a falha custa comida (S5), não quando custa só tempo (S4: 0.77 contra 0.75, dentro da variação).
 
 ---
 

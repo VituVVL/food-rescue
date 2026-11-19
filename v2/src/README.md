@@ -31,13 +31,15 @@ resultados ficam em `v2/resultados/` e comparam-se com a v1 na página
 | S1-sem-folga (4 resgatadores) | 10 / 5 | 0.69 (0.56–0.75) | **0.82** (0.76–0.90) | 66 → 46 | 119 → 97 | 1.33 → 1.56 | 0.87 → 0.92 | 71 → 51 |
 | S3-sem-folga (4 resgatadores) | 10 / 5 | 0.68 (0.57–0.76) | **0.78** (0.71–0.89) | 70 → 53 | 106 → 92 | 1.38 → 1.65 | 0.87 → 0.90 | 78 → 60 |
 | S4 | 15 / 15 | 0.76 (0.73–0.81) | **0.77** (0.69–0.80) | 80 → 77 | 110 → 73 | 1.41 → 1.54 | 0.94 → 0.95 | 52 → 63 |
-| S4 sem reputação | 15 / 12 | 0.77 (0.74–0.81) | **0.77** (0.74–0.81) | 78 → 68 | 110 → 67 | 1.31 → 1.29 | 0.94 → 0.89 | 55 → 72 |
+| S4 sem reputação | 15 / 15 | 0.77 (0.74–0.81) | **0.75** (0.69–0.80) | 78 → 79 | 110 → 67 | 1.31 → 1.29 | 0.94 → 0.89 | 55 → 66 |
 | S1×2 | 5 / 5 | 0.89 (0.85–0.92) | **0.91** (0.87–0.97) | 61 → 44 | 239 → 175 | 2.22 → 2.26 | 0.93 → 0.95 | 75 → 87 |
 
 A v2 ganha sobretudo onde falta transporte (sem folga: +10 a +13 pontos; S2:
 +5) e reduz o desperdício em todos os cenários; a reputação continua sem efeito
 no S4; equidade e distância anulam-se (no S1×2 as entregas entre bairros
-aumentaram). Falta correr o S5. Leitura completa: `docs/01-requisitos.md` §1.9.9.
+aumentaram). No S5 (falhas depois da recolha), a reputação com testemunhos e
+exclusão reduz a comida roubada de 61 para 33 kg por corrida (−46%).
+Leitura completa: `docs/01-requisitos.md` §1.9.9.
 
 ---
 
