@@ -594,9 +594,10 @@ tempo.
 | OS2: um lote (ou parte dele) nunca tem dois destinos nem dois resgatadores | reserva na proposta, `accept` só a um, resgatador só leva um lote de cada vez | ✅ Fatias 1–3 |
 | OS6: ninguém aceita acima da capacidade (veículo, zona, necessidade do receptor; um operador, uma tarefa) | `livre_kg`, `recusa_porque`, operador livre/ocupado | ✅ Fatias 1–3 |
 | OS4 + OS5: frio partido ou validade expirada nunca é aceite | o resgatador recusa viagens de frio > 60 min ou que chegariam fora da validade; inspeção na entrega; descarte na doca ao fim de 60 min sem operador; controlo de validade no estoque, que sai por ordem de vencimento (FEFO) | ✅ Fatias 2–3 |
-| OL1 + OL5: todo o lote acaba entregue, em estoque ou descartado, nunca esquecido | o estoque é reoferecido em ciclo e controlado | ✅ Fatia 3 |
+| OL1 + OL5: todo o lote acaba entregue, em estoque ou descartado, nunca esquecido | o estoque é reoferecido em ciclo e controlado (Fatia 3); o restaurante volta a oferecer a parte que ficou sem destino, de 20 em 20 min, até o lote vencer (Fatia 4) | ✅ Fatias 3–4 |
 | OL2: uma falha de transporte leva a nova tentativa enquanto o lote for seguro | reabrir `ContratarResgate` conforme o motivo da falha: já, se o escolhido falhou; após 20 min, se todos ocupados; nunca, se ninguém consegue fazer a viagem. O limite é a validade; frio partido não tem nova tentativa | ✅ Fatia 4 |
 | OL3: toda a entrega alimenta a reputação local | cada doador conta, por resgatador, entregas cumpridas e falhas depois de aceitar; escolhe pelo tempo ÷ reputação. Só os doadores avaliam (os receptores ainda não) | ✅ Fatia 4 |
+| OS3 (só a parte da recolha): o doador não certifica o próprio alimento | o resgatador mede a temperatura na recolha e recusa levar um lote de frio que já vem quente (rotulagem errada, cenário S4); quem entrega continua a não certificar a entrega (inspeção no destino) | ✅ Fatia 4 |
 
 ---
 
@@ -624,6 +625,14 @@ A análise deixou propositadamente em aberto:
    armazém indisponível.
 
 Os pontos 1–3 já têm uma proposta em [03-interacoes-fipa.md](03-interacoes-fipa.md).
+
+**Como ficou resolvido (estado a 19/11):**
+
+1. **Estrutura organizacional:** coletivo de pares com mercado. Quem tem o lote (restaurante, ou armazém ao oferecer o estoque) lança o Contract Net e desempenha EMPARELHADOR e ORGANIZADOR DE TRANSPORTE (opção a; D6). Não há agente central.
+2. **A quem se anuncia:** a todos os que o agente conhece. O raio geográfico foi introduzido e depois removido (`docs/01` §1.9.5). Pesar a distância na escolha fica como trabalho futuro (§1.9.7).
+3. **Sequências e performatives:** `docs/03` (P1–P5, com `ConfirmarColeta` mínimo e a divisão do lote, D13).
+4. **Modelo de agentes e de serviços:** 4 tipos de agente SPADE, `RestauranteAgent`, `ResgatadorAgent`, `ArmazemAgent` (ARMAZENADOR + OPERADOR + doador do estoque) e `OngAgent` (ONG e abrigo, com parâmetros diferentes). Os serviços são os comportamentos de cada agente; a tabela papel → ficheiro está em `v1/src/README.md`.
+5. **Falha do armazém:** testada em parte no S3 (avaria de 80% da zona refrigerada e falta de um operador). O armazém **totalmente** indisponível não foi testado como cenário.
 
 ## 2.7 Checklist de validação (para a reunião do grupo)
 

@@ -7,8 +7,7 @@ Implementação do modelo v1 (ver [`../guia_v1.html`](../guia_v1.html)). Cobre:
 - **Fatia 3:** operadores internos ao armazém (receber, controlar, preparar), doca com limite de frio, controlo de validade, e o armazém a voltar a oferecer o estoque às ONGs como doador.
 
 - **Fatia 4, Bloco A:** imprevistos depois de aceite (desistência, no-show, caixa térmica que falha), nova tentativa do transporte (regra OL2) e reputação local dos resgatadores (regra OL3).
-
-Falta o Bloco B da Fatia 4: cenários S1–S4 e métricas em ficheiro.
+- **Fatia 4, Bloco B:** cenários S1–S4 do relatório à escala D2 (`cenarios.py`), métricas do §1.7 dos requisitos em JSON, várias corridas por cenário com média (`experimentos.py`). Para os cenários terem o que medir: verificação na recolha de lotes mal rotulados (S4), reputação que se pode desligar (S4), o restaurante a voltar a oferecer o que ficou sem destino (OL1), `ConfirmarColeta` para detetar no-shows na hora (D12) e a corrida a acabar quando todos os lotes estão resolvidos.
 
 ## Como correr
 
@@ -18,9 +17,23 @@ Falta o Bloco B da Fatia 4: cenários S1–S4 e métricas em ficheiro.
 ```
 
 No PyCharm: botão direito em `v1/src/main.py` → *Run 'main'*. Não é preciso
-`spade run` noutro terminal: o servidor XMPP vem embutido. Demora ~15 s.
+`spade run` noutro terminal: o servidor XMPP vem embutido. Demora ~30 s.
 Se a porta 5222 estiver ocupada (uma corrida anterior ficou pendurada), fechem
 o Python antigo ou reiniciem o PyCharm.
+
+Sem argumentos corre o **cenário de demonstração** (pequeno, de `config.py`,
+bom para ler o log). Os **cenários do relatório** estão em `cenarios.py`:
+
+```powershell
+.venv\Scripts\python.exe -m v1.src.main S2                         # uma corrida do S2
+.venv\Scripts\python.exe -m v1.src.main S2 --seed 7 --json s2.json # seed e resumo em JSON
+.venv\Scripts\python.exe -m v1.src.experimentos                    # todos, 5 corridas cada (~20 min)
+.venv\Scripts\python.exe -m v1.src.experimentos S1 S3 --corridas 3
+```
+
+O `experimentos` grava cada corrida em `v1/resultados/<cenário>_seed<n>.json`,
+a média em `v1/resultados/resumo.json` e imprime a tabela comparativa. Os logs
+de cada corrida ficam em `v1/resultados/logs/` (fora do git).
 
 ## Ambiente virtual e servidor XMPP (e a justificativa)
 
@@ -59,7 +72,7 @@ Para cada lote que o restaurante gera:
 ```
 Restaurante ──cfp──────────────► todas as ONGs   (AnunciarOferta)
             ◄─propose{kg} | refuse                cada uma reserva o que propõe
-            ──accept / reject──►                  escolhe quem aceita mais kg
+            ──accept{kg} / reject──►              reparte o lote: quem quer mais primeiro (D13)
 Restaurante ──cfp{excedente}───► Armazém          (AnunciarOferta)
             ◄─propose{kg} | refuse                conforme o espaço livre da zona
 Restaurante ──cfp──────────────► Resgatadores    (ContratarResgate, um por parte)
@@ -98,8 +111,13 @@ Cenário de demonstração (em `config.py`): 1 restaurante; 3 resgatadores (carr
 com caixa térmica, bicicleta sem caixa, bicicleta de carga com caixa, que leva
 frio mas só perto); 1 ONG e 1 abrigo, com consumo por hora; 1 armazém com 3
 operadores. Os 4 lotes são maiores do que a necessidade das ONGs: o excedente
-vai para o armazém e sai à medida que as ONGs distribuem. A corrida dura no
-máximo `DURACAO_SIMULACAO_MIN` (10 h simuladas ≈ 30 s), ou menos, se tudo acabar.
+vai para o armazém e sai à medida que as ONGs distribuem. A noite começa às
+18h (minuto 0) e fecha às 04h (`FECHO_MIN`): daí em diante não se lançam nem se
+esperam transportes novos. O que um restaurante ainda tiver é descartado por ele
+("sobra do dia"), o que está em viagem termina e o que está no armazém fica em
+estoque para o dia seguinte. A corrida acaba quando não há nada em curso (ou
+antes, se tudo se resolver e o armazém esvaziar). No fim, a corrida lista as
+**sobras**: o lote, a categoria, os kg, onde estava, porquê e o que se fez.
 
 O resumo no fim separa o que chegou direto aos receptores, o que passou pelo
 armazém, o que ficou em estoque e o que foi descartado ou perdido.
@@ -163,7 +181,7 @@ pela **média de várias corridas**.
 | Imprevisto | O que o resgatador faz | Como o doador percebe |
 |---|---|---|
 | Desiste | A meio do caminho para a recolha, avisa com `failure` | Recebe o `failure` |
-| Não aparece | Nada: não responde mais | O prazo acaba (3 × o tempo da viagem + margem) |
+| Não aparece | Nada: não responde mais | Não chega o aviso de recolha (`ConfirmarColeta`) até à hora prevista + 15 min |
 | Caixa térmica falha | Leva o lote, mas ele chega a 12 °C | O destino recusa na inspeção (`quebra da cadeia de frio`) |
 
 ### Nova tentativa (regra OL2)
@@ -201,6 +219,20 @@ reputação = (cumpridas + 1) / (cumpridas + falhas + 2)      # 0.5 para quem n�
 escolha   = menor  tempo proposto ÷ reputação
 ```
 
+**Porquê o +1 e o +2.** É como se cada resgatador começasse com uma entrega
+cumprida e uma falhada "imaginárias" (suavização de Laplace):
+
+| Histórico | Fração simples (cumpridas / total) | Fórmula usada |
+|---|---|---|
+| Ninguém o conhece | 0 / 0: **divisão por zero** | 1 / 2 = **0.5** (neutro) |
+| 1 falha | 0 / 1 = 0: nunca mais seria escolhido | 1 / 3 = 0.33 |
+| 1 cumprida | 1 / 1 = 1: perfeito após uma só entrega | 2 / 3 = 0.67 |
+| 8 cumpridas, 2 falhas | 0.80 | 9 / 12 = 0.75 |
+
+Com poucas entregas, uma só experiência não decide tudo. Com muitas, a fórmula
+aproxima-se da fração real. E nunca chega a 0, por isso a reputação nunca
+exclui ninguém, só pondera.
+
 Um resgatador que costuma falhar perde para um um pouco mais lento, mas
 fiável. A reputação **pondera a escolha, mas não exclui ninguém**: se for o
 único a propor, continua a ser escolhido (melhor do que perder o lote).
@@ -233,14 +265,16 @@ das decisões locais das ONGs, não algo que o armazém saiba de antemão.
 | Ficheiro | Papel Gaia | O que tem |
 |---|---|---|
 | `config.py` | | **Todos os números** (mapa, tempos, frio, armazém, operadores, consumo das ONGs, agentes, lotes) |
-| `mensagens.py` | | Como se cria e se lê uma mensagem; templates; esperar respostas com prazo |
+| `mensagens.py` | | Como se cria e se lê uma mensagem; templates; esperar respostas com prazo; `enviar` (conta as mensagens) |
 | `registo.py` | | Relógio simulado; imprime e guarda os eventos; métricas do resumo. **Não** é um agente |
 | `doador.py` | Doador | Código partilhado de AnunciarOferta e ContratarResgate, com nova tentativa e reputação local. As decisões estão em `escolher_destino`, `escolher_resgatador` e `reputacao` |
 | `restaurante.py` | Doador | Gera lotes; ONGs primeiro, excedente ao armazém, um resgatador por parte |
 | `armazem.py` | Armazenador + Operador (+ Doador do estoque) | Reserva por zona, inspeciona, operadores internos, controlo de validade, reoferta do estoque |
 | `resgatador.py` | Resgatador | Propõe ou recusa transportes (capacidade, caixa térmica, viabilidade da viagem); recolhe e entrega; sorteia os imprevistos depois de aceite |
 | `ong.py` | Receptor | Reserva kg ao propor, inspeciona na entrega, distribui por hora. Serve para ONGs e abrigos |
-| `main.py` | | Cria os agentes (com o que cada um conhece), espera o fim, mostra o resumo |
+| `main.py` | | Cria os agentes do cenário pedido (com o que cada um conhece), espera o fim, mostra e grava o resumo |
+| `cenarios.py` | | Os cenários S1–S4 do relatório (§1.8 dos requisitos), todos a partir do mesmo mundo base |
+| `experimentos.py` | | Corre os cenários várias vezes (um processo por corrida) e faz a média das métricas |
 
 ## SPADE em 4 ideias (o suficiente para ler o código)
 
@@ -251,14 +285,37 @@ das decisões locais das ONGs, não algo que o armazém saiba de antemão.
 
 ## Limitações conhecidas (o que falta)
 
-- Um no-show só é detetado ao fim de 3 × o tempo da viagem (até ~180 min simulados), porque o doador só espera pelo resultado final. Com o `ConfirmarColeta` (P4), o doador perceberia na hora da recolha. Ver D12 em `docs/01-requisitos.md` §1.9.
-- Se um transporte falha de vez, o restaurante não volta a oferecer essa parte a outro destino (por exemplo, ao armazém); só reabre o `ContratarResgate`.
+- Se um transporte falha de vez (nenhum resgatador consegue a viagem), o restaurante não volta a oferecer essa parte a outro destino mais perto; só a parte que **não encontrou destino** volta a ser oferecida (OL1).
+- Assume-se que as mensagens não se perdem (o tema não o pede). Os protocolos aguentariam perdas na **negociação** (o prazo de resposta trata um `cfp`, `propose` ou `refuse` perdido), mas não na **execução**, onde faltariam confirmações (*acks*). Ver §1.9.7 dos requisitos.
+- A avaria da zona refrigerada do S3 (80% da capacidade) existe desde o início, não a meio da corrida.
 - A reputação é só dos resgatadores, vista pelos doadores. Os receptores não avaliam os doadores (rotulagem errada, do cenário S4).
 - O restaurante contrata o transporte das partes em sequência (com poucos resgatadores, em paralelo daria `ocupado`).
 - Os operadores não têm turnos.
 - O armazém oferece todo o estoque a cada ciclo, mesmo que nada tenha mudado (dá recusas repetidas no log): não conhece a necessidade das ONGs, porque `AnunciarNecessidade` não está implementado.
 - A temperatura é fixa por tipo de veículo e categoria.
+- Um lote maior do que a capacidade de qualquer resgatador livre não se divide entre resgatadores: espera por um que o leve todo (ex.: 30 kg só cabem nos carros).
+- Todos os agentes se conhecem e o destino escolhe-se por kg, com a distância só a desempatar: no S1×2, ~38% das entregas atravessam para o outro bairro.
+
+## Resultados dos cenários (19/11, modelo final)
+
+| Cenário | Corridas | Resgate (mín–máx) | Sem desperdício | Entrega direta | Descartado kg | dos quais no fecho | Em estoque kg | Oferta → entrega min | Recuperação | km/kg | Jain | Msg/entrega | Utilização operadores | Duração min |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| S1 dia normal | 5 | **0.91** (0.82–0.99) | 0.92 | 0.50 | 27 | 0 | 3 | 214 | 1.00 | 1.73 | 0.96 | 39 | 0.12 | 679 |
+| S2 pico com escassez | 5 | **0.27** (0.24–0.29) | 0.47 | 0.21 | 341 | 99 | 135 | 277 | 0.90 | 2.04 | 0.83 | 96 | 0.25 | 698 |
+| S3 falhas em cascata | 5 | **0.92** (0.89–0.96) | 0.92 | 0.60 | 27 | 0 | 1 | 217 | 0.98 | 1.77 | 0.93 | 49 | 0.15 | 674 |
+| S4 pouco fiáveis | 15 | **0.76** (0.73–0.81) | 0.76 | 0.47 | 80 | 0 | 1 | 184 | 0.81 | 1.41 | 0.94 | 52 | 0.08 | 647 |
+| S4 sem reputação | 15 | **0.77** (0.74–0.81) | 0.77 | 0.47 | 78 | 0 | 1 | 184 | 0.83 | 1.31 | 0.94 | 55 | 0.08 | 644 |
+| S1×2 escalabilidade | 5 | **0.89** (0.85–0.92) | 0.91 | 0.59 | 61 | 0 | 15 | 196 | 1.00 | 2.23 | 0.93 | 75 | 0.09 | 707 |
+
+Como se lê, o que mudou para chegar aqui e porquê: `docs/01-requisitos.md` §1.9.7.
+Em resumo:
+- no S2, o gargalo é o transporte, não o armazém; com o fecho às 04h, ~100 kg são sobras deitadas fora pelos restaurantes (antes do fecho dava 0.62 porque a "noite" ia até às 16h);
+- o S3 cumpre o RNF02: as falhas acontecem onde os protocolos recuperam barato, e há folga de recursos (o operador em falta e a zona a 20% não tiveram impacto mensurável);
+- **a capacidade define o teto, os protocolos mantêm o sistema perto dele**: as falhas do S3 custam ~0 pontos com 6 e com 4 resgatadores (S1-sem-folga 0.69, S3-sem-folga 0.68), porque são avisadas e acontecem antes da recolha (a falha custa tempo, não comida); o que mexe no resultado é o número de resgatadores (0.91 → 0.69 → S2 0.27);
+- no S4, a verificação na recolha trava todos os lotes mal rotulados; a reputação local **não** muda o resultado em três testes (S4, S4-longo, S4-falha-cara, 15 corridas cada). O que protege a comida é a deteção rápida do no-show (`ConfirmarColeta`, ~7 pontos);
+- o S1×2 mantém a taxa de resgate, mas quase duplica as mensagens por entrega e aumenta os km (entregas entre bairros).
 
 ## Próximo passo
 
-Fatia 4, Bloco B: cenários S1–S4 com nome (`python -m v1.src.main S2`), métricas do §1.7 dos requisitos em ficheiro, e a tabela comparativa para o relatório.
+Relatório e apresentação (entrega a 20/11). Em aberto, se houver tempo: D9
+(autonomia da caixa térmica) e D10 (`AnunciarNecessidade`).

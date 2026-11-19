@@ -1,0 +1,69 @@
+{
+  "cenario": "S4-falha-cara-sem-rep",
+  "seed": 11,
+  "lotes_gerados": 15,
+  "kg_gerados": 335,
+  "kg_direto_receptores": 156.0,
+  "kg_entraram_armazem": 109.0,
+  "kg_armazem_para_receptores": 77.0,
+  "kg_em_estoque_no_fim": 18.0,
+  "kg_descartados": 84.0,
+  "kg_perdidos": 0,
+  "kg_por_resolver_no_fim": 0.0,
+  "taxa_de_resgate": 0.696,
+  "taxa_entrega_direta": 0.466,
+  "desperdicio_por_motivo": {
+    "recusado na entrega: quebra da cadeia de frio": 10.0,
+    "recusado na entrega: rotulagem errada: já estava quente na recolha": 65.0,
+    "sobra do dia: restaurante fechou sem transporte": 5.0,
+    "validade expirada": 1.0,
+    "validade expirada antes do transporte": 3.0
+  },
+  "tempo_oferta_entrega_min": 199.8,
+  "violacoes_cadeia_frio": 1,
+  "mal_rotulados_detetados": 3,
+  "partes_com_falha_de_transporte": 11,
+  "recuperadas_em_nova_tentativa": 10,
+  "taxa_de_recuperacao": 0.91,
+  "conflitos_de_concorrencia": 2,
+  "km_por_kg_entregue": 1.376,
+  "equidade_jain": 0.924,
+  "mensagens": 1275,
+  "mensagens_por_entrega": 45.5,
+  "ocupacao_zonas": {
+    "armazem1/seco": 0.019,
+    "armazem1/refrigerado": 0.021,
+    "armazem1/congelado": 0.176
+  },
+  "espera_armazem_min": 10.0,
+  "utilizacao_operadores": 0.067,
+  "duracao_min": 780.0,
+  "sobras": [
+    {
+      "lote": "restaurante1-L3",
+      "categoria": "congelado",
+      "kg": 5.0,
+      "onde": "restaurante",
+      "porque": "restaurante fechou sem transporte",
+      "feito": "descartado pelo restaurante"
+    },
+    {
+      "lote": "restaurante4-L3-A",
+      "categoria": "congelado",
+      "kg": 17.0,
+      "onde": "armazem1",
+      "porque": "não saiu até ao fecho (sem ONG com espaço ou sem resgatador livre)",
+      "feito": "fica em estoque (vence daqui a 159 h)"
+    },
+    {
+      "lote": "restaurante1-L3-A",
+      "categoria": "congelado",
+      "kg": 1.0,
+      "onde": "armazem1",
+      "porque": "não saiu até ao fecho (sem ONG com espaço ou sem resgatador livre)",
+      "feito": "fica em estoque (vence daqui a 159 h)"
+    }
+  ],
+  "kg_descartados_no_fecho": 5.0,
+  "taxa_sem_desperdicio": 0.749
+}

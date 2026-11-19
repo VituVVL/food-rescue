@@ -5,3 +5,6 @@ __pycache__/
 *.db
 *.db-shm
 *.db-wal
+v1/resultados/logs/
+# Apresentação (pptx do grupo, fica fora do repositório)
+v1/*.pptx

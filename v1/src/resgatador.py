@@ -18,7 +18,12 @@ Imprevistos (Fatia 4): depois de ACEITE, o resgatador pode desistir (avisa com
 failure), não aparecer (não responde mais) ou ter a caixa térmica a falhar no
 caminho (o lote de frio chega quente e é recusado na inspeção). As
 probabilidades vêm de config.py e cada resgatador tira-as do seu próprio
-gerador aleatório, com uma seed fixa, para as corridas serem reprodutíveis.
+gerador aleatório (ver README: a seed não garante a mesma corrida).
+
+Verificação na recolha (Bloco B, cenário S4): o resgatador também desempenha o
+papel VERIFICADOR quando recebe o lote do doador. Se um lote de frio já está
+quente na recolha (rotulagem errada), recusa levá-lo e avisa o doador, em vez
+de fazer uma viagem que acabaria em recusa no destino.
 """
 from __future__ import annotations
 
@@ -30,7 +35,7 @@ from spade.behaviour import CyclicBehaviour, OneShotBehaviour
 
 from . import mensagens as M
 from . import config as C
-from .config import LIMITE_FORA_DO_FRIO_MIN, PRAZO_RESPOSTAS_S, distancia
+from .config import LIMITE_FORA_DO_FRIO_MIN, PRAZO_RESPOSTAS_S, distancia, fora_do_frio
 from .registo import agora_min, registar
 
 
@@ -116,12 +121,17 @@ class ResgatadorAgent(Agent):
                 motivo = a.recusa_porque(c["lote"], c["pos_destino"])
                 if motivo:
                     registar(a.nome, "resgate_recusado", lote_id, motivo=motivo)
-                    await self.send(M.responder(msg, "refuse", {"motivo": motivo}))
+                    await M.enviar(self, M.responder(msg, "refuse", {"motivo": motivo}))
                     return
                 tempo = round(a.estimar_minutos(c["lote"]["origem"], c["pos_destino"]), 1)
+                recolha = round(distancia(a.pos, tuple(c["lote"]["origem"])) / a.velocidade
+                                + TEMPO_DE_MANUSEIO_MIN, 1)
                 registar(a.nome, "resgate_proposto", lote_id, tempo_min=tempo)
                 a.pedidos[lote_id] = c      # guardamos os detalhes para o caso de sermos escolhidos
-                await self.send(M.responder(msg, "propose", {"tempo_min": tempo}))
+                # Na proposta vai também quando chega à recolha: é por isso que o
+                # doador sabe a que horas devia aparecer alguém (ConfirmarColeta).
+                await M.enviar(self, M.responder(msg, "propose", {"tempo_min": tempo,
+                                                                 "recolha_min": recolha}))
                 # NOTA para a Fatia 4: entre o propose e o accept outro cfp pode chegar e
                 # nós voltaríamos a propor. Aqui basta tratar isso no accept (abaixo).
 
@@ -129,7 +139,7 @@ class ResgatadorAgent(Agent):
             elif perf == "accept-proposal":
                 if a.ocupado or lote_id not in a.pedidos:
                     # Já fomos escolhidos por outro lote: desistimos e avisamos (failure).
-                    await self.send(M.responder(msg, "failure", {"motivo": "ocupado"}))
+                    await M.enviar(self, M.responder(msg, "failure", {"motivo": "ocupado"}))
                     return
                 imprevisto = a.sortear_imprevisto()
                 if imprevisto == "nao_aparece":
@@ -161,10 +171,11 @@ class ResgatadorAgent(Agent):
             lote_id = M.lote(self.accept)
             try:
                 dados = a.pedidos.pop(lote_id)
-                ida = distancia(a.pos, tuple(dados["lote"]["origem"])) / a.velocidade
-                await M.dormir_minutos(ida / 2)
+                km = distancia(a.pos, tuple(dados["lote"]["origem"])) / 2
+                await M.dormir_minutos(km / a.velocidade)
                 registar(a.nome, "imprevisto", lote_id, tipo="desistiu")
-                await self.send(M.criar(M.quem(self.accept), "failure", "resgate", lote_id,
+                registar(a.nome, "viagem", lote_id, km=km)
+                await M.enviar(self, M.criar(M.quem(self.accept), "failure", "resgate", lote_id,
                                         {"motivo": "desistiu"}, fase="resposta"))
             finally:
                 a.ocupado = False
@@ -181,19 +192,38 @@ class ResgatadorAgent(Agent):
             a = self.agent
             lote_id = M.lote(self.accept)
             restaurante = M.quem(self.accept)
+            km = 0
             try:
                 dados = a.pedidos.pop(lote_id)
                 lote, destino, pos_destino = dados["lote"], dados["destino"], dados["pos_destino"]
 
                 # 1) ir buscar ao restaurante
-                await M.dormir_minutos(distancia(a.pos, tuple(lote["origem"])) / a.velocidade
-                                       + TEMPO_DE_MANUSEIO_MIN)
+                ida = distancia(a.pos, tuple(lote["origem"]))
+                await M.dormir_minutos(ida / a.velocidade + TEMPO_DE_MANUSEIO_MIN)
+                km += ida
                 a.pos = tuple(lote["origem"])
+
+                # Verificação na recolha: um lote de frio mal rotulado já vem quente.
+                # Não vale a pena levá-lo: o doador fica a saber e descarta-o.
+                temp_real = lote.get("temperatura_real_c")
+                if temp_real is not None and fora_do_frio(lote["categoria"], temp_real):
+                    motivo = "rotulagem errada: já estava quente na recolha"
+                    registar(a.nome, "recolha_recusada", lote_id, motivo=motivo,
+                             temperatura_c=temp_real)
+                    await M.enviar(self, M.criar(restaurante, "inform", "resgate", lote_id,
+                                                 {"resultado": "recusada", "motivo": motivo},
+                                                 fase="resposta"))
+                    return
                 registar(a.nome, "lote_recolhido", lote_id, kg=lote["kg"])
+                # ConfirmarColeta (P4, versão mínima): avisa o doador do que levou.
+                await M.enviar(self, M.criar(restaurante, "inform", "coleta", lote_id,
+                                             {"kg": lote["kg"], "temperatura_c": temp_real},
+                                             fase="resposta"))
 
                 # 2) levar ao destino
-                await M.dormir_minutos(distancia(a.pos, tuple(pos_destino)) / a.velocidade
-                                       + TEMPO_DE_MANUSEIO_MIN)
+                volta = distancia(a.pos, tuple(pos_destino))
+                await M.dormir_minutos(volta / a.velocidade + TEMPO_DE_MANUSEIO_MIN)
+                km += volta
                 a.pos = tuple(pos_destino)
 
                 # 3) EntregarLote: dizemos o que trazemos; a ONG inspeciona e responde
@@ -208,15 +238,17 @@ class ResgatadorAgent(Agent):
                 else:
                     temperatura = TEMPERATURA_REFRIGERADO_C
 
-                await self.send(M.criar(destino, "inform", "entrega", lote_id,
+                await M.enviar(self, M.criar(destino, "inform", "entrega", lote_id,
                                         {"lote": lote, "temperatura_c": temperatura}))
                 resposta = await M.esperar_respostas(self, "entrega", 1, PRAZO_RESPOSTAS_S)
                 c = M.conteudo(resposta[0]) if resposta else {}
                 resultado = c.get("resultado", "sem resposta")
 
                 # 4) avisar o restaurante (fecha o Contract Net)
-                await self.send(M.criar(restaurante, "inform", "resgate", lote_id,
+                await M.enviar(self, M.criar(restaurante, "inform", "resgate", lote_id,
                                         {"resultado": resultado, "motivo": c.get("motivo")},
                                         fase="resposta"))
             finally:
                 a.ocupado = False
+                if km:
+                    registar(a.nome, "viagem", lote_id, km=km)

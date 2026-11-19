@@ -1,0 +1,132 @@
+{
+  "cenario": "S2",
+  "seed": 5,
+  "lotes_gerados": 30,
+  "kg_gerados": 650,
+  "kg_direto_receptores": 145.0,
+  "kg_entraram_armazem": 230.0,
+  "kg_armazem_para_receptores": 44.0,
+  "kg_em_estoque_no_fim": 143.0,
+  "kg_descartados": 318.0,
+  "kg_perdidos": 0,
+  "kg_por_resolver_no_fim": 0.0,
+  "taxa_de_resgate": 0.291,
+  "taxa_entrega_direta": 0.223,
+  "desperdicio_por_motivo": {
+    "sobra do dia: restaurante fechou sem transporte": 75,
+    "validade expirada": 38.0,
+    "validade expirada antes do transporte": 178.0,
+    "validade expirada sem destino": 27.0
+  },
+  "tempo_oferta_entrega_min": 291.7,
+  "violacoes_cadeia_frio": 0,
+  "mal_rotulados_detetados": 0,
+  "partes_com_falha_de_transporte": 1,
+  "recuperadas_em_nova_tentativa": 1,
+  "taxa_de_recuperacao": 1.0,
+  "conflitos_de_concorrencia": 4,
+  "km_por_kg_entregue": 1.889,
+  "equidade_jain": 0.897,
+  "mensagens": 2752,
+  "mensagens_por_entrega": 91.7,
+  "ocupacao_zonas": {
+    "armazem1/seco": 0.09,
+    "armazem1/refrigerado": 0.033,
+    "armazem1/congelado": 0.32
+  },
+  "espera_armazem_min": 11.2,
+  "utilizacao_operadores": 0.226,
+  "duracao_min": 707.0,
+  "sobras": [
+    {
+      "lote": "restaurante2-L5",
+      "categoria": "seco",
+      "kg": 25,
+      "onde": "restaurante",
+      "porque": "restaurante fechou sem transporte",
+      "feito": "descartado pelo restaurante"
+    },
+    {
+      "lote": "restaurante2-L3",
+      "categoria": "congelado",
+      "kg": 20,
+      "onde": "restaurante",
+      "porque": "restaurante fechou sem transporte",
+      "feito": "descartado pelo restaurante"
+    },
+    {
+      "lote": "restaurante2-L1",
+      "categoria": "seco",
+      "kg": 30,
+      "onde": "restaurante",
+      "porque": "restaurante fechou sem transporte",
+      "feito": "descartado pelo restaurante"
+    },
+    {
+      "lote": "restaurante3-L3-A",
+      "categoria": "congelado",
+      "kg": 15.0,
+      "onde": "armazem1",
+      "porque": "não saiu até ao fecho (sem ONG com espaço ou sem resgatador livre)",
+      "feito": "fica em estoque (vence daqui a 158 h)"
+    },
+    {
+      "lote": "restaurante1-L5-A",
+      "categoria": "seco",
+      "kg": 20.0,
+      "onde": "armazem1",
+      "porque": "não saiu até ao fecho (sem ONG com espaço ou sem resgatador livre)",
+      "feito": "fica em estoque (vence daqui a 62 h)"
+    },
+    {
+      "lote": "restaurante4-L5-A",
+      "categoria": "seco",
+      "kg": 17.0,
+      "onde": "armazem1",
+      "porque": "não saiu até ao fecho (sem ONG com espaço ou sem resgatador livre)",
+      "feito": "fica em estoque (vence daqui a 63 h)"
+    },
+    {
+      "lote": "restaurante5-L1-A",
+      "categoria": "seco",
+      "kg": 16.0,
+      "onde": "armazem1",
+      "porque": "não saiu até ao fecho (sem ONG com espaço ou sem resgatador livre)",
+      "feito": "fica em estoque (vence daqui a 61 h)"
+    },
+    {
+      "lote": "restaurante5-L5-A",
+      "categoria": "seco",
+      "kg": 25,
+      "onde": "armazem1",
+      "porque": "não saiu até ao fecho (sem ONG com espaço ou sem resgatador livre)",
+      "feito": "fica em estoque (vence daqui a 63 h)"
+    },
+    {
+      "lote": "restaurante3-L5-A",
+      "categoria": "seco",
+      "kg": 10.0,
+      "onde": "armazem1",
+      "porque": "não saiu até ao fecho (sem ONG com espaço ou sem resgatador livre)",
+      "feito": "fica em estoque (vence daqui a 63 h)"
+    },
+    {
+      "lote": "restaurante5-L3-A",
+      "categoria": "congelado",
+      "kg": 20,
+      "onde": "armazem1",
+      "porque": "não saiu até ao fecho (sem ONG com espaço ou sem resgatador livre)",
+      "feito": "fica em estoque (vence daqui a 158 h)"
+    },
+    {
+      "lote": "restaurante1-L3-A",
+      "categoria": "congelado",
+      "kg": 20,
+      "onde": "armazem1",
+      "porque": "não saiu até ao fecho (sem ONG com espaço ou sem resgatador livre)",
+      "feito": "fica em estoque (vence daqui a 157 h)"
+    }
+  ],
+  "kg_descartados_no_fecho": 75,
+  "taxa_sem_desperdicio": 0.511
+}

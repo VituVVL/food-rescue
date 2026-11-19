@@ -19,9 +19,24 @@ ESCALA_S = 0.05
 # por quem nunca responde.
 PRAZO_RESPOSTAS_S = 3.0
 
-# Duração de uma corrida, em minutos simulados (10 h ≈ 30 s reais). A corrida
-# acaba antes se os restaurantes terminarem e o armazém ficar vazio.
-DURACAO_SIMULACAO_MIN = 600
+# A noite começa às 18h (minuto 0): é quando os restaurantes deixam de vender e
+# libertam o excedente. A corrida acaba quando todos os lotes estão resolvidos
+# (entregues, descartados ou perdidos) e o armazém está vazio e parado. O teto
+# só existe para o caso de algo ficar preso: 24 h simuladas ≈ 72 s reais.
+TETO_SIMULACAO_MIN = 24 * 60
+
+# Fecho da noite: 04h (10 h depois das 18h). A partir daí já não se lançam nem
+# se esperam transportes novos. O que um restaurante ainda tiver sem destino ou
+# sem transporte é descartado por ele, como num restaurante real ao fim do dia (é
+# esse o desperdício que o sistema quer evitar). O que estiver em viagem termina;
+# o que estiver no armazém fica em estoque para o dia seguinte. A corrida acaba
+# quando não houver nada em curso.
+FECHO_MIN = 10 * 60
+
+# ConfirmarColeta (P4): o resgatador diz na proposta quanto tempo demora a
+# chegar à recolha. Se não confirmar a recolha até esse tempo mais esta
+# tolerância, o doador conclui que não vem e tenta outro.
+TOLERANCIA_COLETA_MIN = 15
 
 # ---- Mapa ------------------------------------------------------------------
 # Posições são (x, y) em km numa grelha; a distância é Manhattan.
@@ -31,6 +46,16 @@ def distancia(a: tuple[int, int], b: tuple[int, int]) -> int:
 # ---- Segurança alimentar ---------------------------------------------------
 TEMP_MAX_REFRIGERADO_C = 5      # acima disto, quem recebe recusa um lote refrigerado
 TEMP_MAX_CONGELADO_C = -18      # acima disto, quem recebe recusa um lote congelado
+
+
+def fora_do_frio(categoria: str, temperatura_c: float) -> bool:
+    """True se um lote desta categoria a esta temperatura já não é seguro."""
+    if categoria == "refrigerado":
+        return temperatura_c > TEMP_MAX_REFRIGERADO_C
+    if categoria == "congelado":
+        return temperatura_c > TEMP_MAX_CONGELADO_C
+    return False
+
 LIMITE_FORA_DO_FRIO_MIN = 60    # "limite L": tempo máximo de um lote de frio fora da
                                 # refrigeração. Vale na viagem (da recolha à entrega,
                                 # o resgatador recusa se passar disto) e na doca do
@@ -61,10 +86,12 @@ PAUSA_SE_OCUPADOS_MIN = 20      # ≈ uma viagem: dá tempo a alguém de ficar l
 # cumpridas e as falhas DEPOIS de aceitar. Na escolha, o tempo proposto é
 # dividido pela reputação: reputação = (cumpridas + 1) / (cumpridas + falhas + 2),
 # que vale 0.5 para quem ainda não se conhece.
+USAR_REPUTACAO = True           # False: escolhe só pelo tempo (para medir o valor da
+                                # reputação no cenário S4)
 
-# ---- Cenário ----------------------------------------------------------------
-# Pequeno de propósito, para ler o log. Para testar outros tamanhos, basta
-# acrescentar entradas nestas listas.
+# ---- Cenário de demonstração --------------------------------------------------
+# Pequeno de propósito, para ler o log (é o que corre com `python -m v1.src.main`).
+# Os cenários S1 a S4 do relatório, à escala D2, estão em cenarios.py.
 
 RESTAURANTES = [
     {"nome": "restaurante1", "pos": (2, 3)},

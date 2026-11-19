@@ -46,6 +46,14 @@ def responder(msg: Message, performativa: str, conteudo: dict) -> Message:
                  conteudo, fase="resposta")
 
 
+# ---- Enviar ------------------------------------------------------------------
+async def enviar(comportamento, msg: Message) -> None:
+    """Envia e conta a mensagem (métrica "custo de coordenação" do §1.7)."""
+    from .registo import contar_mensagem
+    contar_mensagem()
+    await comportamento.send(msg)
+
+
 # ---- Ler uma mensagem recebida ---------------------------------------------
 def conteudo(msg: Message) -> dict:
     try:
@@ -83,7 +91,7 @@ def template_respostas(lote_id: str) -> Template:
 
 
 # ---- Esperar respostas (o "reply-by" do Contract Net) ----------------------
-async def esperar_respostas(comportamento, protocolo_esperado: str, quantas: int,
+async def esperar_respostas(comportamento, protocolo_esperado: str | set[str], quantas: int,
                             prazo_s: float, performativas: set[str] | None = None,
                             de: str | None = None) -> list[Message]:
     """
@@ -91,8 +99,10 @@ async def esperar_respostas(comportamento, protocolo_esperado: str, quantas: int
     Respostas que não chegam a tempo são simplesmente ignoradas.
     `performativas` (opcional) filtra por tipo, útil para descartar propostas
     atrasadas de uma fase anterior. `de` (opcional) só aceita respostas desse
-    JID (ex.: o resgatador escolhido, numa nova tentativa).
+    JID (ex.: o resgatador escolhido, numa nova tentativa). `protocolo_esperado`
+    pode ser um conjunto, para esperar por mais de um protocolo ao mesmo tempo.
     """
+    protocolos = {protocolo_esperado} if isinstance(protocolo_esperado, str) else protocolo_esperado
     recebidas: list[Message] = []
     limite = time.monotonic() + prazo_s
     while len(recebidas) < quantas:
@@ -102,7 +112,7 @@ async def esperar_respostas(comportamento, protocolo_esperado: str, quantas: int
         msg = await comportamento.receive(timeout=restante)
         if msg is None:
             break
-        if protocolo(msg) == protocolo_esperado and (
+        if protocolo(msg) in protocolos and (
                 performativas is None or performativa(msg) in performativas) and (
                 de is None or quem(msg) == de):
             recebidas.append(msg)

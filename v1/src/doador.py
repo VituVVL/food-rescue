@@ -25,8 +25,10 @@ from __future__ import annotations
 
 from spade.behaviour import OneShotBehaviour
 
+from . import config as C
 from . import mensagens as M
-from .config import ESCALA_S, PAUSA_SE_OCUPADOS_MIN, PRAZO_RESPOSTAS_S, distancia
+from .config import (ESCALA_S, PAUSA_SE_OCUPADOS_MIN, PRAZO_RESPOSTAS_S,
+                     distancia)
 from .registo import agora_min, registar
 
 
@@ -45,6 +47,22 @@ def escolher_destino(propostas: list[dict]) -> dict | None:
     return max(propostas, key=lambda p: (p["kg"], -p["distancia"]))
 
 
+def dividir_lote(propostas: list[dict], kg: float) -> list[dict]:
+    """
+    Reparte `kg` por várias propostas, pela mesma ordem de escolher_destino
+    (quem aceita mais primeiro; em empate, a mais perto), até acabar o lote.
+    Cada escolhida leva "kg" = o que lhe cabe (pode ser menos do que propôs).
+    """
+    escolhidas, resto = [], kg
+    for p in sorted(propostas, key=lambda p: (-p["kg"], p["distancia"])):
+        if resto <= 1e-9:
+            break
+        parte = min(p["kg"], resto)
+        escolhidas.append({**p, "kg": parte})
+        resto -= parte
+    return escolhidas
+
+
 def reputacao(historico: dict, jid: str) -> float:
     """
     Reputação local de um resgatador, entre 0 e 1: (cumpridas + 1) / (total + 2).
@@ -58,10 +76,13 @@ def escolher_resgatador(propostas: list[dict], historico: dict) -> dict | None:
     """
     Cada proposta é {"jid", "tempo_min"}. Regra: o menor tempo ajustado pela
     reputação (tempo ÷ reputação). Um resgatador que costuma falhar perde para
-    um um pouco mais lento, mas fiável.
+    um um pouco mais lento, mas fiável. Com USAR_REPUTACAO = False, só o tempo
+    conta (serve para medir o valor da reputação no cenário S4).
     """
     if not propostas:
         return None
+    if not C.USAR_REPUTACAO:
+        return min(propostas, key=lambda p: p["tempo_min"])
     return min(propostas, key=lambda p: p["tempo_min"] / reputacao(historico, p["jid"]))
 
 
@@ -75,17 +96,23 @@ class ConduzirLote(OneShotBehaviour):
     """
 
     # ---- AnunciarOferta ----------------------------------------------------
-    async def anunciar_oferta(self, lote: dict, candidatos: list[tuple[str, tuple]]) -> dict | None:
+    async def anunciar_oferta(self, lote: dict, candidatos: list[tuple[str, tuple]],
+                              dividir: bool = False) -> list[dict]:
         """
-        Envia cfp a cada candidato (jid, pos), escolhe uma proposta, avisa todos
-        (accept ao escolhido, reject aos outros, que assim libertam a reserva)
-        e devolve {"jid", "kg", "pos", "distancia"} ou None.
+        Envia cfp a cada candidato (jid, pos), escolhe e avisa todos (accept aos
+        escolhidos, com os kg que lhes cabem; reject aos outros, que assim
+        libertam a reserva). Devolve a lista de escolhidos {"jid", "kg", "pos",
+        "distancia"}, vazia se ninguém quiser.
+
+        dividir=False: um só destino (o armazém, que guarda o resto em estoque).
+        dividir=True : o lote reparte-se por vários destinos (o restaurante pelas
+        ONGs), para só ir ao armazém o que nenhuma ONG quer agora (D13).
         """
         if not candidatos:
-            return None
+            return []
         a = self.agent
         for jid, _ in candidatos:
-            await self.send(M.criar(jid, "cfp", "oferta", lote["id"], {"lote": lote}))
+            await M.enviar(self, M.criar(jid, "cfp", "oferta", lote["id"], {"lote": lote}))
         respostas = await M.esperar_respostas(self, "oferta", len(candidatos), PRAZO_RESPOSTAS_S)
 
         propostas = []
@@ -95,19 +122,33 @@ class ConduzirLote(OneShotBehaviour):
                 pos = tuple(c["pos"])
                 propostas.append({"jid": M.quem(r), "kg": min(c["kg"], lote["kg"]),
                                   "pos": pos, "distancia": distancia(a.pos, pos)})
-        escolhido = escolher_destino([p for p in propostas if p["kg"] > 0])
+        validas = [p for p in propostas if p["kg"] > 0]
+        if dividir:
+            escolhidos = dividir_lote(validas, lote["kg"])
+        else:
+            unico = escolher_destino(validas)
+            escolhidos = [unico] if unico else []
 
+        kg_de = {e["jid"]: e["kg"] for e in escolhidos}
         for p in propostas:
-            perf = "accept-proposal" if p is escolhido else "reject-proposal"
-            await self.send(M.criar(p["jid"], perf, "oferta", lote["id"], {}))
-        if escolhido:
-            registar(a.nome, "destino_escolhido", lote["id"],
-                     destino=escolhido["jid"], kg=escolhido["kg"])
-        return escolhido
+            if p["jid"] in kg_de:
+                # Leva os kg que lhe cabem: se for menos do que propôs, o destino
+                # reduz a reserva e o resto fica livre para outras ofertas.
+                await M.enviar(self, M.criar(p["jid"], "accept-proposal", "oferta", lote["id"],
+                                             {"kg": kg_de[p["jid"]]}))
+            else:
+                await M.enviar(self, M.criar(p["jid"], "reject-proposal", "oferta", lote["id"], {}))
+        for e in escolhidos:
+            registar(a.nome, "destino_escolhido", lote["id"], destino=e["jid"], kg=e["kg"])
+        return escolhidos
 
     async def cancelar_oferta(self, jid_destino: str, lote_id: str):
         """CancelarOferta: o destino liberta os kg que tinha reservado."""
-        await self.send(M.criar(jid_destino, "cancel", "oferta", lote_id, {}))
+        await M.enviar(self, M.criar(jid_destino, "cancel", "oferta", lote_id, {}))
+
+    def fechado(self) -> bool:
+        """Já passou o fecho da noite (04h)? Daí em diante não se espera por transporte."""
+        return agora_min() >= C.FECHO_MIN
 
     # ---- reputação local -----------------------------------------------------
     def avaliar(self, jid: str, cumpriu: bool, lote_id: str):
@@ -138,7 +179,9 @@ class ConduzirLote(OneShotBehaviour):
           "descartado"  o lote chegou estragado (frio partido) ou venceu
           "perdido"     nenhum resgatador consegue fazer esta viagem (quem chama
                         decide: no restaurante perde-se; no armazém fica em estoque)
-        Em "descartado" e "perdido", a reserva do destino é cancelada.
+          "fechou"      passou o fecho (04h) sem resgatador livre (no restaurante
+                        é descartado; no armazém fica em estoque)
+        Em "descartado", "perdido" e "fechou", a reserva do destino é cancelada.
         """
         a = self.agent
         tentativa = 0
@@ -173,6 +216,12 @@ class ConduzirLote(OneShotBehaviour):
 
             registar(a.nome, "entrega_falhou", lote["id"], motivo=motivo, tentativa=tentativa)
             if resultado == "esperar":
+                if self.fechado():
+                    # Fecho da noite: já não se espera por um resgatador livre.
+                    registar(a.nome, "transporte_suspenso", lote["id"], kg=lote["kg"],
+                             motivo="fecho da noite sem resgatador livre")
+                    await self.cancelar_oferta(destino["jid"], lote["id"])
+                    return "fechou"
                 await M.dormir_minutos(PAUSA_SE_OCUPADOS_MIN)
             # resultado == "falhou": o escolhido falhou; tenta já com os outros.
 
@@ -188,18 +237,19 @@ class ConduzirLote(OneShotBehaviour):
         """
         a = self.agent
         for jid in a.resgatadores:
-            await self.send(M.criar(jid, "cfp", "resgate", lote["id"],
+            await M.enviar(self, M.criar(jid, "cfp", "resgate", lote["id"],
                                     {"lote": lote, "destino": destino["jid"],
                                      "pos_destino": list(destino["pos"])}))
         respostas = await M.esperar_respostas(self, "resgate", len(a.resgatadores),
                                               PRAZO_RESPOSTAS_S, performativas={"propose", "refuse"})
-        propostas = [{"jid": M.quem(r), "tempo_min": M.conteudo(r)["tempo_min"]}
+        propostas = [{"jid": M.quem(r), "tempo_min": M.conteudo(r)["tempo_min"],
+                      "recolha_min": M.conteudo(r)["recolha_min"]}
                      for r in respostas if M.performativa(r) == "propose"]
         recusas = [M.conteudo(r).get("motivo") for r in respostas if M.performativa(r) == "refuse"]
         escolhido = escolher_resgatador(propostas, a.reputacao)
         for p in propostas:
             perf = "accept-proposal" if p is escolhido else "reject-proposal"
-            await self.send(M.criar(p["jid"], perf, "resgate", lote["id"], {}))
+            await M.enviar(self, M.criar(p["jid"], perf, "resgate", lote["id"], {}))
 
         if escolhido is None:
             motivos = ", ".join(sorted(set(recusas))) or "sem resposta"
@@ -213,14 +263,25 @@ class ConduzirLote(OneShotBehaviour):
                  tempo_min=escolhido["tempo_min"],
                  reputacao=round(reputacao(a.reputacao, escolhido["jid"]), 2))
 
-        # O resgatador responde com inform (resultado da entrega) ou failure.
-        # Sem resposta até ao prazo, consideramos que não apareceu.
-        prazo = escolhido["tempo_min"] * ESCALA_S * 3 + PRAZO_RESPOSTAS_S
-        fim = await M.esperar_respostas(self, "resgate", 1, prazo,
+        # ConfirmarColeta (P4): o resgatador disse quando chega à recolha. Se não
+        # confirmar até lá (mais uma tolerância), não vem: tenta-se outro já.
+        # Entretanto pode chegar um failure (desistiu) ou um inform do resgate
+        # (recusou o lote na recolha, por rotulagem errada).
+        prazo = (escolhido["recolha_min"] + C.TOLERANCIA_COLETA_MIN) * ESCALA_S
+        msg = await M.esperar_respostas(self, {"coleta", "resgate"}, 1, prazo,
                                         performativas={"inform", "failure"}, de=escolhido["jid"])
-        if not fim:
+        if not msg:
             self.avaliar(escolhido["jid"], False, lote["id"])
             return "falhou", "resgatador não apareceu"
+        if M.protocolo(msg[0]) == "coleta":
+            # Recolhido: agora espera pelo resultado da entrega no destino.
+            resto = escolhido["tempo_min"] - escolhido["recolha_min"] + C.TOLERANCIA_COLETA_MIN
+            msg = await M.esperar_respostas(self, "resgate", 1, resto * ESCALA_S + PRAZO_RESPOSTAS_S,
+                                            performativas={"inform", "failure"}, de=escolhido["jid"])
+            if not msg:
+                # Já não está connosco: não há nova tentativa possível.
+                return "recusada", "sem confirmação da entrega"
+        fim = msg
         c = M.conteudo(fim[0])
         if M.performativa(fim[0]) == "failure":
             # "ocupado" = foi escolhido por outro doador entre o propose e o accept.

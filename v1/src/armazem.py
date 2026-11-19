@@ -35,7 +35,7 @@ from spade.agent import Agent
 from spade.behaviour import CyclicBehaviour, OneShotBehaviour, PeriodicBehaviour
 
 from . import mensagens as M
-from .config import (CICLO_ESTOQUE_MIN, DURACAO_TAREFAS_MIN, ESCALA_S, LIMITE_FORA_DO_FRIO_MIN,
+from .config import (FECHO_MIN, CICLO_ESTOQUE_MIN, DURACAO_TAREFAS_MIN, ESCALA_S, LIMITE_FORA_DO_FRIO_MIN,
                      PRAZO_RESPOSTAS_S, TEMP_MAX_CONGELADO_C, TEMP_MAX_REFRIGERADO_C)
 from .doador import ConduzirLote
 from .registo import agora_min, registar
@@ -163,13 +163,13 @@ class ArmazemAgent(Agent):
                 kg = min(lote["kg"], a.livre_kg(lote["categoria"]))
                 if kg <= 0:
                     registar(a.nome, "armazem_recusou", lote_id, motivo="sem capacidade na zona")
-                    await self.send(M.responder(msg, "refuse", {"motivo": "sem capacidade na zona"}))
+                    await M.enviar(self, M.responder(msg, "refuse", {"motivo": "sem capacidade na zona"}))
                     return
                 # Reservar já, para não prometer o mesmo espaço a dois doadores.
                 a.reservas[lote_id] = (lote["categoria"], kg)
                 a.reservado_kg[lote["categoria"]] += kg
                 registar(a.nome, "armazem_propos", lote_id, kg=kg)
-                await self.send(M.responder(msg, "propose", {"kg": kg, "pos": list(a.pos)}))
+                await M.enviar(self, M.responder(msg, "propose", {"kg": kg, "pos": list(a.pos)}))
 
             elif proto == "oferta" and perf == "accept-proposal":
                 registar(a.nome, "destino_confirmado", lote_id)
@@ -190,14 +190,14 @@ class ArmazemAgent(Agent):
                 motivo = self.inspecionar(lote, c["temperatura_c"], reserva)
                 if motivo:
                     registar(a.nome, "entrega_recusada", lote_id, motivo=motivo)
-                    await self.send(M.responder(msg, "inform", {"resultado": "recusada", "motivo": motivo}))
+                    await M.enviar(self, M.responder(msg, "inform", {"resultado": "recusada", "motivo": motivo}))
                     return
 
                 # Aceite: o espaço passa de reservado a ocupado e o lote fica na doca.
                 a.armazenado_kg[lote["categoria"]] += lote["kg"]
                 registar(a.nome, "entrega_aceita", lote_id, categoria=lote["categoria"],
                          kg=lote["kg"], total_armazenado=a.armazenado_kg[lote["categoria"]])
-                await self.send(M.responder(msg, "inform", {"resultado": "confirmada"}))
+                await M.enviar(self, M.responder(msg, "inform", {"resultado": "confirmada"}))
                 a.tarefas_ativas += 1
                 a.add_behaviour(a.Receber(lote))
 
@@ -261,6 +261,11 @@ class ArmazemAgent(Agent):
                 if item_id not in a.em_curso and agora > vencimento(item):
                     a.tirar_do_estoque(item_id, item["kg"], motivo="validade expirada")
 
+            # Depois do fecho da noite não se lançam envios novos: o estoque fica
+            # para o dia seguinte (os envios já em curso terminam).
+            if agora_min() >= FECHO_MIN:
+                return
+
             # Oferecer o estoque, um item de cada vez, o que vence primeiro primeiro
             # (FEFO). Assim o espaço livre das ONGs vai para o mais urgente.
             livres = [i for i in a.inventario if i not in a.em_curso]
@@ -288,20 +293,22 @@ class ArmazemAgent(Agent):
             try:
                 item = a.inventario[item_id]
                 oferta = {**item, "doador": str(a.jid), "origem": list(a.pos)}
-                destino = await self.anunciar_oferta(oferta, a.ongs)
+                # Como o restaurante (D13): o item reparte-se pelas ONGs que o querem.
+                escolhidos = await self.anunciar_oferta(oferta, a.ongs, dividir=True)
                 self.anunciado.set()
-                if destino is None:
+                if not escolhidos:
                     return          # fica em estoque; volta a ser oferecido no próximo ciclo
 
                 await a.executar_tarefa("preparar", item_id, vencimento(item))
-                resultado = await self.contratar_resgate({**oferta, "kg": destino["kg"]},
-                                                         destino, "ong")
-                # "entregue" ou "descartado": os kg saíram do armazém (o descarte
-                # já ficou registado em doador.py). "perdido": nenhum resgatador
-                # consegue fazer esta viagem; o item fica e volta a ser oferecido
-                # no próximo ciclo (talvez a uma ONG mais perto).
-                if resultado in ("entregue", "descartado"):
-                    a.tirar_do_estoque(item_id, destino["kg"])
+                for destino in escolhidos:
+                    resultado = await self.contratar_resgate({**oferta, "kg": destino["kg"]},
+                                                             destino, "ong")
+                    # "entregue" ou "descartado": os kg saíram do armazém (o descarte
+                    # já ficou registado em doador.py). "perdido": nenhum resgatador
+                    # consegue fazer esta viagem; essa parte fica e volta a ser
+                    # oferecida no próximo ciclo (talvez a uma ONG mais perto).
+                    if resultado in ("entregue", "descartado"):
+                        a.tirar_do_estoque(item_id, destino["kg"])
             finally:
                 self.anunciado.set()
                 a.em_curso.discard(item_id)

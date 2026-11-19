@@ -1,0 +1,1747 @@
+{
+  "S1": {
+    "descricao": "Dia normal: oferta, resgatadores e operadores equilibrados (linha de base)",
+    "corridas": 5,
+    "lotes_gerados": 15.0,
+    "lotes_gerados_min_max": [
+      15,
+      15
+    ],
+    "kg_gerados": 335.0,
+    "kg_gerados_min_max": [
+      335,
+      335
+    ],
+    "kg_direto_receptores": 167.6,
+    "kg_direto_receptores_min_max": [
+      167.0,
+      168.0
+    ],
+    "kg_entraram_armazem": 161.0,
+    "kg_entraram_armazem_min_max": [
+      143.0,
+      168.0
+    ],
+    "kg_armazem_para_receptores": 137.0,
+    "kg_armazem_para_receptores_min_max": [
+      105.0,
+      166.0
+    ],
+    "kg_em_estoque_no_fim": 3.0,
+    "kg_em_estoque_no_fim_min_max": [
+      0,
+      12.0
+    ],
+    "kg_descartados": 27.4,
+    "kg_descartados_min_max": [
+      0,
+      50.0
+    ],
+    "kg_perdidos": 0.0,
+    "kg_perdidos_min_max": [
+      0,
+      0
+    ],
+    "kg_por_resolver_no_fim": 0.0,
+    "kg_por_resolver_no_fim_min_max": [
+      0.0,
+      0.0
+    ],
+    "taxa_de_resgate": 0.909,
+    "taxa_de_resgate_min_max": [
+      0.815,
+      0.994
+    ],
+    "taxa_entrega_direta": 0.5,
+    "taxa_entrega_direta_min_max": [
+      0.499,
+      0.501
+    ],
+    "tempo_oferta_entrega_min": 214.26,
+    "tempo_oferta_entrega_min_min_max": [
+      191.9,
+      230.9
+    ],
+    "violacoes_cadeia_frio": 1.0,
+    "violacoes_cadeia_frio_min_max": [
+      0,
+      2
+    ],
+    "mal_rotulados_detetados": 0.0,
+    "mal_rotulados_detetados_min_max": [
+      0,
+      0
+    ],
+    "partes_com_falha_de_transporte": 5.4,
+    "partes_com_falha_de_transporte_min_max": [
+      4,
+      6
+    ],
+    "recuperadas_em_nova_tentativa": 5.4,
+    "recuperadas_em_nova_tentativa_min_max": [
+      4,
+      6
+    ],
+    "taxa_de_recuperacao": 1.0,
+    "taxa_de_recuperacao_min_max": [
+      1.0,
+      1.0
+    ],
+    "conflitos_de_concorrencia": 5.4,
+    "conflitos_de_concorrencia_min_max": [
+      2,
+      8
+    ],
+    "km_por_kg_entregue": 1.734,
+    "km_por_kg_entregue_min_max": [
+      1.637,
+      1.824
+    ],
+    "equidade_jain": 0.957,
+    "equidade_jain_min_max": [
+      0.95,
+      0.97
+    ],
+    "mensagens": 1740.6,
+    "mensagens_min_max": [
+      1626,
+      1807
+    ],
+    "mensagens_por_entrega": 39.44,
+    "mensagens_por_entrega_min_max": [
+      34.8,
+      42.8
+    ],
+    "espera_armazem_min": 10.16,
+    "espera_armazem_min_min_max": [
+      10.0,
+      10.6
+    ],
+    "utilizacao_operadores": 0.124,
+    "utilizacao_operadores_min_max": [
+      0.11,
+      0.134
+    ],
+    "duracao_min": 679.28,
+    "duracao_min_min_max": [
+      637.6,
+      744.0
+    ],
+    "kg_descartados_no_fecho": 0.0,
+    "kg_descartados_no_fecho_min_max": [
+      0,
+      0
+    ],
+    "taxa_sem_desperdicio": 0.918,
+    "taxa_sem_desperdicio_min_max": [
+      0.851,
+      1.0
+    ],
+    "desperdicio_por_motivo": {
+      "recusado na entrega: quebra da cadeia de frio": 7.6,
+      "validade expirada": 4.8,
+      "validade expirada antes do transporte": 15.0
+    }
+  },
+  "S2": {
+    "descricao": "Pico com escassez: 6 lotes seguidos por restaurante, 2 de 6 resgatadores, 2 operadores",
+    "corridas": 5,
+    "lotes_gerados": 30.0,
+    "lotes_gerados_min_max": [
+      30,
+      30
+    ],
+    "kg_gerados": 650.0,
+    "kg_gerados_min_max": [
+      650,
+      650
+    ],
+    "kg_direto_receptores": 137.0,
+    "kg_direto_receptores_min_max": [
+      97.0,
+      158.0
+    ],
+    "kg_entraram_armazem": 228.0,
+    "kg_entraram_armazem_min_max": [
+      177.0,
+      260.0
+    ],
+    "kg_armazem_para_receptores": 36.4,
+    "kg_armazem_para_receptores_min_max": [
+      14.0,
+      56.0
+    ],
+    "kg_em_estoque_no_fim": 135.2,
+    "kg_em_estoque_no_fim_min_max": [
+      92.0,
+      188.0
+    ],
+    "kg_descartados": 341.4,
+    "kg_descartados_min_max": [
+      299.0,
+      405.0
+    ],
+    "kg_perdidos": 0.0,
+    "kg_perdidos_min_max": [
+      0,
+      0
+    ],
+    "kg_por_resolver_no_fim": 0.0,
+    "kg_por_resolver_no_fim_min_max": [
+      0.0,
+      0.0
+    ],
+    "taxa_de_resgate": 0.267,
+    "taxa_de_resgate_min_max": [
+      0.235,
+      0.291
+    ],
+    "taxa_entrega_direta": 0.211,
+    "taxa_entrega_direta_min_max": [
+      0.149,
+      0.243
+    ],
+    "tempo_oferta_entrega_min": 276.88,
+    "tempo_oferta_entrega_min_min_max": [
+      239.2,
+      325.7
+    ],
+    "violacoes_cadeia_frio": 0.6,
+    "violacoes_cadeia_frio_min_max": [
+      0,
+      2
+    ],
+    "mal_rotulados_detetados": 0.0,
+    "mal_rotulados_detetados_min_max": [
+      0,
+      0
+    ],
+    "partes_com_falha_de_transporte": 4.4,
+    "partes_com_falha_de_transporte_min_max": [
+      1,
+      8
+    ],
+    "recuperadas_em_nova_tentativa": 3.8,
+    "recuperadas_em_nova_tentativa_min_max": [
+      1,
+      8
+    ],
+    "taxa_de_recuperacao": 0.9,
+    "taxa_de_recuperacao_min_max": [
+      0.5,
+      1.0
+    ],
+    "conflitos_de_concorrencia": 7.4,
+    "conflitos_de_concorrencia_min_max": [
+      4,
+      10
+    ],
+    "km_por_kg_entregue": 2.04,
+    "km_por_kg_entregue_min_max": [
+      1.866,
+      2.428
+    ],
+    "equidade_jain": 0.83,
+    "equidade_jain_min_max": [
+      0.68,
+      0.919
+    ],
+    "mensagens": 2757.8,
+    "mensagens_min_max": [
+      2734,
+      2795
+    ],
+    "mensagens_por_entrega": 95.8,
+    "mensagens_por_entrega_min_max": [
+      91.7,
+      98.1
+    ],
+    "espera_armazem_min": 10.5,
+    "espera_armazem_min_min_max": [
+      10.0,
+      11.2
+    ],
+    "utilizacao_operadores": 0.247,
+    "utilizacao_operadores_min_max": [
+      0.198,
+      0.289
+    ],
+    "duracao_min": 698.12,
+    "duracao_min_min_max": [
+      666.4,
+      752.2
+    ],
+    "kg_descartados_no_fecho": 99.0,
+    "kg_descartados_no_fecho_min_max": [
+      60.0,
+      150.0
+    ],
+    "taxa_sem_desperdicio": 0.475,
+    "taxa_sem_desperdicio_min_max": [
+      0.377,
+      0.54
+    ],
+    "desperdicio_por_motivo": {
+      "recusado na entrega: quebra da cadeia de frio": 6.4,
+      "sobra do dia: restaurante fechou sem transporte": 99.0,
+      "validade expirada": 15.2,
+      "validade expirada antes do transporte": 198.8,
+      "validade expirada sem destino": 22.0
+    }
+  },
+  "S3": {
+    "descricao": "Falhas em cascata: 30% desistências, 80% da zona refrigerada avariada, falta 1 operador",
+    "corridas": 5,
+    "lotes_gerados": 15.0,
+    "lotes_gerados_min_max": [
+      15,
+      15
+    ],
+    "kg_gerados": 335.0,
+    "kg_gerados_min_max": [
+      335,
+      335
+    ],
+    "kg_direto_receptores": 202.4,
+    "kg_direto_receptores_min_max": [
+      198.0,
+      205.0
+    ],
+    "kg_entraram_armazem": 127.0,
+    "kg_entraram_armazem_min_max": [
+      115.0,
+      130.0
+    ],
+    "kg_armazem_para_receptores": 104.6,
+    "kg_armazem_para_receptores_min_max": [
+      100.0,
+      115.0
+    ],
+    "kg_em_estoque_no_fim": 1.2,
+    "kg_em_estoque_no_fim_min_max": [
+      0,
+      5.0
+    ],
+    "kg_descartados": 26.8,
+    "kg_descartados_min_max": [
+      15.0,
+      34.0
+    ],
+    "kg_perdidos": 0.0,
+    "kg_perdidos_min_max": [
+      0,
+      0
+    ],
+    "kg_por_resolver_no_fim": 0.0,
+    "kg_por_resolver_no_fim_min_max": [
+      0.0,
+      0.0
+    ],
+    "taxa_de_resgate": 0.916,
+    "taxa_de_resgate_min_max": [
+      0.893,
+      0.955
+    ],
+    "taxa_entrega_direta": 0.604,
+    "taxa_entrega_direta_min_max": [
+      0.591,
+      0.612
+    ],
+    "tempo_oferta_entrega_min": 217.06,
+    "tempo_oferta_entrega_min_min_max": [
+      211.1,
+      227.1
+    ],
+    "violacoes_cadeia_frio": 0.8,
+    "violacoes_cadeia_frio_min_max": [
+      0,
+      2
+    ],
+    "mal_rotulados_detetados": 0.0,
+    "mal_rotulados_detetados_min_max": [
+      0,
+      0
+    ],
+    "partes_com_falha_de_transporte": 11.4,
+    "partes_com_falha_de_transporte_min_max": [
+      9,
+      13
+    ],
+    "recuperadas_em_nova_tentativa": 11.2,
+    "recuperadas_em_nova_tentativa_min_max": [
+      9,
+      13
+    ],
+    "taxa_de_recuperacao": 0.982,
+    "taxa_de_recuperacao_min_max": [
+      0.91,
+      1.0
+    ],
+    "conflitos_de_concorrencia": 2.8,
+    "conflitos_de_concorrencia_min_max": [
+      2,
+      4
+    ],
+    "km_por_kg_entregue": 1.773,
+    "km_por_kg_entregue_min_max": [
+      1.706,
+      1.88
+    ],
+    "equidade_jain": 0.928,
+    "equidade_jain_min_max": [
+      0.897,
+      0.956
+    ],
+    "mensagens": 2020.4,
+    "mensagens_min_max": [
+      1874,
+      2156
+    ],
+    "mensagens_por_entrega": 49.36,
+    "mensagens_por_entrega_min_max": [
+      42.4,
+      58.3
+    ],
+    "espera_armazem_min": 10.2,
+    "espera_armazem_min_min_max": [
+      10.0,
+      10.5
+    ],
+    "utilizacao_operadores": 0.147,
+    "utilizacao_operadores_min_max": [
+      0.123,
+      0.168
+    ],
+    "duracao_min": 674.48,
+    "duracao_min_min_max": [
+      636.2,
+      703.0
+    ],
+    "kg_descartados_no_fecho": 0.0,
+    "kg_descartados_no_fecho_min_max": [
+      0,
+      0
+    ],
+    "taxa_sem_desperdicio": 0.92,
+    "taxa_sem_desperdicio_min_max": [
+      0.899,
+      0.955
+    ],
+    "desperdicio_por_motivo": {
+      "recusado na entrega: quebra da cadeia de frio": 6.2,
+      "validade expirada": 2.6,
+      "validade expirada antes do transporte": 18.0
+    }
+  },
+  "S4": {
+    "descricao": "Pouco fiáveis: 2 resgatadores faltam 50% das vezes, 3 lotes mal rotulados",
+    "corridas": 15,
+    "lotes_gerados": 15.0,
+    "lotes_gerados_min_max": [
+      15,
+      15
+    ],
+    "kg_gerados": 335.0,
+    "kg_gerados_min_max": [
+      335,
+      335
+    ],
+    "kg_direto_receptores": 156.667,
+    "kg_direto_receptores_min_max": [
+      135,
+      168.0
+    ],
+    "kg_entraram_armazem": 110.2,
+    "kg_entraram_armazem_min_max": [
+      82.0,
+      124.0
+    ],
+    "kg_armazem_para_receptores": 97.733,
+    "kg_armazem_para_receptores_min_max": [
+      82.0,
+      114.0
+    ],
+    "kg_em_estoque_no_fim": 0.867,
+    "kg_em_estoque_no_fim_min_max": [
+      0,
+      10.0
+    ],
+    "kg_descartados": 79.733,
+    "kg_descartados_min_max": [
+      65.0,
+      91.0
+    ],
+    "kg_perdidos": 0.0,
+    "kg_perdidos_min_max": [
+      0,
+      0
+    ],
+    "kg_por_resolver_no_fim": 0.0,
+    "kg_por_resolver_no_fim_min_max": [
+      0.0,
+      0.0
+    ],
+    "taxa_de_resgate": 0.759,
+    "taxa_de_resgate_min_max": [
+      0.728,
+      0.806
+    ],
+    "taxa_entrega_direta": 0.468,
+    "taxa_entrega_direta_min_max": [
+      0.403,
+      0.501
+    ],
+    "tempo_oferta_entrega_min": 183.66,
+    "tempo_oferta_entrega_min_min_max": [
+      146.5,
+      223.9
+    ],
+    "violacoes_cadeia_frio": 0.6,
+    "violacoes_cadeia_frio_min_max": [
+      0,
+      2
+    ],
+    "mal_rotulados_detetados": 3.0,
+    "mal_rotulados_detetados_min_max": [
+      3,
+      3
+    ],
+    "partes_com_falha_de_transporte": 12.667,
+    "partes_com_falha_de_transporte_min_max": [
+      9,
+      15
+    ],
+    "recuperadas_em_nova_tentativa": 10.267,
+    "recuperadas_em_nova_tentativa_min_max": [
+      8,
+      13
+    ],
+    "taxa_de_recuperacao": 0.813,
+    "taxa_de_recuperacao_min_max": [
+      0.69,
+      0.93
+    ],
+    "conflitos_de_concorrencia": 2.8,
+    "conflitos_de_concorrencia_min_max": [
+      1,
+      6
+    ],
+    "km_por_kg_entregue": 1.407,
+    "km_por_kg_entregue_min_max": [
+      1.146,
+      1.692
+    ],
+    "equidade_jain": 0.942,
+    "equidade_jain_min_max": [
+      0.909,
+      0.979
+    ],
+    "mensagens": 1491.2,
+    "mensagens_min_max": [
+      1277,
+      1811
+    ],
+    "mensagens_por_entrega": 52.127,
+    "mensagens_por_entrega_min_max": [
+      45.0,
+      58.4
+    ],
+    "espera_armazem_min": 10.06,
+    "espera_armazem_min_min_max": [
+      10.0,
+      10.9
+    ],
+    "utilizacao_operadores": 0.083,
+    "utilizacao_operadores_min_max": [
+      0.063,
+      0.102
+    ],
+    "duracao_min": 647.013,
+    "duracao_min_min_max": [
+      572.8,
+      727.6
+    ],
+    "kg_descartados_no_fecho": 0.0,
+    "kg_descartados_no_fecho_min_max": [
+      0,
+      0
+    ],
+    "taxa_sem_desperdicio": 0.762,
+    "taxa_sem_desperdicio_min_max": [
+      0.728,
+      0.806
+    ],
+    "desperdicio_por_motivo": {
+      "recusado na entrega: quebra da cadeia de frio": 5.9,
+      "recusado na entrega: rotulagem errada: já estava quente na recolha": 65.0,
+      "validade expirada": 0.1,
+      "validade expirada antes do transporte": 8.7
+    }
+  },
+  "S4-sem-rep": {
+    "descricao": "Igual ao S4, mas sem reputação (escolha só pelo tempo)",
+    "corridas": 15,
+    "lotes_gerados": 15.0,
+    "lotes_gerados_min_max": [
+      15,
+      15
+    ],
+    "kg_gerados": 335.0,
+    "kg_gerados_min_max": [
+      335,
+      335
+    ],
+    "kg_direto_receptores": 156.067,
+    "kg_direto_receptores_min_max": [
+      144.0,
+      172.0
+    ],
+    "kg_entraram_armazem": 109.533,
+    "kg_entraram_armazem_min_max": [
+      82.0,
+      126.0
+    ],
+    "kg_armazem_para_receptores": 100.2,
+    "kg_armazem_para_receptores_min_max": [
+      78.0,
+      121.0
+    ],
+    "kg_em_estoque_no_fim": 0.867,
+    "kg_em_estoque_no_fim_min_max": [
+      0,
+      6.0
+    ],
+    "kg_descartados": 77.867,
+    "kg_descartados_min_max": [
+      65.0,
+      85.0
+    ],
+    "kg_perdidos": 0.0,
+    "kg_perdidos_min_max": [
+      0,
+      0
+    ],
+    "kg_por_resolver_no_fim": 0.0,
+    "kg_por_resolver_no_fim_min_max": [
+      0.0,
+      0.0
+    ],
+    "taxa_de_resgate": 0.765,
+    "taxa_de_resgate_min_max": [
+      0.743,
+      0.806
+    ],
+    "taxa_entrega_direta": 0.466,
+    "taxa_entrega_direta_min_max": [
+      0.43,
+      0.513
+    ],
+    "tempo_oferta_entrega_min": 183.513,
+    "tempo_oferta_entrega_min_min_max": [
+      149.0,
+      213.4
+    ],
+    "violacoes_cadeia_frio": 0.467,
+    "violacoes_cadeia_frio_min_max": [
+      0,
+      2
+    ],
+    "mal_rotulados_detetados": 3.0,
+    "mal_rotulados_detetados_min_max": [
+      3,
+      3
+    ],
+    "partes_com_falha_de_transporte": 12.867,
+    "partes_com_falha_de_transporte_min_max": [
+      10,
+      16
+    ],
+    "recuperadas_em_nova_tentativa": 10.733,
+    "recuperadas_em_nova_tentativa_min_max": [
+      7,
+      15
+    ],
+    "taxa_de_recuperacao": 0.831,
+    "taxa_de_recuperacao_min_max": [
+      0.64,
+      1.0
+    ],
+    "conflitos_de_concorrencia": 2.4,
+    "conflitos_de_concorrencia_min_max": [
+      1,
+      4
+    ],
+    "km_por_kg_entregue": 1.315,
+    "km_por_kg_entregue_min_max": [
+      1.119,
+      1.587
+    ],
+    "equidade_jain": 0.943,
+    "equidade_jain_min_max": [
+      0.895,
+      0.987
+    ],
+    "mensagens": 1519.467,
+    "mensagens_min_max": [
+      1311,
+      1677
+    ],
+    "mensagens_por_entrega": 55.433,
+    "mensagens_por_entrega_min_max": [
+      46.8,
+      64.6
+    ],
+    "espera_armazem_min": 10.0,
+    "espera_armazem_min_min_max": [
+      10.0,
+      10.0
+    ],
+    "utilizacao_operadores": 0.081,
+    "utilizacao_operadores_min_max": [
+      0.067,
+      0.094
+    ],
+    "duracao_min": 644.227,
+    "duracao_min_min_max": [
+      557.2,
+      754.2
+    ],
+    "kg_descartados_no_fecho": 0.0,
+    "kg_descartados_no_fecho_min_max": [
+      0,
+      0
+    ],
+    "taxa_sem_desperdicio": 0.767,
+    "taxa_sem_desperdicio_min_max": [
+      0.746,
+      0.806
+    ],
+    "desperdicio_por_motivo": {
+      "recusado na entrega: quebra da cadeia de frio": 4.9,
+      "recusado na entrega: rotulagem errada: já estava quente na recolha": 65.0,
+      "validade expirada": 3.2,
+      "validade expirada antes do transporte": 4.7
+    }
+  },
+  "S1x2": {
+    "descricao": "Escalabilidade: o dobro do S1 (um segundo bairro igual)",
+    "corridas": 5,
+    "lotes_gerados": 30.0,
+    "lotes_gerados_min_max": [
+      30,
+      30
+    ],
+    "kg_gerados": 670.0,
+    "kg_gerados_min_max": [
+      670,
+      670
+    ],
+    "kg_direto_receptores": 395.6,
+    "kg_direto_receptores_min_max": [
+      379.0,
+      418.0
+    ],
+    "kg_entraram_armazem": 238.8,
+    "kg_entraram_armazem_min_max": [
+      200.0,
+      256.0
+    ],
+    "kg_armazem_para_receptores": 198.0,
+    "kg_armazem_para_receptores_min_max": [
+      158.0,
+      221.0
+    ],
+    "kg_em_estoque_no_fim": 15.0,
+    "kg_em_estoque_no_fim_min_max": [
+      1.0,
+      33.0
+    ],
+    "kg_descartados": 61.4,
+    "kg_descartados_min_max": [
+      41.0,
+      97.0
+    ],
+    "kg_perdidos": 0.0,
+    "kg_perdidos_min_max": [
+      0,
+      0
+    ],
+    "kg_por_resolver_no_fim": 0.0,
+    "kg_por_resolver_no_fim_min_max": [
+      0.0,
+      0.0
+    ],
+    "taxa_de_resgate": 0.886,
+    "taxa_de_resgate_min_max": [
+      0.848,
+      0.916
+    ],
+    "taxa_entrega_direta": 0.591,
+    "taxa_entrega_direta_min_max": [
+      0.566,
+      0.624
+    ],
+    "tempo_oferta_entrega_min": 196.08,
+    "tempo_oferta_entrega_min_min_max": [
+      190.6,
+      202.1
+    ],
+    "violacoes_cadeia_frio": 2.8,
+    "violacoes_cadeia_frio_min_max": [
+      1,
+      4
+    ],
+    "mal_rotulados_detetados": 0.0,
+    "mal_rotulados_detetados_min_max": [
+      0,
+      0
+    ],
+    "partes_com_falha_de_transporte": 10.2,
+    "partes_com_falha_de_transporte_min_max": [
+      6,
+      16
+    ],
+    "recuperadas_em_nova_tentativa": 10.2,
+    "recuperadas_em_nova_tentativa_min_max": [
+      6,
+      16
+    ],
+    "taxa_de_recuperacao": 1.0,
+    "taxa_de_recuperacao_min_max": [
+      1.0,
+      1.0
+    ],
+    "conflitos_de_concorrencia": 8.2,
+    "conflitos_de_concorrencia_min_max": [
+      5,
+      11
+    ],
+    "km_por_kg_entregue": 2.225,
+    "km_por_kg_entregue_min_max": [
+      2.145,
+      2.31
+    ],
+    "equidade_jain": 0.933,
+    "equidade_jain_min_max": [
+      0.914,
+      0.958
+    ],
+    "mensagens": 5994.6,
+    "mensagens_min_max": [
+      5388,
+      6353
+    ],
+    "mensagens_por_entrega": 74.56,
+    "mensagens_por_entrega_min_max": [
+      69.1,
+      79.4
+    ],
+    "espera_armazem_min": 10.1,
+    "espera_armazem_min_min_max": [
+      10.0,
+      10.4
+    ],
+    "utilizacao_operadores": 0.085,
+    "utilizacao_operadores_min_max": [
+      0.075,
+      0.092
+    ],
+    "duracao_min": 706.64,
+    "duracao_min_min_max": [
+      673.8,
+      750.8
+    ],
+    "kg_descartados_no_fecho": 0.0,
+    "kg_descartados_no_fecho_min_max": [
+      0,
+      0
+    ],
+    "taxa_sem_desperdicio": 0.908,
+    "taxa_sem_desperdicio_min_max": [
+      0.855,
+      0.939
+    ],
+    "desperdicio_por_motivo": {
+      "recusado na entrega: quebra da cadeia de frio": 21.0,
+      "validade expirada": 2.0,
+      "validade expirada antes do transporte": 38.4
+    }
+  },
+  "S4-longo": {
+    "descricao": "Igual ao S4, mas 6 lotes por restaurante (mais tempo para a reputação aprender)",
+    "corridas": 15,
+    "lotes_gerados": 30.0,
+    "lotes_gerados_min_max": [
+      30,
+      30
+    ],
+    "kg_gerados": 670.0,
+    "kg_gerados_min_max": [
+      670,
+      670
+    ],
+    "kg_direto_receptores": 221.4,
+    "kg_direto_receptores_min_max": [
+      208.0,
+      242.0
+    ],
+    "kg_entraram_armazem": 281.467,
+    "kg_entraram_armazem_min_max": [
+      236.0,
+      323.0
+    ],
+    "kg_armazem_para_receptores": 105.733,
+    "kg_armazem_para_receptores_min_max": [
+      75.0,
+      140.0
+    ],
+    "kg_em_estoque_no_fim": 146.2,
+    "kg_em_estoque_no_fim_min_max": [
+      104.0,
+      169.0
+    ],
+    "kg_descartados": 196.667,
+    "kg_descartados_min_max": [
+      168.0,
+      247.0
+    ],
+    "kg_perdidos": 0.0,
+    "kg_perdidos_min_max": [
+      0,
+      0
+    ],
+    "kg_por_resolver_no_fim": 0.0,
+    "kg_por_resolver_no_fim_min_max": [
+      0.0,
+      0.0
+    ],
+    "taxa_de_resgate": 0.488,
+    "taxa_de_resgate_min_max": [
+      0.425,
+      0.548
+    ],
+    "taxa_entrega_direta": 0.33,
+    "taxa_entrega_direta_min_max": [
+      0.31,
+      0.361
+    ],
+    "tempo_oferta_entrega_min": 188.08,
+    "tempo_oferta_entrega_min_min_max": [
+      156.8,
+      221.8
+    ],
+    "violacoes_cadeia_frio": 0.8,
+    "violacoes_cadeia_frio_min_max": [
+      0,
+      3
+    ],
+    "mal_rotulados_detetados": 5.8,
+    "mal_rotulados_detetados_min_max": [
+      5,
+      6
+    ],
+    "partes_com_falha_de_transporte": 23.2,
+    "partes_com_falha_de_transporte_min_max": [
+      19,
+      28
+    ],
+    "recuperadas_em_nova_tentativa": 16.533,
+    "recuperadas_em_nova_tentativa_min_max": [
+      13,
+      20
+    ],
+    "taxa_de_recuperacao": 0.713,
+    "taxa_de_recuperacao_min_max": [
+      0.64,
+      0.77
+    ],
+    "conflitos_de_concorrencia": 6.6,
+    "conflitos_de_concorrencia_min_max": [
+      0,
+      11
+    ],
+    "km_por_kg_entregue": 1.98,
+    "km_por_kg_entregue_min_max": [
+      1.756,
+      2.272
+    ],
+    "equidade_jain": 0.922,
+    "equidade_jain_min_max": [
+      0.861,
+      0.978
+    ],
+    "mensagens": 3508.8,
+    "mensagens_min_max": [
+      3002,
+      3833
+    ],
+    "mensagens_por_entrega": 68.587,
+    "mensagens_por_entrega_min_max": [
+      59.4,
+      75.7
+    ],
+    "espera_armazem_min": 10.067,
+    "espera_armazem_min_min_max": [
+      10.0,
+      10.8
+    ],
+    "utilizacao_operadores": 0.132,
+    "utilizacao_operadores_min_max": [
+      0.1,
+      0.153
+    ],
+    "duracao_min": 802.347,
+    "duracao_min_min_max": [
+      693.6,
+      1033.4
+    ],
+    "kg_descartados_no_fecho": 36.6,
+    "kg_descartados_no_fecho_min_max": [
+      0,
+      74.0
+    ],
+    "taxa_sem_desperdicio": 0.706,
+    "taxa_sem_desperdicio_min_max": [
+      0.631,
+      0.749
+    ],
+    "desperdicio_por_motivo": {
+      "recusado na entrega: quebra da cadeia de frio": 7.7,
+      "recusado na entrega: rotulagem errada: já estava quente na recolha": 121.1,
+      "sobra do dia: restaurante fechou sem destino": 0.7,
+      "sobra do dia: restaurante fechou sem transporte": 35.9,
+      "validade expirada": 15.3,
+      "validade expirada antes do transporte": 15.9
+    }
+  },
+  "S4-longo-sem-rep": {
+    "descricao": "Igual ao S4-longo, mas sem reputação",
+    "corridas": 15,
+    "lotes_gerados": 30.0,
+    "lotes_gerados_min_max": [
+      30,
+      30
+    ],
+    "kg_gerados": 670.0,
+    "kg_gerados_min_max": [
+      670,
+      670
+    ],
+    "kg_direto_receptores": 227.4,
+    "kg_direto_receptores_min_max": [
+      198.0,
+      268.0
+    ],
+    "kg_entraram_armazem": 255.667,
+    "kg_entraram_armazem_min_max": [
+      188.0,
+      315.0
+    ],
+    "kg_armazem_para_receptores": 107.067,
+    "kg_armazem_para_receptores_min_max": [
+      74.0,
+      134.0
+    ],
+    "kg_em_estoque_no_fim": 124.333,
+    "kg_em_estoque_no_fim_min_max": [
+      51.0,
+      180.0
+    ],
+    "kg_descartados": 211.2,
+    "kg_descartados_min_max": [
+      160.0,
+      269.0
+    ],
+    "kg_perdidos": 0.0,
+    "kg_perdidos_min_max": [
+      0,
+      0
+    ],
+    "kg_por_resolver_no_fim": 0.0,
+    "kg_por_resolver_no_fim_min_max": [
+      0.0,
+      0.0
+    ],
+    "taxa_de_resgate": 0.499,
+    "taxa_de_resgate_min_max": [
+      0.463,
+      0.537
+    ],
+    "taxa_entrega_direta": 0.34,
+    "taxa_entrega_direta_min_max": [
+      0.296,
+      0.4
+    ],
+    "tempo_oferta_entrega_min": 185.793,
+    "tempo_oferta_entrega_min_min_max": [
+      146.2,
+      209.0
+    ],
+    "violacoes_cadeia_frio": 1.2,
+    "violacoes_cadeia_frio_min_max": [
+      0,
+      5
+    ],
+    "mal_rotulados_detetados": 5.667,
+    "mal_rotulados_detetados_min_max": [
+      4,
+      6
+    ],
+    "partes_com_falha_de_transporte": 23.6,
+    "partes_com_falha_de_transporte_min_max": [
+      19,
+      26
+    ],
+    "recuperadas_em_nova_tentativa": 18.067,
+    "recuperadas_em_nova_tentativa_min_max": [
+      14,
+      20
+    ],
+    "taxa_de_recuperacao": 0.767,
+    "taxa_de_recuperacao_min_max": [
+      0.7,
+      0.84
+    ],
+    "conflitos_de_concorrencia": 4.8,
+    "conflitos_de_concorrencia_min_max": [
+      2,
+      9
+    ],
+    "km_por_kg_entregue": 1.913,
+    "km_por_kg_entregue_min_max": [
+      1.684,
+      2.103
+    ],
+    "equidade_jain": 0.915,
+    "equidade_jain_min_max": [
+      0.816,
+      0.963
+    ],
+    "mensagens": 3395.2,
+    "mensagens_min_max": [
+      3165,
+      3730
+    ],
+    "mensagens_por_entrega": 67.247,
+    "mensagens_por_entrega_min_max": [
+      60.9,
+      75.5
+    ],
+    "espera_armazem_min": 10.04,
+    "espera_armazem_min_min_max": [
+      10.0,
+      10.4
+    ],
+    "utilizacao_operadores": 0.122,
+    "utilizacao_operadores_min_max": [
+      0.086,
+      0.151
+    ],
+    "duracao_min": 785.813,
+    "duracao_min_min_max": [
+      705.8,
+      955.0
+    ],
+    "kg_descartados_no_fecho": 53.4,
+    "kg_descartados_no_fecho_min_max": [
+      6.0,
+      115.0
+    ],
+    "taxa_sem_desperdicio": 0.685,
+    "taxa_sem_desperdicio_min_max": [
+      0.599,
+      0.761
+    ],
+    "desperdicio_por_motivo": {
+      "recusado na entrega: quebra da cadeia de frio": 11.5,
+      "recusado na entrega: rotulagem errada: já estava quente na recolha": 119.5,
+      "sobra do dia: restaurante fechou sem transporte": 53.4,
+      "validade expirada": 17.1,
+      "validade expirada antes do transporte": 9.6
+    }
+  },
+  "S4-falha-cara": {
+    "descricao": "Igual ao S4, mas o no-show só é detetado 120 min depois da hora da recolha",
+    "corridas": 15,
+    "lotes_gerados": 15.0,
+    "lotes_gerados_min_max": [
+      15,
+      15
+    ],
+    "kg_gerados": 335.0,
+    "kg_gerados_min_max": [
+      335,
+      335
+    ],
+    "kg_direto_receptores": 146.867,
+    "kg_direto_receptores_min_max": [
+      126.0,
+      165.0
+    ],
+    "kg_entraram_armazem": 108.733,
+    "kg_entraram_armazem_min_max": [
+      64.0,
+      130.0
+    ],
+    "kg_armazem_para_receptores": 84.2,
+    "kg_armazem_para_receptores_min_max": [
+      54.0,
+      127.0
+    ],
+    "kg_em_estoque_no_fim": 12.933,
+    "kg_em_estoque_no_fim_min_max": [
+      0,
+      30.0
+    ],
+    "kg_descartados": 87.667,
+    "kg_descartados_min_max": [
+      65.0,
+      111.0
+    ],
+    "kg_perdidos": 3.333,
+    "kg_perdidos_min_max": [
+      0,
+      20.0
+    ],
+    "kg_por_resolver_no_fim": 0.0,
+    "kg_por_resolver_no_fim_min_max": [
+      0.0,
+      0.0
+    ],
+    "taxa_de_resgate": 0.69,
+    "taxa_de_resgate_min_max": [
+      0.615,
+      0.806
+    ],
+    "taxa_entrega_direta": 0.439,
+    "taxa_entrega_direta_min_max": [
+      0.376,
+      0.493
+    ],
+    "tempo_oferta_entrega_min": 228.733,
+    "tempo_oferta_entrega_min_min_max": [
+      166.0,
+      325.3
+    ],
+    "violacoes_cadeia_frio": 0.267,
+    "violacoes_cadeia_frio_min_max": [
+      0,
+      1
+    ],
+    "mal_rotulados_detetados": 2.8,
+    "mal_rotulados_detetados_min_max": [
+      2,
+      3
+    ],
+    "partes_com_falha_de_transporte": 12.067,
+    "partes_com_falha_de_transporte_min_max": [
+      9,
+      17
+    ],
+    "recuperadas_em_nova_tentativa": 9.8,
+    "recuperadas_em_nova_tentativa_min_max": [
+      7,
+      13
+    ],
+    "taxa_de_recuperacao": 0.815,
+    "taxa_de_recuperacao_min_max": [
+      0.71,
+      1.0
+    ],
+    "conflitos_de_concorrencia": 1.733,
+    "conflitos_de_concorrencia_min_max": [
+      0,
+      4
+    ],
+    "km_por_kg_entregue": 1.174,
+    "km_por_kg_entregue_min_max": [
+      0.915,
+      1.414
+    ],
+    "equidade_jain": 0.924,
+    "equidade_jain_min_max": [
+      0.89,
+      0.966
+    ],
+    "mensagens": 1203.0,
+    "mensagens_min_max": [
+      1067,
+      1337
+    ],
+    "mensagens_por_entrega": 54.68,
+    "mensagens_por_entrega_min_max": [
+      49.1,
+      62.6
+    ],
+    "espera_armazem_min": 10.0,
+    "espera_armazem_min_min_max": [
+      10.0,
+      10.0
+    ],
+    "utilizacao_operadores": 0.062,
+    "utilizacao_operadores_min_max": [
+      0.051,
+      0.077
+    ],
+    "duracao_min": 746.027,
+    "duracao_min_min_max": [
+      632.0,
+      1081.4
+    ],
+    "kg_descartados_no_fecho": 0.0,
+    "kg_descartados_no_fecho_min_max": [
+      0,
+      0
+    ],
+    "taxa_sem_desperdicio": 0.728,
+    "taxa_sem_desperdicio_min_max": [
+      0.669,
+      0.806
+    ],
+    "desperdicio_por_motivo": {
+      "nenhum resgatador consegue levar; fica no restaurante e estraga": 3.3,
+      "recusado na entrega: quebra da cadeia de frio": 4.5,
+      "recusado na entrega: rotulagem errada: já estava quente na recolha": 55.5,
+      "validade expirada": 6.1,
+      "validade expirada antes do transporte": 21.5
+    }
+  },
+  "S4-falha-cara-sem-rep": {
+    "descricao": "Igual ao S4-falha-cara, mas sem reputação",
+    "corridas": 15,
+    "lotes_gerados": 15.0,
+    "lotes_gerados_min_max": [
+      15,
+      15
+    ],
+    "kg_gerados": 335.0,
+    "kg_gerados_min_max": [
+      335,
+      335
+    ],
+    "kg_direto_receptores": 136.467,
+    "kg_direto_receptores_min_max": [
+      125.0,
+      156.0
+    ],
+    "kg_entraram_armazem": 119.4,
+    "kg_entraram_armazem_min_max": [
+      90.0,
+      135
+    ],
+    "kg_armazem_para_receptores": 97.0,
+    "kg_armazem_para_receptores_min_max": [
+      75.0,
+      125.0
+    ],
+    "kg_em_estoque_no_fim": 11.0,
+    "kg_em_estoque_no_fim_min_max": [
+      0,
+      23.0
+    ],
+    "kg_descartados": 89.533,
+    "kg_descartados_min_max": [
+      65.0,
+      115.0
+    ],
+    "kg_perdidos": 1.0,
+    "kg_perdidos_min_max": [
+      0,
+      15
+    ],
+    "kg_por_resolver_no_fim": 0.0,
+    "kg_por_resolver_no_fim_min_max": [
+      0.0,
+      0.0
+    ],
+    "taxa_de_resgate": 0.697,
+    "taxa_de_resgate_min_max": [
+      0.615,
+      0.776
+    ],
+    "taxa_entrega_direta": 0.407,
+    "taxa_entrega_direta_min_max": [
+      0.373,
+      0.466
+    ],
+    "tempo_oferta_entrega_min": 264.88,
+    "tempo_oferta_entrega_min_min_max": [
+      197.1,
+      386.2
+    ],
+    "violacoes_cadeia_frio": 0.733,
+    "violacoes_cadeia_frio_min_max": [
+      0,
+      2
+    ],
+    "mal_rotulados_detetados": 2.733,
+    "mal_rotulados_detetados_min_max": [
+      1,
+      3
+    ],
+    "partes_com_falha_de_transporte": 11.933,
+    "partes_com_falha_de_transporte_min_max": [
+      10,
+      15
+    ],
+    "recuperadas_em_nova_tentativa": 9.133,
+    "recuperadas_em_nova_tentativa_min_max": [
+      5,
+      13
+    ],
+    "taxa_de_recuperacao": 0.759,
+    "taxa_de_recuperacao_min_max": [
+      0.5,
+      0.92
+    ],
+    "conflitos_de_concorrencia": 2.933,
+    "conflitos_de_concorrencia_min_max": [
+      0,
+      10
+    ],
+    "km_por_kg_entregue": 1.252,
+    "km_por_kg_entregue_min_max": [
+      0.99,
+      1.611
+    ],
+    "equidade_jain": 0.885,
+    "equidade_jain_min_max": [
+      0.76,
+      0.944
+    ],
+    "mensagens": 1330.6,
+    "mensagens_min_max": [
+      1158,
+      1605
+    ],
+    "mensagens_por_entrega": 55.013,
+    "mensagens_por_entrega_min_max": [
+      45.5,
+      63.6
+    ],
+    "espera_armazem_min": 10.0,
+    "espera_armazem_min_min_max": [
+      10.0,
+      10.0
+    ],
+    "utilizacao_operadores": 0.067,
+    "utilizacao_operadores_min_max": [
+      0.041,
+      0.093
+    ],
+    "duracao_min": 858.32,
+    "duracao_min_min_max": [
+      644.6,
+      1245.0
+    ],
+    "kg_descartados_no_fecho": 0.333,
+    "kg_descartados_no_fecho_min_max": [
+      0,
+      5.0
+    ],
+    "taxa_sem_desperdicio": 0.73,
+    "taxa_sem_desperdicio_min_max": [
+      0.657,
+      0.806
+    ],
+    "desperdicio_por_motivo": {
+      "nenhum resgatador consegue levar; fica no restaurante e estraga": 1.0,
+      "recusado na entrega: quebra da cadeia de frio": 7.1,
+      "recusado na entrega: rotulagem errada: já estava quente na recolha": 53.7,
+      "sobra do dia: restaurante fechou sem transporte": 0.3,
+      "validade expirada": 2.1,
+      "validade expirada antes do transporte": 26.3
+    }
+  },
+  "S1-sem-folga": {
+    "descricao": "S1 com só 4 de 6 resgatadores (sem carro2 e bicicarga1)",
+    "corridas": 10,
+    "lotes_gerados": 15.0,
+    "lotes_gerados_min_max": [
+      15,
+      15
+    ],
+    "kg_gerados": 335.0,
+    "kg_gerados_min_max": [
+      335,
+      335
+    ],
+    "kg_direto_receptores": 171.2,
+    "kg_direto_receptores_min_max": [
+      140.0,
+      191.0
+    ],
+    "kg_entraram_armazem": 119.4,
+    "kg_entraram_armazem_min_max": [
+      103.0,
+      133.0
+    ],
+    "kg_armazem_para_receptores": 59.9,
+    "kg_armazem_para_receptores_min_max": [
+      35.0,
+      89.0
+    ],
+    "kg_em_estoque_no_fim": 38.4,
+    "kg_em_estoque_no_fim_min_max": [
+      5.0,
+      68.0
+    ],
+    "kg_descartados": 65.5,
+    "kg_descartados_min_max": [
+      34.0,
+      99.0
+    ],
+    "kg_perdidos": 0.0,
+    "kg_perdidos_min_max": [
+      0,
+      0
+    ],
+    "kg_por_resolver_no_fim": 0.0,
+    "kg_por_resolver_no_fim_min_max": [
+      0.0,
+      0.0
+    ],
+    "taxa_de_resgate": 0.69,
+    "taxa_de_resgate_min_max": [
+      0.555,
+      0.746
+    ],
+    "taxa_entrega_direta": 0.511,
+    "taxa_entrega_direta_min_max": [
+      0.418,
+      0.57
+    ],
+    "tempo_oferta_entrega_min": 212.13,
+    "tempo_oferta_entrega_min_min_max": [
+      175.3,
+      248.3
+    ],
+    "violacoes_cadeia_frio": 0.8,
+    "violacoes_cadeia_frio_min_max": [
+      0,
+      3
+    ],
+    "mal_rotulados_detetados": 0.0,
+    "mal_rotulados_detetados_min_max": [
+      0,
+      0
+    ],
+    "partes_com_falha_de_transporte": 4.4,
+    "partes_com_falha_de_transporte_min_max": [
+      2,
+      7
+    ],
+    "recuperadas_em_nova_tentativa": 3.6,
+    "recuperadas_em_nova_tentativa_min_max": [
+      2,
+      6
+    ],
+    "taxa_de_recuperacao": 0.854,
+    "taxa_de_recuperacao_min_max": [
+      0.5,
+      1.0
+    ],
+    "conflitos_de_concorrencia": 2.5,
+    "conflitos_de_concorrencia_min_max": [
+      0,
+      5
+    ],
+    "km_por_kg_entregue": 1.326,
+    "km_por_kg_entregue_min_max": [
+      1.152,
+      1.624
+    ],
+    "equidade_jain": 0.871,
+    "equidade_jain_min_max": [
+      0.709,
+      0.946
+    ],
+    "mensagens": 1803.8,
+    "mensagens_min_max": [
+      1646,
+      1964
+    ],
+    "mensagens_por_entrega": 70.99,
+    "mensagens_por_entrega_min_max": [
+      62.0,
+      81.2
+    ],
+    "espera_armazem_min": 10.0,
+    "espera_armazem_min_min_max": [
+      10.0,
+      10.0
+    ],
+    "utilizacao_operadores": 0.086,
+    "utilizacao_operadores_min_max": [
+      0.064,
+      0.107
+    ],
+    "duracao_min": 664.22,
+    "duracao_min_min_max": [
+      629.4,
+      725.8
+    ],
+    "kg_descartados_no_fecho": 5.0,
+    "kg_descartados_no_fecho_min_max": [
+      0,
+      30
+    ],
+    "taxa_sem_desperdicio": 0.804,
+    "taxa_sem_desperdicio_min_max": [
+      0.704,
+      0.899
+    ],
+    "desperdicio_por_motivo": {
+      "recusado na entrega: quebra da cadeia de frio": 7.4,
+      "sobra do dia: restaurante fechou sem transporte": 5.0,
+      "validade expirada": 2.2,
+      "validade expirada antes do transporte": 50.9
+    }
+  },
+  "S3-sem-folga": {
+    "descricao": "S3 com só 4 de 6 resgatadores (sem carro2 e bicicarga1)",
+    "corridas": 10,
+    "lotes_gerados": 15.0,
+    "lotes_gerados_min_max": [
+      15,
+      15
+    ],
+    "kg_gerados": 335.0,
+    "kg_gerados_min_max": [
+      335,
+      335
+    ],
+    "kg_direto_receptores": 179.5,
+    "kg_direto_receptores_min_max": [
+      169.0,
+      198.0
+    ],
+    "kg_entraram_armazem": 106.5,
+    "kg_entraram_armazem_min_max": [
+      64.0,
+      127.0
+    ],
+    "kg_armazem_para_receptores": 46.9,
+    "kg_armazem_para_receptores_min_max": [
+      20,
+      85.0
+    ],
+    "kg_em_estoque_no_fim": 38.8,
+    "kg_em_estoque_no_fim_min_max": [
+      0,
+      70.0
+    ],
+    "kg_descartados": 69.8,
+    "kg_descartados_min_max": [
+      45.0,
+      102.0
+    ],
+    "kg_perdidos": 0.0,
+    "kg_perdidos_min_max": [
+      0,
+      0
+    ],
+    "kg_por_resolver_no_fim": 0.0,
+    "kg_por_resolver_no_fim_min_max": [
+      0.0,
+      0.0
+    ],
+    "taxa_de_resgate": 0.676,
+    "taxa_de_resgate_min_max": [
+      0.567,
+      0.758
+    ],
+    "taxa_entrega_direta": 0.536,
+    "taxa_entrega_direta_min_max": [
+      0.504,
+      0.591
+    ],
+    "tempo_oferta_entrega_min": 196.87,
+    "tempo_oferta_entrega_min_min_max": [
+      152.3,
+      246.0
+    ],
+    "violacoes_cadeia_frio": 0.8,
+    "violacoes_cadeia_frio_min_max": [
+      0,
+      2
+    ],
+    "mal_rotulados_detetados": 0.0,
+    "mal_rotulados_detetados_min_max": [
+      0,
+      0
+    ],
+    "partes_com_falha_de_transporte": 7.8,
+    "partes_com_falha_de_transporte_min_max": [
+      6,
+      11
+    ],
+    "recuperadas_em_nova_tentativa": 6.9,
+    "recuperadas_em_nova_tentativa_min_max": [
+      5,
+      11
+    ],
+    "taxa_de_recuperacao": 0.885,
+    "taxa_de_recuperacao_min_max": [
+      0.71,
+      1.0
+    ],
+    "conflitos_de_concorrencia": 2.0,
+    "conflitos_de_concorrencia_min_max": [
+      0,
+      4
+    ],
+    "km_por_kg_entregue": 1.385,
+    "km_por_kg_entregue_min_max": [
+      1.225,
+      1.532
+    ],
+    "equidade_jain": 0.867,
+    "equidade_jain_min_max": [
+      0.733,
+      0.946
+    ],
+    "mensagens": 1813.3,
+    "mensagens_min_max": [
+      1542,
+      2003
+    ],
+    "mensagens_por_entrega": 77.57,
+    "mensagens_por_entrega_min_max": [
+      59.2,
+      95.4
+    ],
+    "espera_armazem_min": 10.0,
+    "espera_armazem_min_min_max": [
+      10.0,
+      10.0
+    ],
+    "utilizacao_operadores": 0.092,
+    "utilizacao_operadores_min_max": [
+      0.05,
+      0.121
+    ],
+    "duracao_min": 685.4,
+    "duracao_min_min_max": [
+      628.2,
+      803.0
+    ],
+    "kg_descartados_no_fecho": 8.5,
+    "kg_descartados_no_fecho_min_max": [
+      0,
+      50
+    ],
+    "taxa_sem_desperdicio": 0.792,
+    "taxa_sem_desperdicio_min_max": [
+      0.696,
+      0.866
+    ],
+    "desperdicio_por_motivo": {
+      "recusado na entrega: quebra da cadeia de frio": 12.2,
+      "sobra do dia: restaurante fechou sem transporte": 8.5,
+      "validade expirada": 7.3,
+      "validade expirada antes do transporte": 36.1,
+      "validade expirada sem destino": 5.7
+    }
+  }
+}

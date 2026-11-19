@@ -299,15 +299,15 @@
 
     <section id="gaia">
       <h2>Onde estamos no processo Gaia</h2>
-      <p class="sub">Análise fechada a 13/11 (decisões e regras organizacionais abaixo). O código já cobre as Fatias 1 a 3; falta a Fatia 4.</p>
+      <p class="sub">Análise fechada a 13/11 (decisões e regras organizacionais abaixo). O código cobre as Fatias 1 a 4; os resultados dos cenários estão em <code>v1/resultados/</code>.</p>
       <div class="process">
         <div class="stage done"><span class="tag">feito</span><b>0 · Requisitos</b>objetivos e atores</div>
-        <div class="stage now"><span class="tag">agora</span><b>1 · Análise</b>ambiente, papéis, interações e regras</div>
-        <div class="stage"><span class="tag">depois</span><b>2 · Design arquitetural</b>estrutura organizacional e protocolos completos</div>
-        <div class="stage"><span class="tag">depois</span><b>3 · Design detalhado</b>agentes e serviços</div>
-        <div class="stage"><span class="tag">depois</span><b>4 · Implementação</b>SPADE</div>
+        <div class="stage done"><span class="tag">feito</span><b>1 · Análise</b>ambiente, papéis, interações e regras</div>
+        <div class="stage done"><span class="tag">feito</span><b>2 · Design arquitetural</b>coletivo de pares com Contract Net; protocolos P1–P5</div>
+        <div class="stage done"><span class="tag">feito</span><b>3 · Design detalhado</b>4 tipos de agente e os seus comportamentos</div>
+        <div class="stage done"><span class="tag">feito</span><b>4 · Implementação</b>SPADE, Fatias 1–4, cenários S1–S4 e S1×2</div>
       </div>
-      <p class="caption">Entrega: 19–20 de novembro de 2026, com código, documentação, relatório de desempenho e demo.</p>
+      <p class="caption">Entrega: 20 de novembro de 2026, com código, documentação, relatório de desempenho e demo.</p>
     </section>
 
     <section id="organizacao">
@@ -676,8 +676,8 @@
           · ninguém aceita acima da sua capacidade (OS6) ✅<br>
           · frio partido ou validade expirada nunca é aceite; frio parado mais de L = 60 min na doca é descartado (OS4, OS5) ✅<br>
           · todo o lote termina entregue, em estoque ou descartado, nunca esquecido (OL1, OL5) ✅<br>
-          · uma falha de transporte leva a nova tentativa enquanto o lote for seguro (OL2) ⏳ Fatia 4<br>
-          · toda a entrega alimenta a reputação local (OL3) ⏳ Fatia 4</p>
+          · uma falha de transporte leva a nova tentativa enquanto o lote for seguro (OL2) ✅<br>
+          · toda a entrega alimenta a reputação local (OL3) ✅</p>
         </li>
       </ol>
     </section>
@@ -741,8 +741,8 @@ EntregarLote        inform         {lote_id, kg, temperatura}
           <p>Os operadores (internos ao armazém) e o tempo de processamento: receber, controlar validades e preparar pedidos. O armazém volta a oferecer o estoque às ONGs à medida que elas distribuem e voltam a ter espaço, o que vence primeiro primeiro (FEFO). Sem raio: todos conhecem todos, e o resgatador recusa as viagens que não fazem sentido (frio mais de 60 min fora da refrigeração, ou chegada fora da validade).</p>
         </div>
         <div class="card">
-          <h3>Fatia 4 🔄</h3>
-          <p>✅ Imprevistos (desistência, no-show, caixa térmica que falha), nova tentativa (regra OL2) e reputação local (OL3). ⏳ Cenários S1–S4 e métricas.</p>
+          <h3>Fatia 4 ✅</h3>
+          <p><b>Bloco A:</b> imprevistos (desistência, no-show, caixa térmica que falha), nova tentativa (regra OL2) e reputação local (OL3). <b>Bloco B:</b> cenários S1–S4 à escala D2 (<code>python -m v1.src.main S2</code>), métricas do §1.7 em JSON e média de várias corridas (<code>python -m v1.src.experimentos</code>), com verificação na recolha de lotes mal rotulados (S4), o restaurante a voltar a oferecer o que ficou sem destino (OL1), deteção de no-show na hora da recolha (<code>ConfirmarColeta</code>), o fecho da noite às 04h (o que sobra no restaurante é descartado, o que está em viagem termina, o armazém guarda o resto), o lote repartido por várias ONGs também no armazém (D13) e um teste de escalabilidade a ×2 (S1×2).</p>
         </div>
       </div>
       <div class="callout warn">

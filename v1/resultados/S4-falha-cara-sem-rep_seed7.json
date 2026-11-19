@@ -1,0 +1,51 @@
+{
+  "cenario": "S4-falha-cara-sem-rep",
+  "seed": 7,
+  "lotes_gerados": 15,
+  "kg_gerados": 335,
+  "kg_direto_receptores": 145.0,
+  "kg_entraram_armazem": 125.0,
+  "kg_armazem_para_receptores": 98.0,
+  "kg_em_estoque_no_fim": 15.0,
+  "kg_descartados": 77.0,
+  "kg_perdidos": 0,
+  "kg_por_resolver_no_fim": 0.0,
+  "taxa_de_resgate": 0.725,
+  "taxa_entrega_direta": 0.433,
+  "desperdicio_por_motivo": {
+    "recusado na entrega: rotulagem errada: já estava quente na recolha": 65.0,
+    "validade expirada": 8.0,
+    "validade expirada antes do transporte": 4.0
+  },
+  "tempo_oferta_entrega_min": 267.6,
+  "violacoes_cadeia_frio": 0,
+  "mal_rotulados_detetados": 3,
+  "partes_com_falha_de_transporte": 12,
+  "recuperadas_em_nova_tentativa": 10,
+  "taxa_de_recuperacao": 0.83,
+  "conflitos_de_concorrencia": 10,
+  "km_por_kg_entregue": 1.611,
+  "equidade_jain": 0.929,
+  "mensagens": 1605,
+  "mensagens_por_entrega": 50.2,
+  "ocupacao_zonas": {
+    "armazem1/seco": 0.017,
+    "armazem1/refrigerado": 0.041,
+    "armazem1/congelado": 0.165
+  },
+  "espera_armazem_min": 10.0,
+  "utilizacao_operadores": 0.093,
+  "duracao_min": 755.2,
+  "sobras": [
+    {
+      "lote": "restaurante1-L3-A",
+      "categoria": "congelado",
+      "kg": 15.0,
+      "onde": "armazem1",
+      "porque": "não saiu até ao fecho (sem ONG com espaço ou sem resgatador livre)",
+      "feito": "fica em estoque (vence daqui a 159 h)"
+    }
+  ],
+  "kg_descartados_no_fecho": 0,
+  "taxa_sem_desperdicio": 0.77
+}

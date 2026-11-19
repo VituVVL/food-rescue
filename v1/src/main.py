@@ -1,8 +1,10 @@
 """
-Ponto de entrada da simulação (Fatias 1 a 3).
+Ponto de entrada da simulação (Fatias 1 a 4).
 
-    python -m v1.src.main       (a partir da pasta raiz do projeto)
-ou, no PyCharm, botão direito neste ficheiro -> Run 'main'.
+    python -m v1.src.main                    cenário de demonstração (config.py)
+    python -m v1.src.main S2                 um cenário do relatório (cenarios.py)
+    python -m v1.src.main S2 --seed 7 --json saida.json
+(a partir da pasta raiz do projeto) ou, no PyCharm, Run 'main'.
 
 Cria os agentes, deixa-os trabalhar até todos os lotes terminarem e mostra um
 resumo. O servidor XMPP embutido do SPADE é arrancado automaticamente: NÃO é
@@ -10,7 +12,9 @@ preciso correr `spade run` noutro terminal.
 """
 from __future__ import annotations
 
+import argparse
 import asyncio
+import json
 import multiprocessing
 import os
 import sys
@@ -25,17 +29,76 @@ if __package__ in (None, ""):
 import spade
 
 from . import config as C
+from . import mensagens as M
 from . import registo
+from .cenarios import CENARIOS
 from .ong import OngAgent
 from .restaurante import RestauranteAgent
 from .resgatador import ResgatadorAgent
 from .armazem import ArmazemAgent
 
-TEMPO_MAXIMO_S = 120    # se algo ficar preso, a corrida acaba ao fim disto
+TEMPO_MAXIMO_S = C.TETO_SIMULACAO_MIN * C.ESCALA_S + 30   # rede de segurança em tempo real
 
 
 def jid(nome: str) -> str:
     return f"{nome}@{C.DOMINIO}"
+
+
+def ler_argumentos():
+    p = argparse.ArgumentParser(description="Simulação Food Rescue")
+    p.add_argument("cenario", nargs="?", default="demo",
+                   help=f"demo (config.py) ou um de: {', '.join(CENARIOS)}")
+    p.add_argument("--seed", type=int, default=C.SEED)
+    p.add_argument("--json", help="grava o resumo das métricas neste ficheiro")
+    return p.parse_args()
+
+
+def preparar_cenario(nome: str) -> dict:
+    """Devolve o mundo do cenário e aplica os parâmetros que ele muda em config.py."""
+    if nome == "demo":
+        return {"descricao": "Cenário de demonstração (config.py)",
+                "restaurantes": [{**r, "lotes": C.LOTES} for r in C.RESTAURANTES],
+                "resgatadores": C.RESGATADORES, "ongs": C.ONGS, "armazens": C.ARMAZENS}
+    cen = CENARIOS[nome]
+    for chave, valor in cen.get("parametros", {}).items():
+        setattr(C, chave, valor)
+    return cen
+
+
+def sobras(armazens) -> list[dict]:
+    """
+    O que sobrou no fim da noite: o que, onde, de que tipo, porquê e o que se fez.
+      - no restaurante: o que não teve destino ou transporte até ao fecho (04h),
+        descartado pelo restaurante;
+      - no armazém: o que nenhuma ONG quis até ao fim, fica em estoque.
+    """
+    categoria = {e["lote"]: e["categoria"] for e in registo.EVENTOS if e["evento"] == "lote_gerado"}
+    lista = []
+    for e in registo.EVENTOS:
+        if e["evento"] == "lote_descartado" and e["motivo"].startswith("sobra do dia"):
+            lista.append({"lote": e["lote"], "categoria": categoria.get(e["lote"], "?"),
+                          "kg": e["kg"], "onde": "restaurante",
+                          "porque": e["motivo"].split(": ", 1)[1],
+                          "feito": "descartado pelo restaurante"})
+    agora = registo.agora_min()
+    for a in armazens:
+        for item_id, item in a.inventario.items():
+            if item["kg"] <= 0:
+                continue
+            resta_h = (item["criado_min"] + item["validade_min"] - agora) / 60
+            lista.append({"lote": item_id, "categoria": item["categoria"], "kg": item["kg"],
+                          "onde": a.nome, "porque": "não saiu até ao fecho (sem ONG com espaço ou sem resgatador livre)",
+                          "feito": f"fica em estoque (vence daqui a {resta_h:.0f} h)"})
+    return lista
+
+
+def imprimir_sobras(lista: list[dict]) -> None:
+    print("\nSobras no fim da noite:", flush=True)
+    if not lista:
+        print("  nenhuma", flush=True)
+    for s in lista:
+        print(f"  {s['lote']:<20} {s['categoria']:<12} {s['kg']:>5} kg  {s['onde']:<12} "
+              f"{s['porque']} -> {s['feito']}", flush=True)
 
 
 async def main():
@@ -43,7 +106,11 @@ async def main():
         sys.stdout.reconfigure(encoding="utf-8")   # acentos corretos na consola do Windows
     except Exception:
         pass
-    restaurantes_ativos = [len(C.RESTAURANTES)]
+    args = ler_argumentos()
+    cen = preparar_cenario(args.cenario)
+    C.SEED = args.seed
+    print(f"Cenário {args.cenario} (seed {args.seed}): {cen['descricao']}", flush=True)
+    restaurantes_ativos = [len(cen["restaurantes"])]
 
     def contar_restaurante():
         restaurantes_ativos[0] -= 1
@@ -51,11 +118,11 @@ async def main():
     # --- criar os agentes ----------------------------------------------------
     ongs = [OngAgent(jid(d["nome"]), C.SENHA, d["pos"], d["categorias"], d["necessidade_kg"],
                      d.get("consumo_kg_h", 0))
-            for d in C.ONGS]
+            for d in cen["ongs"]]
     resgatadores = [ResgatadorAgent(jid(d["nome"]), C.SENHA, d["pos"], d["capacidade_kg"],
                                     d["caixa_termica"], d["velocidade_km_min"],
                                     {k: v for k, v in d.items() if k.startswith("prob_")})
-                    for d in C.RESGATADORES]
+                    for d in cen["resgatadores"]]
 
     # Cada agente só conhece os pares que lhe passamos aqui (não há diretório
     # central). Numa cidade todos se conhecem; o que limita é a viabilidade de
@@ -64,13 +131,14 @@ async def main():
     todas_ongs = [(str(o.jid), o.pos) for o in ongs]
     armazens = [ArmazemAgent(jid(d["nome"]), C.SENHA, d["pos"], d["zonas"], d["operadores"],
                              todas_ongs, resgatadores_conhecidos)
-                for d in C.ARMAZENS]
+                for d in cen["armazens"]]
     armazens_conhecidos = [(str(a.jid), a.pos) for a in armazens]
 
     restaurantes = [RestauranteAgent(jid(d["nome"]), C.SENHA, d["pos"], todas_ongs,
                                      resgatadores_conhecidos, armazens_conhecidos,
-                                     C.LOTES, contar_restaurante)
-                    for d in C.RESTAURANTES]
+                                     d["lotes"], contar_restaurante,
+                                     d.get("pausa_s", C.PAUSA_ENTRE_LOTES_S))
+                    for d in cen["restaurantes"]]
 
     # --- arrancar: primeiro quem responde, por fim quem inicia ---------------
     todos = ongs + resgatadores + armazens + restaurantes
@@ -80,20 +148,52 @@ async def main():
     print(f"{len(todos)} agentes a correr.\n", flush=True)
 
     # --- esperar o fim ------------------------------------------------------
-    # A corrida acaba ao fim de DURACAO_SIMULACAO_MIN, ou antes, se todos os
-    # restaurantes terminaram os seus lotes E os armazéns estão vazios e parados.
+    # A corrida acaba quando todos os restaurantes resolveram os seus lotes (no
+    # máximo até ao fecho, às 04h) E nenhum armazém tem receções ou envios em
+    # curso. Antes do fecho, espera-se também que o armazém esvazie (ainda há
+    # noite para distribuir); depois do fecho, o que estiver em estoque fica para
+    # o dia seguinte. O teto de 24 h é só uma rede de segurança.
+    # Entretanto, amostra a ocupação das zonas (só instrumentação, para o §1.7).
+    amostras = {}                        # "armazem/zona" -> lista de frações ocupadas
+
     async def fim():
-        while registo.agora_min() < C.DURACAO_SIMULACAO_MIN and not (
-                restaurantes_ativos[0] == 0 and all(a.ocioso() for a in armazens)):
+        def armazens_terminaram():
+            fechou = registo.agora_min() >= C.FECHO_MIN
+            return all(a.tarefas_ativas == 0 and (fechou or not a.inventario) for a in armazens)
+
+        while registo.agora_min() < C.TETO_SIMULACAO_MIN and not (
+                restaurantes_ativos[0] == 0 and armazens_terminaram()):
+            for a in armazens:
+                for zona, cap in a.capacidades_kg.items():
+                    if cap > 0:
+                        amostras.setdefault(f"{a.nome}/{zona}", []).append(
+                            a.armazenado_kg[zona] / cap)
             await asyncio.sleep(0.5)
     try:
         await asyncio.wait_for(fim(), timeout=TEMPO_MAXIMO_S)
     except asyncio.TimeoutError:
         print("\nAVISO: tempo máximo atingido; algum lote ficou preso.", flush=True)
+    if registo.agora_min() >= C.TETO_SIMULACAO_MIN:
+        print("\nAVISO: teto de 24 h atingido; há lotes por resolver.", flush=True)
 
     estoque = sum(i["kg"] for a in armazens for i in a.inventario.values())
-    gerados = [{"kg": d["kg"]} for d in C.LOTES] * len(C.RESTAURANTES)
-    print("\nResumo:", registo.resumo(gerados, estoque), flush=True)
+    gerados = [lote for d in cen["restaurantes"] for lote in d["lotes"]]
+    resumo = registo.resumo(
+        gerados, estoque, receptores=[o.nome for o in ongs],
+        n_operadores=sum(len(a.operadores) for a in armazens),
+        ocupacao_zonas={z: round(sum(v) / len(v), 3) for z, v in amostras.items()})
+    resumo["sobras"] = sobras(armazens)
+    resumo["kg_descartados_no_fecho"] = sum(s["kg"] for s in resumo["sobras"]
+                                            if s["onde"] == "restaurante")
+    # Não desperdiçado = chegou a um receptor OU ficou em estoque para o dia seguinte.
+    resumo["taxa_sem_desperdicio"] = round(
+        1 - (resumo["kg_descartados"] + resumo["kg_perdidos"]) / resumo["kg_gerados"], 3)
+    imprimir_sobras(resumo["sobras"])
+    print("\nResumo:", json.dumps(resumo, ensure_ascii=False, indent=2), flush=True)
+    if args.json:
+        Path(args.json).write_text(json.dumps(
+            {"cenario": args.cenario, "seed": args.seed, **resumo},
+            ensure_ascii=False, indent=2), encoding="utf-8")
 
     for a in todos:                      # parar com limite de tempo (no Windows pode ficar pendurado)
         try:

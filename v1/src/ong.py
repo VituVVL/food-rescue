@@ -66,13 +66,13 @@ class OngAgent(Agent):
                 aceita = lote["categoria"] in a.categorias and a.livre_kg > 0
                 if not aceita:
                     registar(a.nome, "oferta_recusada", lote_id, categoria=lote["categoria"])
-                    await self.send(M.responder(msg, "refuse", {"motivo": "não preciso"}))
+                    await M.enviar(self, M.responder(msg, "refuse", {"motivo": "não preciso"}))
                     return
                 kg = min(lote["kg"], a.livre_kg)
                 a.reservas[lote_id] = kg            # reserva JÁ na proposta, para não prometer em duplicado
                 a.reservado_kg += kg
                 registar(a.nome, "oferta_proposta", lote_id, kg=kg)
-                await self.send(M.responder(msg, "propose", {"kg": kg, "pos": list(a.pos)}))
+                await M.enviar(self, M.responder(msg, "propose", {"kg": kg, "pos": list(a.pos)}))
 
             # reject-proposal = não fomos escolhidos; cancel = o restaurante desistiu depois.
             # Nos dois casos libertamos a reserva (senão os kg ficavam presos para sempre).
@@ -81,7 +81,12 @@ class OngAgent(Agent):
                 registar(a.nome, "reserva_libertada", lote_id, motivo=perf)
 
             elif proto == "oferta" and perf == "accept-proposal":
-                registar(a.nome, "destino_confirmado", lote_id)
+                # O lote pode ter sido repartido: ficamos só com os kg aceites.
+                kg = M.conteudo(msg).get("kg")
+                if kg is not None and lote_id in a.reservas:
+                    a.reservado_kg -= a.reservas[lote_id] - kg
+                    a.reservas[lote_id] = kg
+                registar(a.nome, "destino_confirmado", lote_id, kg=kg)
 
             # ------------------ EntregarLote (somos o destino) -------------
             elif proto == "entrega" and perf == "inform":
@@ -92,12 +97,12 @@ class OngAgent(Agent):
                 motivo = self.inspecionar(lote, c["temperatura_c"], kg_reservado)
                 if motivo:
                     registar(a.nome, "entrega_recusada", lote_id, motivo=motivo)
-                    await self.send(M.responder(msg, "inform", {"resultado": "recusada", "motivo": motivo}))
+                    await M.enviar(self, M.responder(msg, "inform", {"resultado": "recusada", "motivo": motivo}))
                 else:
                     a.recebido_kg += lote["kg"]
                     registar(a.nome, "entrega_aceita", lote_id, kg=lote["kg"],
                              total_recebido=a.recebido_kg)
-                    await self.send(M.responder(msg, "inform", {"resultado": "confirmada"}))
+                    await M.enviar(self, M.responder(msg, "inform", {"resultado": "confirmada"}))
 
         def inspecionar(self, lote: dict, temperatura_c: float, kg_reservado: float) -> str | None:
             """InspecionarLote. Devolve o motivo da recusa, ou None se estiver tudo bem."""

@@ -1,0 +1,74 @@
+{
+  "cenario": "S1-sem-folga",
+  "seed": 10,
+  "lotes_gerados": 15,
+  "kg_gerados": 335,
+  "kg_direto_receptores": 140.0,
+  "kg_entraram_armazem": 130.0,
+  "kg_armazem_para_receptores": 46.0,
+  "kg_em_estoque_no_fim": 50.0,
+  "kg_descartados": 99.0,
+  "kg_perdidos": 0,
+  "kg_por_resolver_no_fim": 0.0,
+  "taxa_de_resgate": 0.555,
+  "taxa_entrega_direta": 0.418,
+  "desperdicio_por_motivo": {
+    "sobra do dia: restaurante fechou sem transporte": 30,
+    "validade expirada antes do transporte": 69.0
+  },
+  "tempo_oferta_entrega_min": 192.3,
+  "violacoes_cadeia_frio": 0,
+  "mal_rotulados_detetados": 0,
+  "partes_com_falha_de_transporte": 5,
+  "recuperadas_em_nova_tentativa": 3,
+  "taxa_de_recuperacao": 0.6,
+  "conflitos_de_concorrencia": 1,
+  "km_por_kg_entregue": 1.516,
+  "equidade_jain": 0.709,
+  "mensagens": 1948,
+  "mensagens_por_entrega": 81.2,
+  "ocupacao_zonas": {
+    "armazem1/seco": 0.014,
+    "armazem1/refrigerado": 0.04,
+    "armazem1/congelado": 0.179
+  },
+  "espera_armazem_min": 10.0,
+  "utilizacao_operadores": 0.107,
+  "duracao_min": 629.4,
+  "sobras": [
+    {
+      "lote": "restaurante3-L1",
+      "categoria": "congelado",
+      "kg": 30,
+      "onde": "restaurante",
+      "porque": "restaurante fechou sem transporte",
+      "feito": "descartado pelo restaurante"
+    },
+    {
+      "lote": "restaurante4-L3-A",
+      "categoria": "congelado",
+      "kg": 15.0,
+      "onde": "armazem1",
+      "porque": "não saiu até ao fecho (sem ONG com espaço ou sem resgatador livre)",
+      "feito": "fica em estoque (vence daqui a 161 h)"
+    },
+    {
+      "lote": "restaurante5-L3-A",
+      "categoria": "congelado",
+      "kg": 15,
+      "onde": "armazem1",
+      "porque": "não saiu até ao fecho (sem ONG com espaço ou sem resgatador livre)",
+      "feito": "fica em estoque (vence daqui a 161 h)"
+    },
+    {
+      "lote": "restaurante3-L2-A",
+      "categoria": "seco",
+      "kg": 20,
+      "onde": "armazem1",
+      "porque": "não saiu até ao fecho (sem ONG com espaço ou sem resgatador livre)",
+      "feito": "fica em estoque (vence daqui a 64 h)"
+    }
+  ],
+  "kg_descartados_no_fecho": 30,
+  "taxa_sem_desperdicio": 0.704
+}

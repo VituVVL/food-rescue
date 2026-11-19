@@ -157,7 +157,8 @@ sequenceDiagram
 1. **O gestor envia `cfp` a *m* participantes.** Cada um responde `propose` ou `refuse`.
 2. **Há um *deadline*** (`reply-by`). Sem ele, o gestor podia esperar para
    sempre por quem nunca responde. Uma proposta tardia é rejeitada
-   automaticamente. É assim que lidamos com **mensagens perdidas** (S3).
+   automaticamente. É assim que lidamos com quem não responde (um resgatador
+   que não aparece, um agente parado).
 3. **A proposta é vinculativa.** Depois do `accept-proposal`, o participante
    fica **comprometido**. Por isso um resgatador que desiste tem de enviar
    `failure`, e isso alimenta a reputação.
@@ -184,9 +185,9 @@ que é seu. Com esta escolha, são 7 protocolos (análise §2.4):
 | Gaia (análise §2.4) | Protocolo FIPA | Iniciador → Participante(s) | Sequência de *performatives* |
 |---|---|---|---|
 | P1 AnunciarNecessidade | **Inform** (ou **Subscribe** ⚠️) | Receptor → doadores e armazém que conhece | inform(necessidade) |
-| P2 AnunciarOferta | **Contract Net** `oferta` | Doador ou armazém → receptores e armazém | cfp → propose\|refuse → accept-proposal / reject-proposal. Se o destino desistir depois: **cancel** |
+| P2 AnunciarOferta | **Contract Net** `oferta` | Doador ou armazém → receptores e armazém | cfp → propose\|refuse → accept-proposal / reject-proposal. Se o destino desistir depois: **cancel**. **Na v1 (D13):** o doador (restaurante ou armazém) pode aceitar **várias** ONGs e repartir o lote; o `accept-proposal` leva os kg aceites e a ONG reduz a reserva se for menos do que propôs |
 | P3 ContratarResgate | **Contract Net** `resgate` | Doador ou armazém → resgatadores | cfp → propose\|refuse → accept-proposal / reject-proposal → inform(resultado) \| failure |
-| P4 ConfirmarColeta | **Propose** `coleta` | Resgatador → doador ou armazém | propose(kg, temperatura medidos) → accept-proposal \| reject-proposal(divergência) |
+| P4 ConfirmarColeta | **Propose** `coleta` | Resgatador → doador ou armazém | propose(kg, temperatura medidos) → accept-proposal \| reject-proposal(divergência). **Na v1 (versão mínima):** `inform(kg, temperatura)` ao recolher, sem resposta; o doador usa-o para detetar o no-show na hora prevista da recolha. Se o lote já vem quente, o resgatador recusa-o ali (VERIFICADOR<sub>recolha</sub>, OS3) |
 | P5 EntregarLote | **Propose** `entrega` | Resgatador → receptor ou armazém | inform/propose(lote, kg, temperatura) → accept-proposal \| reject-proposal(motivo) |
 | P6 DistribuirTarefas | **Interno** (D7: sem mensagens FIPA) | Armazém → os seus operadores | a tarefa espera por um operador livre com a função certa |
 | P7 TratarImprevisto | **Cancel** + novo CNP | quem deteta → partes afetadas | cancel \| failure → o gestor reabre `resgate` ou `oferta` (regra OL2) |
