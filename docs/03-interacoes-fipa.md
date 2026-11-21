@@ -110,7 +110,7 @@ da cadeira define estes protocolos:
 | Protocolo FIPA | Em uma frase | Usamos? | Porquê |
 |---|---|---|---|
 | **Request** | A pede a B que faça uma ação; B concorda ou recusa e depois informa o resultado | ✅ | Opcional: tarefa interna ao armazém, sem concorrência |
-| **Query** | A pergunta algo a B (`query-if` / `query-ref`) | ✅ opcional | Fora do v1 (a reputação é local; não há troca de testemunhos) |
+| **Query** | A pergunta algo a B (`query-if` / `query-ref`) | ✅ opcional | Não usado. Na v1 a reputação é local; na v2 os testemunhos são `inform` espontâneos (P8), sem pergunta |
 | **Request-When** | A pede a B que faça algo **quando** uma condição se verificar | ⚠️ talvez | Ex.: "avisa-me quando a zona refrigerada tiver espaço" |
 | **Contract Net** | Um gestor anuncia uma tarefa, vários respondem com propostas, o gestor escolhe | ✅ **central** | Escolher receptor **e** escolher resgatador, sem despachante |
 | **Iterated Contract Net** | Contract Net com várias rondas de licitação | ⚠️ extensão | Se ninguém servir à 1.ª ronda, relançar com condições revistas |
@@ -180,17 +180,18 @@ Proposta de design ⚠️: **quem tem o lote é o gestor dos seus Contract Nets*
 O DOADOR desempenha os papéis EMPARELHADOR e ORGANIZADOR DE TRANSPORTE para os
 seus próprios lotes, e o ARMAZENADOR faz o mesmo quando volta a oferecer
 estoque. O armazém **não decide por ninguém**: responde a ofertas e oferece o
-que é seu. Com esta escolha, são 7 protocolos (análise §2.4):
+que é seu. Com esta escolha, são 7 protocolos (análise §2.4), mais o P8 da v2:
 
 | Gaia (análise §2.4) | Protocolo FIPA | Iniciador → Participante(s) | Sequência de *performatives* |
 |---|---|---|---|
-| P1 AnunciarNecessidade | **Inform** (ou **Subscribe** ⚠️) | Receptor → doadores e armazém que conhece | inform(necessidade) |
+| P1 AnunciarNecessidade | **Inform** (ou **Subscribe** ⚠️) | Receptor → doadores e armazém que conhece | inform(necessidade). **Na v2:** cada ONG envia de hora a hora aos armazéns `inform(livre_kg, categorias)`; o armazém só oferece o estoque às ONGs com espaço para a categoria. Não vai aos restaurantes: esses perguntam a todas as ONGs a cada lote |
 | P2 AnunciarOferta | **Contract Net** `oferta` | Doador ou armazém → receptores e armazém | cfp → propose\|refuse → accept-proposal / reject-proposal. Se o destino desistir depois: **cancel**. **Na v1 (D13):** o doador (restaurante ou armazém) pode aceitar **várias** ONGs e repartir o lote; o `accept-proposal` leva os kg aceites e a ONG reduz a reserva se for menos do que propôs |
 | P3 ContratarResgate | **Contract Net** `resgate` | Doador ou armazém → resgatadores | cfp → propose\|refuse → accept-proposal / reject-proposal → inform(resultado) \| failure |
 | P4 ConfirmarColeta | **Propose** `coleta` | Resgatador → doador ou armazém | propose(kg, temperatura medidos) → accept-proposal \| reject-proposal(divergência). **Na v1 (versão mínima):** `inform(kg, temperatura)` ao recolher, sem resposta; o doador usa-o para detetar o no-show na hora prevista da recolha. Se o lote já vem quente, o resgatador recusa-o ali (VERIFICADOR<sub>recolha</sub>, OS3) |
 | P5 EntregarLote | **Propose** `entrega` | Resgatador → receptor ou armazém | inform/propose(lote, kg, temperatura) → accept-proposal \| reject-proposal(motivo) |
 | P6 DistribuirTarefas | **Interno** (D7: sem mensagens FIPA) | Armazém → os seus operadores | a tarefa espera por um operador livre com a função certa |
-| P7 TratarImprevisto | **Cancel** + novo CNP | quem deteta → partes afetadas | cancel \| failure → o gestor reabre `resgate` ou `oferta` (regra OL2) |
+| P7 TratarImprevisto | **Cancel** + novo CNP | quem deteta → partes afetadas | cancel \| failure → o gestor reabre `resgate` ou `oferta` (regra OL2). **Na v2:** a avaria a meio do caminho é um `failure(avaria, posição, hora da recolha)`; o doador reabre `resgate` com a recolha nessa posição (transbordo), e o tempo fora do frio conta desde a primeira recolha. O `cancel` leva os kg da parte que falhou |
+| P8 TrocarTestemunho (v2) | **Inform** | Doador → os outros doadores que conhece | inform(resgatador, cumpriu), depois de cada compromisso avaliado; quem recebe dá-lhe metade do peso |
 
 > **No código** ([`../v1/src/`](../v1/src/)), Fatias 1 a 3: estão implementados P2, P3
 > e P5 (com `inform` na entrega) e o `cancel` do P2, tanto com o restaurante
@@ -198,6 +199,8 @@ que é seu. Com esta escolha, são 7 protocolos (análise §2.4):
 > **Fatia 4:** o P7 TratarImprevisto está implementado na forma mínima. Um `failure`
 > do resgatador (ou a falta de resposta até ao prazo) leva o doador a relançar o
 > P3 (regra OL2), e o `inform` final passa a trazer o `motivo` de uma entrega recusada.
+> **v2** ([`../v2/src/`](../v2/src/), a versão entregue): também P1 (`inform` das ONGs aos
+> armazéns) e P8 (`inform` de testemunhos entre doadores), e o transbordo no P7. Ver `v2/src/README.md`.
 
 **P6 ficou interno (decisão D7).** Como os operadores não são agentes, a
 distribuição de tarefas não troca mensagens FIPA: o armazém tem os seus
@@ -413,7 +416,7 @@ O `reply-by` é o parâmetro `prazo_s` de `esperar_respostas`.
 | # | Questão | Proposta | Alternativa |
 |---|---|---|---|
 | I1 | Quem é gestor dos Contract Nets | Quem tem o lote: o doador, ou o armazém ao oferecer estoque | O receptor lança CNP para pedir alimento |
-| I2 | AnunciarNecessidade | Mensagem `inform` periódica aos que conhece | Subscribe (o receptor subscreve doadores vizinhos) |
+| I2 | AnunciarNecessidade | ✅ Na v2: `inform` de hora a hora aos armazéns | Subscribe (o receptor subscreve doadores vizinhos) |
 | I3 | Uma ou várias rondas | Contract Net simples, relançado se falhar (regra OL2) | Iterated Contract Net |
 | I4 | Duração do `reply-by` | ~3 s reais por ronda (na Fatia 1, `PRAZO_RESPOSTAS_S`) | Adaptativa à urgência do lote |
 | I5 | Vizinhança (quem recebe o `cfp`) | ✅ Todos conhecem todos (numa cidade não há razão para um raio). O limite é a viabilidade da viagem: o resgatador recusa um lote de frio que ficaria mais de 60 min fora da refrigeração, ou um lote que chegaria fora da validade | Raio fixo ou os *k* mais próximos |

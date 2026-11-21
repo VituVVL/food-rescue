@@ -3,47 +3,47 @@
   "seed": 3,
   "lotes_gerados": 15,
   "kg_gerados": 335,
-  "kg_direto_receptores": 231.0,
-  "kg_entraram_armazem": 92.0,
-  "kg_armazem_para_receptores": 85.0,
-  "kg_em_estoque_no_fim": 7.0,
-  "kg_descartados": 12.0,
+  "kg_direto_receptores": 230.0,
+  "kg_entraram_armazem": 80.0,
+  "kg_armazem_para_receptores": 67.0,
+  "kg_em_estoque_no_fim": 13.0,
+  "kg_descartados": 25.0,
   "kg_perdidos": 0,
   "kg_por_resolver_no_fim": 0.0,
-  "taxa_de_resgate": 0.943,
-  "taxa_entrega_direta": 0.69,
+  "taxa_de_resgate": 0.887,
+  "taxa_entrega_direta": 0.687,
   "desperdicio_por_motivo": {
-    "recusado na entrega: quebra da cadeia de frio": 12.0
+    "recusado na entrega: quebra da cadeia de frio": 25.0
   },
-  "tempo_oferta_entrega_min": 212.8,
+  "tempo_oferta_entrega_min": 195.3,
   "violacoes_cadeia_frio": 2,
   "mal_rotulados_detetados": 0,
-  "partes_com_falha_de_transporte": 11,
-  "recuperadas_em_nova_tentativa": 11,
+  "partes_com_falha_de_transporte": 10,
+  "recuperadas_em_nova_tentativa": 10,
   "taxa_de_recuperacao": 1.0,
-  "conflitos_de_concorrencia": 1,
-  "km_por_kg_entregue": 1.82,
-  "equidade_jain": 0.95,
-  "mensagens": 2375,
-  "mensagens_por_entrega": 50.5,
+  "conflitos_de_concorrencia": 3,
+  "km_por_kg_entregue": 1.88,
+  "equidade_jain": 0.97,
+  "mensagens": 2365,
+  "mensagens_por_entrega": 53.8,
   "ocupacao_zonas": {
-    "armazem1/seco": 0.038,
-    "armazem1/refrigerado": 0.028,
-    "armazem1/congelado": 0.122
+    "armazem1/seco": 0.029,
+    "armazem1/refrigerado": 0.0,
+    "armazem1/congelado": 0.085
   },
   "espera_armazem_min": 10.0,
-  "utilizacao_operadores": 0.109,
-  "duracao_min": 643.0,
+  "utilizacao_operadores": 0.127,
+  "duracao_min": 630.6,
   "sobras": [
     {
-      "lote": "restaurante1-L3-A",
+      "lote": "restaurante4-L3-A",
       "categoria": "congelado",
-      "kg": 7.0,
+      "kg": 13.0,
       "onde": "armazem1",
       "porque": "não saiu até ao fecho (sem ONG com espaço ou sem resgatador livre)",
       "feito": "fica em estoque (vence daqui a 161 h)"
     }
   ],
   "kg_descartados_no_fecho": 0,
-  "taxa_sem_desperdicio": 0.964
+  "taxa_sem_desperdicio": 0.925
 }

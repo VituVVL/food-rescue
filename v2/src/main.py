@@ -190,7 +190,11 @@ async def main():
         d.outros_doadores = [str(x.jid) for x in doadores if x is not d]
 
     # --- arrancar: primeiro quem responde, por fim quem inicia ---------------
-    todos = ongs + resgatadores + armazens + restaurantes
+    # v2: os armazéns antes das ONGs. O AnunciarNecessidade das ONGs corre de
+    # hora a hora (3 s reais) e o arranque de todos os agentes pode demorar mais
+    # do que isso: com as ONGs primeiro, os anúncios chegavam ao armazém antes de
+    # ele estar a ouvir ("No behaviour matched") e perdiam-se.
+    todos = armazens + ongs + resgatadores + restaurantes
     for a in todos:
         await a.start(auto_register=True)
     registo.reiniciar_relogio()          # o tempo simulado começa agora
@@ -225,6 +229,11 @@ async def main():
     if registo.agora_min() >= C.TETO_SIMULACAO_MIN:
         print("\nAVISO: teto de 24 h atingido; há lotes por resolver.", flush=True)
 
+    # Último controlo no fim da corrida: o controlo corre de hora a hora, por isso
+    # um lote que venceu depois do último ficaria contado como estoque para o dia
+    # seguinte (e como não desperdiçado). Assim conta como descartado.
+    for a in armazens:
+        a.descartar_vencidos()
     estoque = sum(i["kg"] for a in armazens for i in a.inventario.values())
     gerados = [lote for d in cen["restaurantes"] for lote in d["lotes"]]
     resumo = registo.resumo(

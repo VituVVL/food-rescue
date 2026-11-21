@@ -40,8 +40,8 @@ def linha_resumida(minuto: float, agente: str, evento: str, lote: str, d: dict) 
         return f"{h}  x {lote:<20} {d.get('kg')} kg perdidos: {d.get('motivo')}"
     if evento == "imprevisto":
         return f"{h}  ! {agente:<13} {d.get('tipo')} ({lote})"
-    if evento == "resgatador_excluido":
-        return f"{h}  ! {agente:<13} deixa de contratar {d.get('resgatador')}: {d.get('motivo')}"
+    if evento == "transbordo":
+        return f"{h}  ~ {lote:<20} {d.get('kg')} kg: veículo avariado; outro resgatador vai buscá-los a {tuple(d.get('pos', []))}"
     if evento == "transporte_dividido":
         return f"{h}  ~ {lote:<20} {d.get('kg')} kg não cabem num só veículo: divide-se ({d.get('parte_kg')} kg já)"
     if evento == "recolha_recusada":

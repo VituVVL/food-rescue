@@ -64,8 +64,6 @@ class ArmazemAgent(Agent):
         self.resgatadores = resgatadores
         self.reputacao: dict[str, tuple[int, int]] = {}   # resgatador -> (cumpridas, falhas)
         self.testemunhos: dict[str, tuple[int, int]] = {} # v2: o que os outros doadores contaram
-        self.excluidos: set[str] = set()                  # v2: resgatadores que sumiram com comida
-        self.doado: dict[str, float] = {}                 # v2: kg já doados a cada ONG (equidade)
         self.outros_doadores: list[str] = []              # v2: a quem contar testemunhos
         self.necessidades: dict[str, tuple] = {}          # v2: ONG -> (livre_kg, categorias) anunciados
 
@@ -111,6 +109,14 @@ class ArmazemAgent(Agent):
     def ocioso(self) -> bool:
         """Sem tarefas em andamento e sem estoque."""
         return self.tarefas_ativas == 0 and not self.inventario
+
+    def descartar_vencidos(self) -> None:
+        """Tarefa "controlar": descarta do estoque o que passou da validade
+        (menos o que está a ser oferecido ou preparado nesse momento)."""
+        agora = agora_min()
+        for item_id, item in list(self.inventario.items()):
+            if item_id not in self.em_curso and agora > vencimento(item):
+                self.tirar_do_estoque(item_id, item["kg"], motivo="validade expirada")
 
     def tirar_do_estoque(self, item_id: str, kg: float, motivo: str | None = None):
         item = self.inventario.get(item_id)
@@ -206,17 +212,31 @@ class ArmazemAgent(Agent):
                 registar(a.nome, "destino_confirmado", lote_id)
 
             elif proto == "oferta" and perf in ("reject-proposal", "cancel"):
-                reserva = a.reservas.pop(lote_id, None)
+                # v2: um cancel com "kg" liberta só esses kg (uma parte do lote falhou).
+                reserva = a.reservas.get(lote_id)
+                kg = M.conteudo(msg).get("kg") if perf == "cancel" else None
                 if reserva:
-                    a.reservado_kg[reserva[0]] -= reserva[1]
+                    solta = reserva[1] if kg is None else min(kg, reserva[1])
+                    a.reservado_kg[reserva[0]] -= solta
+                    if reserva[1] - solta <= 1e-9:
+                        a.reservas.pop(lote_id, None)
+                    else:
+                        a.reservas[lote_id] = (reserva[0], reserva[1] - solta)
                 registar(a.nome, "reserva_libertada", lote_id, motivo=perf)
 
             # ---- EntregarLote: inspeção na passagem de mão -------------------
             elif proto == "entrega" and perf == "inform":
                 c = M.conteudo(msg)
                 lote = c["lote"]
-                # v2: o lote pode chegar em várias partes; cada uma gasta a sua parte.
+                # v2: o lote pode chegar em várias partes; cada parte aceite gasta
+                # a sua parte da reserva. Se for recusada, a reserva fica até o
+                # doador a cancelar (cancel com os kg dessa parte).
                 reserva = a.reservas.get(lote_id)
+                motivo = self.inspecionar(lote, c["temperatura_c"], reserva)
+                if motivo:
+                    registar(a.nome, "entrega_recusada", lote_id, motivo=motivo)
+                    await M.enviar(self, M.responder(msg, "inform", {"resultado": "recusada", "motivo": motivo}))
+                    return
                 if reserva:
                     usado = min(reserva[1], lote["kg"])
                     a.reservado_kg[reserva[0]] -= usado
@@ -224,11 +244,6 @@ class ArmazemAgent(Agent):
                         a.reservas.pop(lote_id, None)
                     else:
                         a.reservas[lote_id] = (reserva[0], reserva[1] - usado)
-                motivo = self.inspecionar(lote, c["temperatura_c"], reserva)
-                if motivo:
-                    registar(a.nome, "entrega_recusada", lote_id, motivo=motivo)
-                    await M.enviar(self, M.responder(msg, "inform", {"resultado": "recusada", "motivo": motivo}))
-                    return
 
                 # Aceite: o espaço passa de reservado a ocupado e o lote fica na doca.
                 a.armazenado_kg[lote["categoria"]] += lote["kg"]
@@ -297,10 +312,7 @@ class ArmazemAgent(Agent):
 
             # Controlar estoque: descartar o que passou da validade.
             await a.executar_tarefa("controlar", a.nome, agora_min() + CICLO_ESTOQUE_MIN)
-            agora = agora_min()
-            for item_id, item in list(a.inventario.items()):
-                if item_id not in a.em_curso and agora > vencimento(item):
-                    a.tirar_do_estoque(item_id, item["kg"], motivo="validade expirada")
+            a.descartar_vencidos()
 
             # Depois do fecho da noite não se lançam envios novos: o estoque fica
             # para o dia seguinte (os envios já em curso terminam).
@@ -350,8 +362,6 @@ class ArmazemAgent(Agent):
                     # oferecida no próximo ciclo (talvez a uma ONG mais perto).
                     if resultado in ("entregue", "descartado"):
                         a.tirar_do_estoque(item_id, destino["kg"])
-                    if resultado == "entregue":
-                        a.doado[destino["jid"]] = a.doado.get(destino["jid"], 0.0) + destino["kg"]
             finally:
                 self.anunciado.set()
                 a.em_curso.discard(item_id)

@@ -64,7 +64,7 @@ class ResgatadorAgent(Agent):
         self.prob_desiste = imp.get("prob_desiste", C.PROB_DESISTE)
         self.prob_nao_aparece = imp.get("prob_nao_aparece", C.PROB_NAO_APARECE)
         self.prob_falha_caixa = imp.get("prob_falha_caixa", C.PROB_FALHA_CAIXA)
-        self.prob_sumir = imp.get("prob_sumir", C.PROB_SUMIR)          # v2
+        self.prob_avaria = imp.get("prob_avaria", C.PROB_AVARIA)        # v2
         self.prob_acidente = imp.get("prob_acidente", C.PROB_ACIDENTE)  # v2
         # Um gerador por resgatador, com seed derivada do nome: reprodutível.
         self.sorte = random.Random(C.SEED + zlib.crc32(self.nome.encode()))
@@ -78,10 +78,10 @@ class ResgatadorAgent(Agent):
             return "desiste"
         if self.sorte.random() < self.prob_falha_caixa:
             return "falha_caixa"
-        y = self.sorte.random()                     # v2: falhas depois da recolha
-        if y < self.prob_sumir:
-            return "sumir"
-        if y < self.prob_sumir + self.prob_acidente:
+        y = self.sorte.random()                     # v2: imprevistos depois da recolha
+        if y < self.prob_avaria:
+            return "avaria"
+        if y < self.prob_avaria + self.prob_acidente:
             return "acidente"
         return None
 
@@ -97,6 +97,19 @@ class ResgatadorAgent(Agent):
         """Da recolha à entrega: carregar, viajar e descarregar."""
         return distancia(tuple(origem), tuple(destino)) / self.velocidade + 2 * TEMPO_DE_MANUSEIO_MIN
 
+    def minutos_fora_do_frio(self, lote: dict, pos_destino) -> float:
+        """
+        Minutos que o lote passa fora da refrigeração, da recolha à entrega.
+        v2, transbordo: se o lote já foi recolhido por outro veículo (que avariou),
+        conta desde ESSA recolha: a viagem até à avaria, a espera por nós e a
+        nossa viagem. O relógio não recomeça na nova recolha.
+        """
+        fora = self.minutos_com_carga(lote["origem"], pos_destino)
+        if lote.get("recolhido_min") is not None:
+            chegada_a_recolha = agora_min() + distancia(self.pos, tuple(lote["origem"])) / self.velocidade
+            fora += chegada_a_recolha - lote["recolhido_min"]
+        return fora
+
     def recusa_porque(self, lote: dict, pos_destino) -> str | None:
         """Devolve o motivo para NÃO levar o lote, ou None se puder levar."""
         if self.ocupado:
@@ -106,7 +119,7 @@ class ResgatadorAgent(Agent):
         frio = lote["categoria"] in ("refrigerado", "congelado")
         if frio and not self.caixa_termica:
             return "sem caixa térmica"
-        if frio and self.minutos_com_carga(lote["origem"], pos_destino) > LIMITE_FORA_DO_FRIO_MIN:
+        if frio and self.minutos_fora_do_frio(lote, pos_destino) > LIMITE_FORA_DO_FRIO_MIN:
             return "viagem longa demais para frio"
         chegada = agora_min() + self.estimar_minutos(lote["origem"], pos_destino)
         if chegada > lote["criado_min"] + lote["validade_min"]:
@@ -163,7 +176,7 @@ class ResgatadorAgent(Agent):
                     a.add_behaviour(a.Desistir(msg))
                 else:
                     a.add_behaviour(a.Entrega(msg, falha_caixa=imprevisto == "falha_caixa",
-                                              depois=imprevisto if imprevisto in ("sumir", "acidente") else None),
+                                              depois=imprevisto if imprevisto in ("avaria", "acidente") else None),
                                     M.template_respostas(lote_id))
 
             elif perf == "reject-proposal":
@@ -198,7 +211,7 @@ class ResgatadorAgent(Agent):
             super().__init__()
             self.accept = msg_accept
             self.falha_caixa = falha_caixa
-            self.depois = depois          # v2: "sumir" ou "acidente", depois de recolher
+            self.depois = depois          # v2: "avaria" ou "acidente", depois de recolher
 
         async def run(self):
             a = self.agent
@@ -227,23 +240,34 @@ class ResgatadorAgent(Agent):
                                                  fase="resposta"))
                     return
                 registar(a.nome, "lote_recolhido", lote_id, kg=lote["kg"])
+                # Desde quando está fora da refrigeração (num transbordo, desde a 1.ª recolha).
+                recolhido_min = lote.get("recolhido_min")
+                if recolhido_min is None:
+                    recolhido_min = agora_min()
                 # ConfirmarColeta (P4, versão mínima): avisa o doador do que levou.
                 await M.enviar(self, M.criar(restaurante, "inform", "coleta", lote_id,
                                              {"kg": lote["kg"], "temperatura_c": temp_real},
                                              fase="resposta"))
 
-                # v2: falhas depois da recolha. A meio do caminho para o destino:
+                # v2: imprevistos depois da recolha, a meio do caminho para o destino.
                 volta = distancia(a.pos, tuple(pos_destino))
-                if self.depois == "sumir":
-                    # Fica com a comida e não diz nada (o doador só nota pelo silêncio).
+                if self.depois:
                     await M.dormir_minutos(volta / a.velocidade / 2)
                     km += volta / 2
-                    registar(a.nome, "imprevisto", lote_id, tipo="sumiu com o lote")
+                    a.pos = tuple((o + d) / 2 for o, d in zip(a.pos, pos_destino))
+                if self.depois == "avaria":
+                    # O veículo avaria; a comida está intacta (na caixa). Avisa o
+                    # doador de onde ficou, para outro resgatador a vir buscar
+                    # (transbordo), e fica parado até ser reparado.
+                    registar(a.nome, "imprevisto", lote_id, tipo="avaria (avisou; comida intacta)")
+                    await M.enviar(self, M.criar(restaurante, "failure", "resgate", lote_id,
+                                                 {"motivo": "avaria", "pos": list(a.pos),
+                                                  "recolhido_min": recolhido_min},
+                                                 fase="resposta"))
+                    await M.dormir_minutos(C.TEMPO_REPARACAO_MIN)
                     return
                 if self.depois == "acidente":
-                    # Um imprevisto no caminho estraga a carga; avisa logo o doador.
-                    await M.dormir_minutos(volta / a.velocidade / 2)
-                    km += volta / 2
+                    # Um acidente estraga a carga; avisa logo o doador.
                     registar(a.nome, "imprevisto", lote_id, tipo="acidente (avisou)")
                     await M.enviar(self, M.criar(restaurante, "failure", "resgate", lote_id,
                                                  {"motivo": "acidente"}, fase="resposta"))

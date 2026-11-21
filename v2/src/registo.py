@@ -90,7 +90,8 @@ def resumo(lotes_gerados: list[dict], kg_em_estoque: float = 0.0,
     # ocupados" e "ocupado" (outro doador escolheu-o primeiro) não são falhas:
     # são concorrência, e a nova tentativa trata-as na mesma.
     com_falha = {e["lote"] for e in EVENTOS if e["evento"] == "entrega_falhou"
-                 and e["motivo"] in ("resgatador: desistiu", "resgatador não apareceu")}
+                 and e["motivo"] in ("resgatador: desistiu", "resgatador não apareceu",
+                                     "resgatador: avaria")}
     recuperadas = {e["lote"] for e in entregas if e["lote"] in com_falha}
     conflitos = sum(1 for e in EVENTOS if e["evento"] == "entrega_falhou"
                     and e["motivo"] == "resgatador: ocupado")

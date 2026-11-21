@@ -52,8 +52,6 @@ class RestauranteAgent(Agent):
         self.lotes_pendentes = len(lotes)
         self.reputacao: dict[str, tuple[int, int]] = {}   # resgatador -> (cumpridas, falhas)
         self.testemunhos: dict[str, tuple[int, int]] = {} # v2: o que os outros doadores contaram
-        self.excluidos: set[str] = set()                  # v2: resgatadores que sumiram com comida
-        self.doado: dict[str, float] = {}                 # v2: kg já doados a cada ONG (equidade)
         self.outros_doadores: list[str] = []              # v2: a quem contar testemunhos
 
     async def setup(self):
@@ -147,8 +145,6 @@ class RestauranteAgent(Agent):
                     elif resultado == "fechou":
                         registar(a.nome, "lote_descartado", parte["id"], kg=kg_feito,
                                  motivo="sobra do dia: restaurante fechou sem transporte")
-                    elif resultado == "entregue" and tipo == "ong":
-                        a.doado[destino["jid"]] = a.doado.get(destino["jid"], 0.0) + kg_feito
 
         def espera_por_ong(self, lote: dict) -> bool:
             """

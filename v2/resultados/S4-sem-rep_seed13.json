@@ -3,49 +3,40 @@
   "seed": 13,
   "lotes_gerados": 15,
   "kg_gerados": 335,
-  "kg_direto_receptores": 191.0,
-  "kg_entraram_armazem": 54.0,
-  "kg_armazem_para_receptores": 41.0,
-  "kg_em_estoque_no_fim": 13.0,
-  "kg_descartados": 90.0,
+  "kg_direto_receptores": 162.0,
+  "kg_entraram_armazem": 85.0,
+  "kg_armazem_para_receptores": 85.0,
+  "kg_em_estoque_no_fim": 0,
+  "kg_descartados": 88.0,
   "kg_perdidos": 0,
   "kg_por_resolver_no_fim": 0.0,
-  "taxa_de_resgate": 0.693,
-  "taxa_entrega_direta": 0.57,
+  "taxa_de_resgate": 0.737,
+  "taxa_entrega_direta": 0.484,
   "desperdicio_por_motivo": {
-    "recusado na entrega: quebra da cadeia de frio": 13.0,
+    "recusado na entrega: quebra da cadeia de frio": 15,
     "recusado na entrega: rotulagem errada: já estava quente na recolha": 65.0,
-    "validade expirada antes do transporte": 12.0
+    "validade expirada antes do transporte": 8.0
   },
-  "tempo_oferta_entrega_min": 164.2,
+  "tempo_oferta_entrega_min": 189.8,
   "violacoes_cadeia_frio": 1,
   "mal_rotulados_detetados": 3,
   "partes_com_falha_de_transporte": 11,
   "recuperadas_em_nova_tentativa": 9,
   "taxa_de_recuperacao": 0.82,
-  "conflitos_de_concorrencia": 0,
-  "km_por_kg_entregue": 1.5,
-  "equidade_jain": 0.935,
-  "mensagens": 1992,
-  "mensagens_por_entrega": 73.8,
+  "conflitos_de_concorrencia": 4,
+  "km_por_kg_entregue": 1.443,
+  "equidade_jain": 0.976,
+  "mensagens": 1769,
+  "mensagens_por_entrega": 63.2,
   "ocupacao_zonas": {
-    "armazem1/seco": 0.016,
+    "armazem1/seco": 0.021,
     "armazem1/refrigerado": 0.0,
-    "armazem1/congelado": 0.066
+    "armazem1/congelado": 0.129
   },
   "espera_armazem_min": 10.0,
-  "utilizacao_operadores": 0.054,
-  "duracao_min": 626.6,
-  "sobras": [
-    {
-      "lote": "restaurante1-L3-A",
-      "categoria": "congelado",
-      "kg": 13.0,
-      "onde": "armazem1",
-      "porque": "não saiu até ao fecho (sem ONG com espaço ou sem resgatador livre)",
-      "feito": "fica em estoque (vence daqui a 161 h)"
-    }
-  ],
+  "utilizacao_operadores": 0.076,
+  "duracao_min": 658.2,
+  "sobras": [],
   "kg_descartados_no_fecho": 0,
-  "taxa_sem_desperdicio": 0.731
+  "taxa_sem_desperdicio": 0.737
 }

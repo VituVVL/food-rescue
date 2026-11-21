@@ -76,14 +76,17 @@ Todos os comandos correm a partir da pasta food_rescue (onde está este ficheiro
 
   3.2 Terminal: uma corrida
 
-       python -m v1.src.main                    (cenário de demonstração, pequeno)
-       python -m v1.src.main S1                 (um cenário do relatório)
-       python -m v1.src.main S3 --seed 2
-       python -m v1.src.main S1 --param PROB_DESISTE=0.3 --param USAR_REPUTACAO=false
+       python -m v2.src.main                    (cenário de demonstração, pequeno)
+       python -m v2.src.main S1                 (um cenário do relatório)
+       python -m v2.src.main S3 --seed 2
+       python -m v2.src.main S1 --param PROB_DESISTE=0.3 --param USAR_REPUTACAO=false
+
+     A v2 é a versão entregue. A v1 (linha de base) corre da mesma forma,
+     trocando v2 por v1 (python -m v1.src.main S1).
 
      Opções:
        --seed N             sorteio dos imprevistos
-       --param NOME=VALOR   muda um parâmetro de v1/src/config.py nesta corrida
+       --param NOME=VALOR   muda um parâmetro de v2/src/config.py nesta corrida
        --detalhe            mostra todos os eventos (cada mensagem e decisão)
        --silencioso         só mostra o resumo final
        --json FICHEIRO      grava as métricas em JSON
@@ -95,11 +98,11 @@ Todos os comandos correm a partir da pasta food_rescue (onde está este ficheiro
 
   3.3 Terminal: bateria de testes (várias corridas e média)
 
-       python -m v1.src.experimentos                      (todos os cenários, 5 corridas cada)
-       python -m v1.src.experimentos S1 S3 --corridas 10
+       python -m v2.src.experimentos                      (todos os cenários, 5 corridas cada)
+       python -m v2.src.experimentos S1 S3 --corridas 10
 
      Grava um JSON por corrida e o resumo.json com as médias (e mínimo e máximo)
-     em v1/resultados/, e mostra uma tabela no fim.
+     em v2/resultados/ (v1/resultados/ para a v1), e mostra uma tabela no fim.
 
   Notas
     - Cada corrida demora 30 a 70 s reais (1 minuto simulado = 0,05 s).
@@ -124,38 +127,57 @@ mudam só o que o cenário testa.
   S4            Pouco fiáveis: 2 resgatadores faltam 50% das vezes, 3 lotes mal rotulados
   S4-sem-rep    S4 sem reputação (escolha só pelo tempo)
   S1x2          Escalabilidade: o dobro de agentes (um segundo bairro igual)
-  Testes de diagnóstico: S1/S3-sem-folga (4 resgatadores), S4-longo (6 lotes por
-  restaurante), S4-falha-cara (no-show detetado tarde), cada um com a sua variante.
+  S5            (v2) Avarias a meio do caminho (com transbordo) e acidentes
+  Testes de diagnóstico: S1/S3-sem-folga (4 resgatadores); na v1, S4-longo (6 lotes
+  por restaurante) e S4-falha-cara (no-show detetado tarde); na v2,
+  S4-sem-testemunhos (reputação só local), S4-mais-transporte (o dobro dos
+  veículos) e S5-sem-transbordo.
 
 
-5. RESULTADOS PRINCIPAIS (v1, médias de 5 a 15 corridas)
----------------------------------------------------------
-  S1 0,91 · S2 0,27 (0,47 sem desperdício) · S3 0,92 · S4 0,76 · S1x2 0,89
-  (taxa de resgate = kg que chegaram a quem precisa / kg oferecidos)
+5. RESULTADOS PRINCIPAIS (v2, a versão entregue; médias de 5 a 15 corridas)
+---------------------------------------------------------------------------
+  Taxa de resgate = kg que chegaram a quem precisa / kg oferecidos.
 
-  - A capacidade de transporte define o teto (6 resgatadores 0,91; 4 -> 0,69;
-    2 para o dobro dos lotes -> 0,27); os protocolos mantêm o sistema perto
+                 v1 (linha de base)   v2
+    S1                 0,91          0,91   (desperdício 27 -> 21 kg)
+    S2                 0,27          0,33
+    S3                 0,92          0,92   (desperdício 27 -> 16 kg)
+    S1-sem-folga       0,69          0,78
+    S3-sem-folga       0,68          0,76
+    S4                 0,76          0,76
+    S1x2               0,89          0,93   (desperdício 61 -> 32 kg)
+    S5 (só v2)          -            0,82   (sem transbordo: 0,78)
+
+  - A capacidade de transporte define o teto (S1 0,91; com 4 resgatadores 0,78;
+    2 para o dobro dos lotes -> 0,33); os protocolos mantêm o sistema perto
     desse teto quando há falhas (o S3 fica igual ao S1, com e sem folga).
+  - A v2 ganha onde falta transporte (os lotes dividem-se entre os veículos
+    livres) e, com folga, desperdiça menos (os refrigerados esperam por uma ONG
+    em vez de irem ao armazém). Custa mais km por kg e mais mensagens.
   - A falha custa tempo, não comida: as desistências são avisadas e os no-shows
-    detetados na hora da recolha (ConfirmarColeta, que vale ~7 pontos).
-  - A verificação na recolha apanha todos os lotes mal rotulados.
-  - A reputação local muda as escolhas, mas não o resultado nesta escala.
-  Análise completa: docs/01-requisitos.md, secção 1.9.7.
+    detetados na hora da recolha (ConfirmarColeta, que vale ~7 pontos na v1).
+    No S5, quando um veículo avaria com a carga, outro vai buscá-la onde ele
+    parou (transbordo): 3 em cada 4 avarias recuperadas.
+  - A verificação na recolha apanha todos os lotes mal rotulados. Esses 65 kg
+    perdem-se sempre, por isso o máximo possível no S4 é 0,81.
+  - A reputação só se nota quando há alternativa: com o dobro dos veículos
+    (S4-mais-transporte), a reputação partilhada corta 44% das faltas de quem
+    não aparece; o resgate não muda, porque a falta custa tempo, não comida.
+  Análise completa: docs/01-requisitos.md, secções 1.9.7 (v1) e 1.9.9 (v2).
 
 
-6. VERSÃO 2 (EM DESENVOLVIMENTO)
---------------------------------
-A pasta v2/ parte da v1 e implementa as ideias do trabalho futuro: distância
-e equidade na escolha da ONG, poupar veículos grandes, dividir lotes entre
-resgatadores, refrigerados que esperam por uma ONG, AnunciarNecessidade (P1),
-TrocarTestemunho e um cenário novo (S5) com falhas depois da recolha. Corre-se
-da mesma forma, trocando v1 por v2:
-
-       python -m v2.src.main S1
-       python -m v2.src.experimentos S1 S2 --corridas 5
-
-Na interface web, escolhe-se a versão na barra lateral. Detalhes:
-v2/src/README.md e docs/01-requisitos.md, secção 1.9.9.
+6. VERSÕES
+----------
+  v2/  a versão entregue. Parte da v1 e acrescenta: distância e equidade na
+       escolha da ONG, poupar veículos grandes, dividir lotes entre
+       resgatadores, refrigerados que esperam por uma ONG, AnunciarNecessidade
+       (P1), reputação partilhada (TrocarTestemunho) e o cenário S5 (avarias
+       depois da recolha, com transbordo). Cada melhoria tem um interruptor em
+       v2/src/config.py; a ablação (o que vale cada uma) está em
+       v2/src/README.md.
+  v1/  a linha de base: o modelo completo antes das melhorias, com os mesmos
+       cenários, para comparar. Corre-se trocando v2 por v1 nos comandos.
+  Na interface web, escolhe-se a versão na barra lateral.
 
 
 7. ESTRUTURA
@@ -163,8 +185,7 @@ v2/src/README.md e docs/01-requisitos.md, secção 1.9.9.
   README.txt                 este ficheiro (instalação e execução)
   requirements.txt           dependências com versões
   interface/                 interface web (servidor.py + static/)
-  v1/src/                    código do sistema multiagente (v1, entregue)
-  v2/src/, v2/resultados/    versão 2 (melhorias) e os seus resultados
+  v2/src/                    código do sistema multiagente (v2, a versão entregue)
     main.py                  cria os agentes de um cenário e mostra o resumo
     restaurante.py           agente Restaurante (doador)
     resgatador.py            agente Resgatador
@@ -177,8 +198,9 @@ v2/src/README.md e docs/01-requisitos.md, secção 1.9.9.
     cenarios.py              cenários de teste
     experimentos.py          bateria de testes (várias corridas, média)
     registo.py, consola.py   registo de eventos e métricas; apresentação na consola
-    README.md                regras de decisão de cada agente, em detalhe
-  v1/resultados/             resultados das baterias (JSON)
+    README.md                o que mudou da v1 e porquê, ablação e regras de decisão
+  v2/resultados/             resultados das baterias da v2 (JSON)
+  v1/src/, v1/resultados/    a v1 (linha de base, mesma estrutura) e os seus resultados
   v1/guia_v1.html            guia visual do modelo v1
   docs/
     01-requisitos.md         requisitos, métricas, cenários; §1.9: todas as

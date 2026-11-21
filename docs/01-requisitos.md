@@ -200,9 +200,9 @@ O enunciado pede pelo menos 3 cenários contrastantes. S4 é um extra.
 | D5 | Limites de RNF02 e RNF04 | 70% e 30 min | Outros valores | Valores de referência para discutir no relatório |
 | D6 | Do armazém ao receptor, quem transporta | ✅ **Decidido:** um resgatador, via o mesmo `ContratarResgate` (o armazém faz de doador) | O receptor retira por conta própria | Menos código: reaproveita um protocolo |
 | D7 | Operadores | ✅ **Decidido:** não são agentes. OPERADOR é um papel desempenhado pelo agente Armazém, com N operadores internos (cada um com as funções que sabe fazer) e uma duração por tarefa | Agentes que pegam tarefas de um quadro (extra, se houver tempo) | Em Gaia, papel ≠ agente. Mantém o gargalo de S2 sem um protocolo a mais |
-| D8 | Reputação | ✅ **Decidido:** fica, mas local a cada agente; sem troca de testemunhos (o professor citou-a) | Troca de testemunhos (extra) | Mantém o modelo pequeno |
+| D8 | Reputação | ✅ **Decidido:** fica, mas local a cada agente; sem troca de testemunhos (o professor citou-a). **v2:** troca de testemunhos implementada (P8), o que outro doador conta pesa metade (ver 1.9.9) | Troca de testemunhos (extra) | Mantém o modelo pequeno |
 | D9 | Autonomia da caixa térmica | ⚠️ Em aberto: hoje é o mesmo `LIMITE_FORA_DO_FRIO_MIN` (60 min) que limita a doca do armazém. Proposta: um valor por veículo (geleira 60 min; carrinha refrigerada sem limite) | Manter um valor único | Mais fiel, e é uma linha por veículo em `config.py` |
-| D10 | Como o armazém sabe quando oferecer o estoque | ⚠️ Em aberto: hoje oferece tudo a cada ciclo e cada ONG decide (recusas repetidas no log). Proposta: `AnunciarNecessidade` (P1) mínimo: a ONG avisa o armazém quando volta a ter espaço | Manter a oferta periódica | Orientado a eventos, menos mensagens, e implementa um protocolo que já está no modelo |
+| D10 | Como o armazém sabe quando oferecer o estoque | ✅ **v2:** `AnunciarNecessidade` (P1): cada ONG diz ao armazém, de hora a hora, quantos kg tem livres e para que categorias, e o armazém só oferece a quem tem espaço (ver 1.9.9). Na v1 ficou como estava: oferece tudo a cada ciclo e cada ONG decide (recusas repetidas no log) | Manter a oferta periódica | Orientado a eventos, menos mensagens, e implementa um protocolo que já está no modelo |
 | D11 | Lotes perdidos por falta de resgatador livre (35 kg no cenário de demonstração) | ✅ **Resolvido (17/11):** nova tentativa, regra OL2 (ver 1.9.6). O mesmo cenário passou a 100% de resgate, com os imprevistos ligados | — | É a regra OL2, já adotada |
 | D12 | Como o doador deteta que o resgatador não apareceu | ✅ **Resolvido (18/11):** `ConfirmarColeta` (P4) mínimo. Na proposta, o resgatador diz quando chega à recolha; ao recolher, avisa o doador. Sem aviso até essa hora + 15 min, o doador conclui que não vem e tenta outro (ver 1.9.7) | Manter o prazo longo (3 × a viagem) | Mais realista (o restaurante sabe a que horas devia vir alguém) e implementa um protocolo que já está no modelo |
 | D13 | Um lote pode ir para várias ONGs? | ✅ **Sim (18/11, sugestão do Rodrigo).** O restaurante reparte o lote pelas ONGs que propõem (primeiro a que quer mais) e só o que nenhuma quer agora vai para o armazém. O armazém reparte o estoque da mesma forma. O `accept-proposal` leva os kg aceites e a ONG reduz a reserva (ver 1.9.7) | Um lote → uma ONG, o resto ao armazém | O resto ia ao armazém e depois à 2.ª ONG: 3 viagens em vez de 2, e o frio passava pela doca |
@@ -222,7 +222,9 @@ O enunciado pede pelo menos 3 cenários contrastantes. S4 é um extra.
 | 13/11 | Victor | Descarte na doca passa a ser imediato ao fim do limite de frio |
 | 16/11 | Grupo | Raio removido; viabilidade da viagem, consumo das ONGs e FEFO |
 | 17/11 | Victor | **Fatia 4, Bloco A**: imprevistos, nova tentativa (OL2) e reputação local (OL3) |
-| 19–20/11 | — | Entrega |
+| 19–20/11 | — | **v2**: as ideias do trabalho futuro, implementadas e testadas contra a v1 (1.9.9) |
+| 21/11 | — | O prazo passou para segunda-feira (23/11). A **v2 passa a ser a versão entregue**; a v1 fica como linha de base. Correções finais e ablação (1.9.9) |
+| 23/11 | — | Entrega |
 
 ### 1.9.2 Modelo: do v0 ao v1
 
@@ -408,6 +410,7 @@ A primeira bateria (5 corridas por cenário) deu: S1 0.89, S2 0.27, S3 0.33, S4 
      - o que estiver **em viagem termina** (a corrida nunca acaba a meio de uma entrega);
      - o que estiver no armazém **fica em estoque** para o dia seguinte.
      A corrida acaba quando os restaurantes resolveram tudo e nenhum armazém tem receções ou envios em curso. Antes do fecho, se tudo se resolver cedo e o armazém esvaziar, acaba logo. O teto de 24 h fica só como rede de segurança.
+   - *Controlo final do estoque (21/11):* *antes*, o operador só controlava o estoque de hora a hora (`CICLO_ESTOQUE_MIN`), por isso um lote que vencesse depois do último controlo ficava, no fim, contado como estoque para o dia seguinte (e como não desperdiçado). *Agora*, no fim da corrida o armazém faz um último controlo (`descartar_vencidos()`) e o que venceu conta como desperdício ("validade expirada"). *Porquê:* foi apontado numa revisão do código. Só acontecia no S4-longo (3 de 15 corridas, 13–15 kg de refrigerados); voltámos a correr o S4-longo e as duas variantes. Nos outros cenários não havia nenhum caso.
    - *Sobras identificadas:* no fim, cada corrida lista o que sobrou: o lote, a categoria, os kg, onde estava, porquê e o que se fez (descartado pelo restaurante, ou em estoque e quanto falta para vencer). Fica no JSON (`sobras`) e no log.
    - *Métrica nova:* `taxa_sem_desperdicio` = 1 − (descartado + perdido) / gerado. A taxa de resgate só conta o que chegou a um receptor; o que fica em estoque não foi resgatado ainda, mas também não foi desperdiçado.
    - *Porquê:* medir o destino de cada lote numa noite real, sem cortar entregas a meio e sem fingir que o restaurante espera indefinidamente.
@@ -468,7 +471,7 @@ Com a D13 (restaurante e armazém), o fecho da noite às 04h e a avaria parcial 
   | Teste | Com reputação | Sem reputação | Diferença |
   |---|---|---|---|
   | S4 (3 lotes por restaurante) | 0.76 | 0.77 | nenhuma (erro da média 0.006) |
-  | S4-longo (6 lotes por restaurante) | 0.49 | 0.50 | nenhuma |
+  | S4-longo (6 lotes por restaurante) | 0.50 | 0.48 | nenhuma (0.46–0.54 contra 0.44–0.53) |
   | S4-falha-cara (no-show detetado 120 min depois) | 0.69 | 0.70 | nenhuma no resgate; **−36 min** do lote gerado à entrega (229 contra 265) |
 
   - **O mecanismo funciona:** quando há alternativa, os dois resgatadores pouco fiáveis são escolhidos menos (no S4, 22 contra 30 vezes por corrida).
@@ -480,7 +483,7 @@ Com a D13 (restaurante e armazém), o fecho da noite às 04h e a avaria parcial 
   - **É um argumento contra a reputação?** Contra a reputação **local**, nesta escala e com estas falhas, sim: é redundante com a deteção rápida. Valeria mais onde a falha custa comida, por exemplo um resgatador que some **depois** de recolher (trabalho futuro, ponto 3), ou com reputação partilhada (D8). Mantém-se no modelo porque o tema a pede e porque muda as escolhas como deve. O resultado medido fica registado tal como é.
 - **S1×2 (escalabilidade):** o resgate mantém-se (0.89 contra 0.91, dentro da variação), por isso **o sistema escala em eficácia**. O custo está na coordenação e nas distâncias:
   - mais mensagens por entrega (39 → 75), porque todos falam com todos: cada `cfp` vai a 10 receptores e 12 resgatadores;
-  - mais km/kg (1.73 → 2.23), porque ~38% das entregas dos restaurantes atravessam para o outro bairro: a escolha do destino é "quem quer mais kg", e a distância só desempata (ver o trabalho futuro, ponto 5).
+  - mais km/kg (1.73 → 2.23), porque cerca de 1/3 das entregas às ONGs atravessam para o outro bairro. A causa é a capacidade: o lote reparte-se pelas ONGs com espaço (D13), e as do próprio bairro enchem. (Uma primeira leitura atribuía-o à distância só desempatar; a v2 mostrou que pesar a distância não muda esta fração, ver §1.9.9.)
 
 #### Conclusão transversal: a capacidade define o teto, os protocolos mantêm o sistema perto dele
 
@@ -505,7 +508,7 @@ Registadas a 18/11, para não ficarem perdidas (detalhe no `ideias.txt` do grupo
 2. **Quanto esperar por uma ONG antes do armazém:** para refrigerados, esperar enquanto a validade restante for maior do que a viagem mais uma margem (ex.: até 1/3 da validade), e só então ir para o armazém. Secos e congelados vão logo.
 3. **Resgatador que some depois de recolher:** por conta própria é falha grave (exclusão dos resgatadores); por fator externo (acidente, avaria) tem de avisar, para não ser culpado e para o doador e o destino saberem que a entrega não chega.
 4. **Equidade entre ONGs:** cada restaurante guardar quanto já doou a cada ONG e preferir quem recebeu menos (ou escolher pela necessidade relativa), para uma ONG grande não ganhar sempre só por pedir mais.
-5. **Distância com peso na escolha do destino:** pontuar kg e distância em conjunto, em vez de a distância só desempatar (no S1×2, ~38% das entregas atravessam para o outro bairro).
+5. **Distância com peso na escolha do destino:** pontuar kg e distância em conjunto, em vez de a distância só desempatar (no S1×2, cerca de 1/3 das entregas atravessam para o outro bairro).
 6. **Reputação partilhada (protocolo `TrocarTestemunho`, D8):** depois de cada entrega cumprida ou falhada, o doador manda um `inform` (protocolo `testemunho`) aos outros doadores que conhece. Cada um guarda o que viu e o que lhe contaram, e junta os dois com menos peso no que lhe contaram (ex.: (cumpridas próprias + 0.5 × cumpridas contadas + 1) / (total próprio + 0.5 × total contado + 2)), porque um doador pode mentir ou enganar-se. Sem central: cada um decide com o que sabe. Não foi feito (~1,5–2 h) porque, nos três testes ao S4, a reputação local não mudou o resultado por razões que a partilha não resolve (o pouco fiável é muitas vezes o único a propor; a falha custa tempo, não comida). Valeria mais junto com falhas que custam comida (ponto 3), ou com uma regra de "esperar por um fiável" quando o único a propor tem reputação baixa e o lote ainda tem tempo.
 7. **Avaria a meio da corrida**, em vez de desde o início; D9 e D10, ainda em aberto.
 
@@ -518,47 +521,142 @@ Registadas a 18/11, para não ficarem perdidas (detalhe no `ideias.txt` do grupo
   - **`--param NOME=VALOR`** muda um parâmetro de `config.py` só nessa corrida, também nos módulos que o importaram pelo nome (antes, um cenário que mudasse um parâmetro importado assim não tinha efeito nesse módulo).
 - **Porquê:** o professor sugeriu uma interface amigável para correr os testes e mudar a configuração. A interface **não faz parte do sistema multiagente**: só lança o mesmo comando do terminal e lê os ficheiros de resultados, por isso não cria nenhuma visão global a que os agentes tenham acesso. Usa só a biblioteca padrão do Python (sem dependências novas) e funciona sem internet.
 
-### 1.9.9 v2: as ideias do trabalho futuro, implementadas (19/11)
+### 1.9.9 v2: as ideias do trabalho futuro, implementadas; a versão entregue (19–21/11)
 
 - **Antes:** a v1 ficou fechada como entrega, com uma lista de ideias para melhorar (1.9.7, "Trabalho futuro").
-- **Agora:** a pasta `v2/` parte do código da v1 e implementa as ideias que podiam melhorar o resultado: distância com peso e equidade na escolha da ONG, poupar os veículos grandes, dividir um lote entre resgatadores, refrigerados que esperam por uma ONG antes do armazém, `AnunciarNecessidade` (P1, D10), `TrocarTestemunho` (D8) e um cenário novo, **S5**, com falhas **depois** da recolha (o resgatador que some com a comida é excluído; o que tem um acidente avisa e não é culpado). A tabela antes → agora → porquê de cada melhoria está em `v2/src/README.md`. Cada uma tem um interruptor em `v2/src/config.py`; posto a 0 ou `False`, volta ao comportamento da v1.
-- **Porquê:** a entrega fica na v1 (completa e testada); a v2 só a substitui se, com os mesmos cenários, for melhor.
+- **Agora:** a pasta `v2/` parte do código da v1 e implementa as ideias que podiam melhorar o resultado:
+  - distância com peso e equidade na escolha da ONG;
+  - poupar os veículos grandes;
+  - dividir um lote entre resgatadores;
+  - refrigerados que esperam por uma ONG antes do armazém;
+  - `AnunciarNecessidade` (P1, D10);
+  - reputação partilhada, `TrocarTestemunho` (P8, D8);
+  - um cenário novo, **S5**, com imprevistos **depois** da recolha: o veículo avaria a meio do caminho (a comida fica intacta e outro resgatador vai buscá-la onde ele parou, o **transbordo**) ou tem um acidente (a carga perde-se).
+
+  A tabela antes → agora → porquê de cada melhoria está em `v2/src/README.md`. Cada uma tem um interruptor em `v2/src/config.py`; posto a 0 ou `False`, volta ao comportamento da v1.
+- **Porquê:** a 19–20/11, a entrega era a v1 (completa e testada) e a v2 entrava como **trabalho futuro já testado**, para substituir a v1 se, com os mesmos cenários, fosse claramente melhor. A 21/11 o prazo passou para segunda-feira (23/11), e a **v2 passou a ser a versão entregue**: com os mesmos cenários e seeds, ganha onde falta transporte e desperdiça menos em todos os cenários, sem piorar nenhum (tabela abaixo). A v1 fica como linha de base.
 - **Ficou por fazer:** a avaria da zona a meio da corrida, a autonomia da caixa térmica (D9) e reatribuir entregas já aceites (só se poupa o veículo grande na escolha e se divide o lote).
 
-#### Resultados (v1 contra v2, mesmas seeds; médias, mínimo–máximo do resgate)
+#### Mudanças depois da primeira bateria da v2 (antes → agora → porquê)
+
+| O quê | Antes | Agora | Porquê |
+|---|---|---|---|
+| Falhas depois da recolha (S5) | o resgatador podia **sumir** com a comida; era excluído e, com testemunhos, avisavam-se os outros doadores | **avaria** a meio do caminho, com a comida intacta e **transbordo** (outro resgatador vai buscá-la onde o veículo parou; o destino mantém a reserva; o veículo fica parado 1 h); o acidente (carga perdida) fica. Saiu a exclusão | voluntários a ficar com comida doada não é um cenário realista; uma avaria é, e testa a recuperação quando a falha apanha a comida a meio |
+| Avaria e reputação | (numa versão intermédia, a avaria contava como falha para a reputação) | nem a avaria nem o acidente contam | o resgatador avisou, e numa noite um veículo não avaria vezes suficientes para isso dizer algo sobre ele |
+| Equidade | − 0,5 × kg que **este** doador já deu à ONG | − 0,5 × kg que a ONG já recebeu esta noite, de **todos** os doadores; a ONG di-lo na proposta | cada restaurante só via a sua parte: era puxado para ONGs a quem ainda não tinha dado, mesmo que estivessem bem servidas por outros, e no S2 a equidade piorava (Jain 0.83 → 0.75) |
+| Cancelar uma parte | o `cancel` libertava a reserva **toda** do lote no destino; o destino também gastava a reserva de uma parte **antes** de a inspecionar | o `cancel` leva os kg da parte que falhou e o destino só liberta esses; a reserva só se gasta quando a parte é **aceite** | com o lote dividido entre resgatadores, se a 1.ª parte falhava, a 2.ª chegava, boa, e era recusada ("kg acima do reservado", "lote sem reserva"). A necessidade da ONG não muda: os kg libertados voltam a estar livres para outra oferta |
+| Testemunhos no S4 sem reputação | ligados | desligados; novo cenário **S4 sem testemunhos** (reputação só local) | sem reputação os testemunhos não servem para nada; o cenário novo separa o valor de partilhar do valor de ter reputação |
+
+**Afinação dos pesos da distância e da equidade** (S1×2 e S2, 3 corridas por combinação; distância 2, 4 ou 10 kg por km, equidade 0, 0.5 ou 1): ficou **distância 2 e equidade 0.5**, a melhor combinação no S2 (resgate 0.34). No S1×2, nenhuma combinação muda a fração de entregas que atravessam para o outro bairro (~1/3, mesmo com a distância a valer 10 kg por km).
+
+**Correção de uma leitura da v1:** atribuímos essa fração (escrita como "~38%") à distância só desempatar. Medida de novo nos logs, é ~35% das entregas às ONGs (por número; ~25% por kg), igual na v1 e na v2. A causa é a **capacidade**: o lote reparte-se pelas ONGs com espaço (D13), e as do próprio bairro enchem. Também não houve o aumento para "~45%" que uma primeira análise da v2 indicava; essa conclusão ("equidade e distância anulam-se") foi retirada.
+
+#### Correções finais, antes de a v2 passar a versão entregue (21/11)
+
+- **Tempo fora do frio no transbordo.**
+  - *Antes:* o 2.º resgatador contava o tempo fora do frio a partir de zero, como se o lote acabasse de sair do frio.
+  - *Agora:* o veículo avariado diz no `failure` a que horas recolheu o lote, e o 2.º resgatador conta desde essa hora (viagem até à avaria, espera e a sua viagem). Se o total passa dos 60 min, ou a validade acaba antes de alguém chegar, ninguém aceita e o lote perde-se ("perdido no caminho: avaria, transbordo impossível"). O fecho às 04h já não interrompe um transbordo: é uma entrega em curso e termina.
+  - *Porquê:* era uma falha (a comida ficava mais tempo fora do frio do que a regra OS4 permite). O S5 desce de 0.90 para 0.82; o número novo é o honesto.
+- **Ordem de arranque dos agentes.**
+  - *Antes:* as ONGs arrancavam antes do armazém e saltavam o 1.º anúncio de necessidade, contando que o arranque coubesse em 1 h simulada (3 s reais).
+  - *Agora:* os armazéns arrancam antes das ONGs.
+  - *Porquê:* com 17 ou mais agentes, o arranque demora mais do que 3 s, e o 2.º anúncio também chegava antes de o armazém estar a ouvir ("No behaviour matched" nos logs do S1 e do S1×2; no S2, com menos agentes, nunca). Na bateria final, nenhuma mensagem perdida.
+- **Divisão repetida do mesmo lote.**
+  - *Antes:* se uma parte já dividida voltava a dividir-se (uma falta a meio), o resto novo substituía o anterior.
+  - *Agora:* os restos acumulam-se.
+  - *Porquê:* perdiam-se kg e ficava uma reserva presa na ONG (S4-sem-testemunhos, seed 12: 5 kg).
+- **Controlo final do estoque** (nas duas versões): ver 1.9.7, "Fim da corrida".
+- **Equidade: desligada e ligada de novo.**
+  - *Antes:* a ablação (abaixo, 5 corridas) sugeria que, sem equidade, o S2 subia (0.32 → 0.34). Desligámo-la (`PESO_EQUIDADE` = 0) e corremos a bateria toda.
+  - *Agora:* ligada outra vez (0.5).
+  - *Porquê:* sem ela, o resgate ficou igual em todos os cenários, o ganho no S2 não se repetiu (0.32), e o Jain caiu para o nível da v1 (S1 0.96 → 0.94, S1-sem-folga 0.93 → 0.87, S4 0.96 → 0.93, S1×2 0.97 → 0.94). No S2, com 5 corridas, o Jain variava demasiado (0.59 a 0.91) para concluir; com 15 corridas com e sem equidade: resgate 0.33 contra 0.32 (igual) e Jain 0.88 contra 0.78. A equidade melhora a distribuição em todos os cenários, sem custar comida.
+
+#### Resultados (v1 contra v2, código final, mesmas seeds; médias, mínimo–máximo do resgate)
 
 | Cenário | Corridas v1 / v2 | Resgate v1 | Resgate v2 | Desperdiçado kg v1 → v2 | Entrou no armazém kg v1 → v2 | km/kg v1 → v2 | Jain v1 → v2 | Msg/entrega v1 → v2 |
 |---|---|---|---|---|---|---|---|---|
-| S1 | 5 / 5 | 0.91 (0.81–0.99) | **0.93** (0.89–0.95) | 27 → 17 | 161 → 97 | 1.73 → 1.80 | 0.96 → 0.95 | 39 → 48 |
-| S2 | 5 / 5 | 0.27 (0.23–0.29) | **0.32** (0.29–0.34) | 341 → 319 | 228 → 233 | 2.04 → 1.69 | 0.83 → 0.75 | 96 → 118 |
-| S3 | 5 / 5 | 0.92 (0.89–0.95) | **0.92** (0.85–0.94) | 27 → 26 | 127 → 92 | 1.77 → 1.84 | 0.93 → 0.96 | 49 → 56 |
-| S1-sem-folga (4 resgatadores) | 10 / 5 | 0.69 (0.56–0.75) | **0.82** (0.76–0.90) | 66 → 46 | 119 → 97 | 1.33 → 1.56 | 0.87 → 0.92 | 71 → 51 |
-| S3-sem-folga (4 resgatadores) | 10 / 5 | 0.68 (0.57–0.76) | **0.78** (0.71–0.89) | 70 → 53 | 106 → 92 | 1.38 → 1.65 | 0.87 → 0.90 | 78 → 60 |
-| S4 | 15 / 15 | 0.76 (0.73–0.81) | **0.77** (0.69–0.80) | 80 → 77 | 110 → 73 | 1.41 → 1.54 | 0.94 → 0.95 | 52 → 63 |
-| S4 sem reputação | 15 / 15 | 0.77 (0.74–0.81) | **0.75** (0.69–0.80) | 78 → 79 | 110 → 67 | 1.31 → 1.29 | 0.94 → 0.89 | 55 → 66 |
-| S1×2 | 5 / 5 | 0.89 (0.85–0.92) | **0.91** (0.87–0.97) | 61 → 44 | 239 → 175 | 2.22 → 2.26 | 0.93 → 0.95 | 75 → 87 |
+| S1 | 5 / 5 | 0.91 (0.82–0.99) | **0.91** (0.87–0.93) | 27 → 21 | 161 → 88 | 1.73 → 1.78 | 0.96 → 0.96 | 39 → 46 |
+| S2 | 5 / 15 | 0.27 (0.24–0.29) | **0.33** (0.29–0.37) | 341 → 313 | 228 → 211 | 2.04 → 1.59 | 0.83 → 0.88 | 96 → 108 |
+| S3 | 5 / 5 | 0.92 (0.89–0.96) | **0.92** (0.89–0.96) | 27 → 16 | 127 → 89 | 1.77 → 1.83 | 0.93 → 0.96 | 49 → 54 |
+| S1-sem-folga (4 resgatadores) | 10 / 5 | 0.69 (0.56–0.75) | **0.78** (0.76–0.82) | 66 → 51 | 119 → 81 | 1.33 → 1.73 | 0.87 → 0.93 | 71 → 54 |
+| S3-sem-folga (4 resgatadores) | 10 / 5 | 0.68 (0.57–0.76) | **0.76** (0.72–0.80) | 70 → 59 | 107 → 91 | 1.39 → 1.83 | 0.87 → 0.94 | 78 → 61 |
+| S4 (v2: reputação partilhada) | 15 / 15 | 0.76 (0.73–0.81) | **0.76** (0.72–0.80) | 80 → 77 | 110 → 79 | 1.41 → 1.55 | 0.94 → 0.96 | 52 → 65 |
+| S4 sem testemunhos (reputação só local) | — / 15 | — | **0.76** (0.65–0.80) | — / 76 | — / 80 | — / 1.57 | — / 0.97 | — / 54 |
+| S4 sem reputação | 15 / 15 | 0.77 (0.74–0.81) | **0.76** (0.73–0.81) | 78 → 73 | 110 → 81 | 1.32 → 1.45 | 0.94 → 0.96 | 55 → 56 |
+| S1×2 | 5 / 5 | 0.89 (0.85–0.92) | **0.93** (0.89–0.96) | 61 → 32 | 239 → 183 | 2.23 → 2.29 | 0.93 → 0.97 | 75 → 87 |
 
-**Leitura (bateria completa):**
+**Leitura:**
 
-- **A v2 ganha sobretudo onde falta transporte.** Sem folga (4 resgatadores): S1 0.69 → **0.82** e S3 0.68 → **0.78** (+10 a +13 pontos, sem sobreposição entre corridas); S2 0.27 → **0.32**. Os lotes grandes deixam de esperar por um carro (dividem-se entre os veículos livres) e os carros deixam de ficar presos com lotes pequenos. Com folga (S1, S3, S4, S1×2) a taxa de resgate fica igual dentro da variação, mas o **desperdício desce** em todos (S1 27 → 17 kg, S1×2 61 → 44 kg) e entra muito menos comida no armazém (os refrigerados esperam por uma ONG e a comida vai mais vezes direta).
-- **A reputação continua sem efeito no S4** (0.77 com, 0.75 sem, dentro da variação). Era o esperado: as razões da v1 mantêm-se (falhas antes da recolha). O teste da reputação partilhada e da exclusão é o S5 (abaixo).
-- **Equidade e distância anulam-se.** No S1×2, as entregas entre bairros **aumentaram** (~38% → ~45%) em vez de diminuírem, e o km/kg não desceu. O peso da equidade (0.5 por kg já doado) empurra cada restaurante para as ONGs a quem deu menos, que tendem a ser as do outro bairro; depois de dar 40 kg a uma ONG perto, a penalização (20) iguala 10 km de distância. No S2, pelo contrário, pesa a distância e a equidade piora (Jain 0.83 → 0.75). Os dois pesos precisam de ser afinados em conjunto (ou a equidade medir-se pela necessidade relativa da ONG, e não pelo que o restaurante já deu).
-- **Custos:** mais mensagens por entrega onde há folga (testemunhos: S1 39 → 48); menos onde não há (S1-sem-folga 71 → 51, porque há menos tentativas falhadas).
-- **Defeito conhecido:** quando um lote dividido entre resgatadores falha a meio, a reserva do destino é cancelada e a parte seguinte é recusada ("kg acima do reservado", "lote sem reserva"). Custa 1–2,5 kg por corrida.
-- **Nota:** o S4 sem reputação e o S5 correram depois de uma pequena correção (as ONGs não anunciam a necessidade no arranque, quando o armazém ainda não está a ouvir); os outros cenários da v2 correram antes. O efeito é só no primeiro ciclo.
+- **A v2 ganha onde falta transporte.** Sem folga (4 resgatadores): S1 0.69 → **0.78** e S3 0.68 → **0.76**, sem sobreposição entre corridas; no S2, 0.27 → **0.33** (0.29–0.37 contra 0.24–0.29, 15 corridas na v2). Os lotes grandes deixam de esperar por um carro: dividem-se entre os veículos livres.
+- **Com folga, o resgate fica igual (ou sobe pouco), mas o desperdício cai:** S1 27 → 21 kg, S3 27 → 16 kg, S1×2 61 → 32 kg. Entra menos comida no armazém (S1 161 → 88 kg), porque os refrigerados esperam por uma ONG e a comida vai mais vezes direta.
+- **A equidade fica igual ou melhora em todos os cenários** (Jain 0.96–0.97 em S1, S3, S4 e S1×2; sem folga 0.87 → 0.93; S2 0.83 → 0.88, com 15 corridas, porque com 5 variava de 0.59 a 0.86).
+- **Custo: mais km por kg** (S1 1.73 → 1.78, sem folga 1.33 → 1.73). Cada viagem leva menos, porque os lotes se dividem entre veículos e a bicicleta leva o que lhe cabe. No S2, onde a distância pesa mais, desce.
+- **Custo: mais mensagens por entrega** onde há folga (S1 39 → 46), quase todas dos testemunhos: cada avaliação de um resgatador vai aos outros doadores (~6 mensagens por entrega no S1). As rondas de contratação até descem, e muito sem folga (71 → 54 no total), porque se divide o lote em vez de esperar por um carro.
+- **Reputação partilhada no S4: sem efeito no resgate** (0.76 nas três variantes). As razões da v1 mantêm-se: as falhas do S4 são antes da recolha e custam tempo, não comida, e o pouco fiável é muitas vezes o único disponível. O teste seguinte (S4-mais-transporte) dá-lhe alternativas.
+- **Teto do S4: 0.81.** Os 65 kg mal rotulados perdem-se sempre (a verificação trava-os na recolha ou na entrega), com ou sem reputação. O resgate fica entre 0.65 e 0.81 em todas as variantes e não tem margem para mostrar a reputação. O que ela pode mudar são as **faltas** (resgatador que não aparece) e o tempo até à entrega.
 
-#### S5: quando a falha custa comida (só v2, 10 corridas cada)
+#### Ablação: o que vale cada mecanismo (21/11)
 
-| Variante | Resgate (mín–máx) | Roubos por corrida | kg roubados por corrida | Desperdiçado kg | Venceu à espera de transporte kg |
+- **Antes:** a comparação v1 contra v2 liga todos os mecanismos ao mesmo tempo, e não diz qual deles traz o ganho.
+- **Agora:** desliga-se **um** de cada vez (`--param`, 5 corridas por linha) nos dois cenários onde falta transporte. A ablação correu antes das três primeiras correções finais (frio no transbordo, arranque, divisão repetida), que não mexem nestes mecanismos; a linha "v2 completa" é a da bateria final.
+- **Porquê:** para saber o que dá resultado e o que só custa código e mensagens.
+
+| Desligado (um de cada vez) | S1-sem-folga: resgate | desperdiçado kg | entrou no armazém kg | km/kg | S2: resgate | Jain | km/kg | msg/entrega |
+|---|---|---|---|---|---|---|---|---|
+| v2 completa (bateria final) | 0.78 | 51 | 81 | 1.73 | 0.33 | 0.88 | 1.59 | 108 |
+| **sem dividir o lote** | 0.71 | 55 | 86 | 1.33 | 0.27 | 0.79 | 2.11 | 114 |
+| **sem refrigerados à espera de uma ONG** | 0.74 | 75 | 124 | 1.71 | 0.30 | 0.80 | 1.77 | 99 |
+| sem distância | 0.79 | 57 | 80 | 1.79 | 0.29 | 0.76 | 1.79 | 113 |
+| sem equidade | 0.78 | 50 | 79 | 1.71 | 0.34 | 0.83 | 1.63 | 107 |
+| sem poupar veículos grandes | 0.79 | 48 | 86 | 1.71 | 0.30 | 0.76 | 1.85 | 108 |
+| sem AnunciarNecessidade | 0.82 | 37 | 88 | 1.66 | 0.30 | 0.75 | 1.80 | 113 |
+| v1 (tudo desligado) | 0.69 | 66 | 119 | 1.33 | 0.27 | 0.83 | 2.04 | 96 |
+| sem equidade, S2 com 15 corridas | | | | | 0.32 | 0.78 | 1.62 | 106 |
+
+Diferenças de resgate abaixo de ~0.03 estão dentro da variação entre corridas (o erro da média é ~0.01–0.02). No S2, as linhas de 5 corridas comparam-se com uma v2 completa de 15; com só 5 corridas, essa mesma v2 completa deu 0.29 e Jain 0.69, por isso no S2 só contam as diferenças grandes.
+
+- **Dividir o lote entre resgatadores** é o que mais vale: sem ele, o resgate cai para perto da v1 (S1-sem-folga 0.78 → 0.71; S2 0.33 → 0.27) e as mensagens sobem (54 → 78 por entrega no S1-sem-folga), porque o lote grande fica a ser recontratado à espera de um carro.
+- **Refrigerados à espera de uma ONG** cortam o desperdício: sem eles, o S1-sem-folga desperdiça 75 kg em vez de 51 e mete 124 kg no armazém em vez de 81.
+- **Distância:** menos km por kg (S1-sem-folga 1.79 → 1.73; S2 1.79 → 1.59). No resgate, sem efeito no S1-sem-folga; no S2, 0.29 contra 0.33, no limite da variação.
+- **Equidade:** não muda o resgate e sobe o Jain em todos os cenários (no S2, com 15 corridas, 0.78 → 0.88; ver "Correções finais"). O "ganho" de resgate sem ela no S2 (0.34) era variação entre corridas.
+- **Poupar veículos grandes** e **AnunciarNecessidade:** sem efeito mensurável no resgate (S1-sem-folga igual; S2 0.30 contra 0.33, no limite da variação). O primeiro deixou de fazer falta quando os lotes passaram a dividir-se; o segundo, porque o armazém já só oferecia o estoque de hora a hora e os anúncios também custam mensagens. Ficam: não custam comida, e o P1 é um protocolo do modelo.
+
+#### S4-mais-transporte: a reputação quando há alternativa (só v2)
+
+- **Antes:** no S4, a reputação (local ou partilhada) não mudou o resultado, e explicámos isso com "falta alternativa, não informação": o doador sabe que o carro2 falha, mas muitas vezes não há outro livre.
+- **Agora:** um cenário novo testa essa explicação. É o S4 com o dobro dos veículos: cada um ganha um gémeo no mesmo sítio, com a mesma fiabilidade. Ficam 12 veículos, 4 deles pouco fiáveis (a mesma proporção do S4), e o doador tem quase sempre por onde escolher. Nenhuma regra muda, nas três variantes (sem reputação, só local, partilhada).
+- **Porquê:** para ver se a reputação funciona quando o doador pode de facto evitar quem falha.
+
+| Variante (15 corridas cada) | Escolhas para os pouco fiáveis | Faltas por corrida (± erro da média) | Resgate (mín–máx) | Oferta → entrega min | Msg/entrega |
 |---|---|---|---|---|---|
-| S5: reputação + testemunhos + exclusão | **0.78** (0.66–0.86) | **2.8** | **33** | **66** | 11 |
-| S5 sem testemunhos (reputação e exclusão só locais) | 0.77 (0.56–0.88) | 4.7 | 52 | 73 | 4 |
-| S5 sem reputação (nem exclusão) | 0.74 (0.45–0.89) | 5.3 | 61 | 84 | 4 |
+| S4 sem reputação | 53% | 22.3 ± 1.8 | 0.76 (0.73–0.81) | 190 | 56 |
+| S4, reputação só local | 48% | 19.7 ± 1.2 | 0.76 (0.65–0.80) | 188 | 54 |
+| S4, reputação partilhada | 46% | 19.5 ± 1.6 | 0.76 (0.72–0.80) | 190 | 65 |
+| S4-mais-transporte sem reputação | 47% | 18.4 ± 1.4 | 0.78 (0.76–0.81) | 165 | 88 |
+| S4-mais-transporte, reputação só local | 39% | 14.8 ± 1.2 | 0.79 (0.77–0.81) | 166 | 81 |
+| S4-mais-transporte, reputação partilhada | **28%** | **10.3 ± 0.8** | 0.79 (0.76–0.81) | 154 | 86 |
 
-- **Aqui a reputação conta.** Com testemunhos, quem some com a comida é excluído por todos os doadores logo à primeira vez: os roubos caem de 5.3 para 2.8 por corrida e a comida roubada de 61 para 33 kg (−46%). Só com a reputação local, cada doador tem de ser roubado para aprender (4.7 roubos).
-- **Na taxa de resgate a diferença é pequena** (0.78 contra 0.74) e está dentro da variação, que é grande neste cenário: um roubo leva um lote inteiro (até 30 kg).
-- **Trade-off:** excluir os dois desonestos (um deles é um carro) tira capacidade de transporte, e vence mais comida à espera (11 contra 4 kg). Mesmo assim, o desperdício total desce (84 → 66 kg).
-- **Confirma a hipótese da v1:** a reputação vale quando a falha custa comida (S5), não quando custa só tempo (S4: 0.77 contra 0.75, dentro da variação).
+"Escolhas para os pouco fiáveis" conta todas as escolhas de resgatador (cada parte e cada nova tentativa); "faltas" são as vezes em que o escolhido não apareceu (`ConfirmarColeta`). Os 4 pouco fiáveis são 1/3 dos veículos nos dois cenários.
+
+- **Com alternativa, a reputação funciona.** As faltas caem 20% com a reputação só local (18.4 → 14.8 por corrida) e 44% com a partilhada (→ 10.3). No S4, com 6 veículos, a queda é de 12–13% (22.3 → 19.7 e 19.5), perto da variação entre corridas.
+- **Partilhar passa a valer.** Com alternativas, aprender também com as falhas que os outros doadores viram evita mais 4.5 faltas por corrida (14.8 → 10.3). No S4 original, local e partilhada dão o mesmo (19.7 e 19.5).
+- **O resgate não muda** (0.78–0.79 nas três variantes, perto do teto de 0.81). Uma falta custa tempo, não comida, e com 12 veículos o lote é recontratado logo. O que sobe o resgate (0.76 → 0.79) e encurta a entrega (~190 → ~155–166 min) é haver mais transporte, com ou sem reputação.
+- **Conclusão:** a explicação confirma-se. A reputação faz o que deve, evita quem falha e, partilhada, aprende mais depressa, mas só quando há alternativa. Neste modelo, o ganho aparece nas faltas e não na comida, porque a falta é detetada a tempo e custa pouco.
+
+#### S5: imprevistos depois da recolha (só v2)
+
+Dois veículos (carro2 e bicicarga1) avariam a meio do caminho 30% das vezes; todos têm 2% de acidentes.
+
+| Variante (10 corridas cada) | Resgate (mín–máx) | Sem desperdício | Desperdiçado kg | Perdido em avarias kg | Perdido em acidentes kg | Oferta → entrega min |
+|---|---|---|---|---|---|---|
+| S5: com transbordo | **0.82** (0.74–0.89) | 0.85 | **50** | 10 | 7 | 180 |
+| S5 sem transbordo | 0.78 (0.69–0.83) | 0.80 | 68 | 43 | 9 | 157 |
+
+- **O transbordo recupera 3 em cada 4 avarias.** Houve 49 avarias em 10 corridas (~5 por corrida); 37 foram recuperadas por outro resgatador. As outras 12 perderam-se porque o tempo fora do frio, contado desde a primeira recolha, ou a validade já não davam tempo a ninguém. Sem transbordo, cada avaria perde a carga: 43 kg por corrida, contra 10.
+- **Vale ~4 pontos de resgate** (0.78 → 0.82), menos do que os 33 kg poupados nas avarias: os transbordos ocupam veículos, e vence mais comida no restaurante à espera de transporte (19 contra 9 kg por corrida). Antes da correção do tempo fora do frio, valia 10 pontos (0.80 → 0.90), à custa de entregas que violavam a regra do frio.
+- **Custo: tempo.** A comida de um transbordo chega mais tarde (oferta → entrega 180 contra 157 min; sem transbordo, essa comida nem chega, por isso não entra na média).
+- **Os acidentes custam 7–9 kg por corrida** nas duas variantes: são azar, e nenhum protocolo os evita.
+- **Confirma a conclusão da v1 noutra forma:** a falha passa a apanhar a comida a meio do caminho e, mesmo assim, o protocolo certo (avisar e ir buscar) volta a torná-la, na maioria das vezes, uma falha que custa tempo, não comida. Quando a comida é de frio e já viajou muito, não há protocolo que a salve.
 
 ---
 

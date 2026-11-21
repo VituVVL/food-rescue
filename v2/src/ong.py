@@ -31,6 +31,7 @@ class OngAgent(Agent):
         self.recebido_kg = 0.0                  # em mãos (recebido e ainda não distribuído)
         self.consumo_kg_h = consumo_kg_h        # quanto distribui por hora
         self.reservas: dict[str, float] = {}    # lote -> kg reservados
+        self.recebido_total_kg = 0.0            # v2: tudo o que recebeu esta noite (equidade)
         self.nome = str(jid).split("@")[0]
 
     @property
@@ -82,13 +83,24 @@ class OngAgent(Agent):
                 a.reservas[lote_id] = kg            # reserva JÁ na proposta, para não prometer em duplicado
                 a.reservado_kg += kg
                 registar(a.nome, "oferta_proposta", lote_id, kg=kg)
-                await M.enviar(self, M.responder(msg, "propose", {"kg": kg, "pos": list(a.pos)}))
+                # v2: diz também quanto já recebeu esta noite (o doador pesa a equidade).
+                await M.enviar(self, M.responder(msg, "propose", {"kg": kg, "pos": list(a.pos),
+                                                                 "recebido_kg": a.recebido_total_kg}))
 
             # reject-proposal = não fomos escolhidos; cancel = o restaurante desistiu depois.
             # Nos dois casos libertamos a reserva (senão os kg ficavam presos para sempre).
+            # v2: um cancel com "kg" liberta só esses kg (uma parte do lote falhou;
+            # as outras partes ainda vêm).
             elif proto == "oferta" and perf in ("reject-proposal", "cancel"):
-                a.reservado_kg -= a.reservas.pop(lote_id, 0)
-                registar(a.nome, "reserva_libertada", lote_id, motivo=perf)
+                tinha = a.reservas.get(lote_id, 0)
+                kg = M.conteudo(msg).get("kg") if perf == "cancel" else None
+                solta = tinha if kg is None else min(kg, tinha)
+                a.reservado_kg -= solta
+                if tinha - solta <= 1e-9:
+                    a.reservas.pop(lote_id, None)
+                else:
+                    a.reservas[lote_id] = tinha - solta
+                registar(a.nome, "reserva_libertada", lote_id, motivo=perf, kg=round(solta, 2))
 
             elif proto == "oferta" and perf == "accept-proposal":
                 # O lote pode ter sido repartido: ficamos só com os kg aceites.
@@ -103,20 +115,24 @@ class OngAgent(Agent):
                 c = M.conteudo(msg)
                 lote = c["lote"]
                 # v2: um lote pode chegar em várias partes (dividido entre
-                # resgatadores): cada entrega só gasta a sua parte da reserva.
+                # resgatadores): cada entrega aceite só gasta a sua parte da
+                # reserva. Se for recusada, a reserva fica até o doador a
+                # cancelar (cancel com os kg dessa parte), para não a libertar
+                # duas vezes e deixar as outras partes sem reserva.
                 kg_reservado = a.reservas.get(lote_id, 0)
-                usado = min(kg_reservado, lote["kg"])
-                a.reservado_kg -= usado
-                if kg_reservado - usado <= 1e-9:
-                    a.reservas.pop(lote_id, None)
-                else:
-                    a.reservas[lote_id] = kg_reservado - usado
                 motivo = self.inspecionar(lote, c["temperatura_c"], kg_reservado)
                 if motivo:
                     registar(a.nome, "entrega_recusada", lote_id, motivo=motivo)
                     await M.enviar(self, M.responder(msg, "inform", {"resultado": "recusada", "motivo": motivo}))
                 else:
+                    usado = min(kg_reservado, lote["kg"])
+                    a.reservado_kg -= usado
+                    if kg_reservado - usado <= 1e-9:
+                        a.reservas.pop(lote_id, None)
+                    else:
+                        a.reservas[lote_id] = kg_reservado - usado
                     a.recebido_kg += lote["kg"]
+                    a.recebido_total_kg += lote["kg"]
                     registar(a.nome, "entrega_aceita", lote_id, kg=lote["kg"],
                              total_recebido=a.recebido_kg)
                     await M.enviar(self, M.responder(msg, "inform", {"resultado": "confirmada"}))

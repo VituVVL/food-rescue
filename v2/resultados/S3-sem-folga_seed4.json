@@ -3,52 +3,44 @@
   "seed": 4,
   "lotes_gerados": 15,
   "kg_gerados": 335,
-  "kg_direto_receptores": 174.0,
-  "kg_entraram_armazem": 94.0,
-  "kg_armazem_para_receptores": 65.0,
-  "kg_em_estoque_no_fim": 29.0,
-  "kg_descartados": 67.0,
+  "kg_direto_receptores": 201.0,
+  "kg_entraram_armazem": 81.0,
+  "kg_armazem_para_receptores": 51.0,
+  "kg_em_estoque_no_fim": 30.0,
+  "kg_descartados": 53.0,
   "kg_perdidos": 0,
   "kg_por_resolver_no_fim": 0.0,
-  "taxa_de_resgate": 0.713,
-  "taxa_entrega_direta": 0.519,
+  "taxa_de_resgate": 0.752,
+  "taxa_entrega_direta": 0.6,
   "desperdicio_por_motivo": {
-    "recusado na entrega: quebra da cadeia de frio": 7.0,
-    "validade expirada antes do transporte": 33.0,
-    "validade expirada sem destino": 27.0
+    "recusado na entrega: quebra da cadeia de frio": 5.0,
+    "validade expirada antes do transporte": 17.0,
+    "validade expirada sem destino": 31.0
   },
-  "tempo_oferta_entrega_min": 212.3,
+  "tempo_oferta_entrega_min": 171.2,
   "violacoes_cadeia_frio": 1,
   "mal_rotulados_detetados": 0,
   "partes_com_falha_de_transporte": 9,
   "recuperadas_em_nova_tentativa": 9,
   "taxa_de_recuperacao": 1.0,
   "conflitos_de_concorrencia": 4,
-  "km_por_kg_entregue": 1.762,
-  "equidade_jain": 0.946,
-  "mensagens": 2064,
-  "mensagens_por_entrega": 62.5,
+  "km_por_kg_entregue": 1.681,
+  "equidade_jain": 0.925,
+  "mensagens": 1929,
+  "mensagens_por_entrega": 60.3,
   "ocupacao_zonas": {
-    "armazem1/seco": 0.039,
+    "armazem1/seco": 0.014,
     "armazem1/refrigerado": 0.0,
-    "armazem1/congelado": 0.127
+    "armazem1/congelado": 0.09
   },
   "espera_armazem_min": 10.0,
-  "utilizacao_operadores": 0.114,
-  "duracao_min": 673.4,
+  "utilizacao_operadores": 0.085,
+  "duracao_min": 645.4,
   "sobras": [
     {
-      "lote": "restaurante5-L2-A",
-      "categoria": "seco",
-      "kg": 13.0,
-      "onde": "armazem1",
-      "porque": "não saiu até ao fecho (sem ONG com espaço ou sem resgatador livre)",
-      "feito": "fica em estoque (vence daqui a 63 h)"
-    },
-    {
-      "lote": "restaurante5-L3-A",
+      "lote": "restaurante4-L3-A",
       "categoria": "congelado",
-      "kg": 1.0,
+      "kg": 15,
       "onde": "armazem1",
       "porque": "não saiu até ao fecho (sem ONG com espaço ou sem resgatador livre)",
       "feito": "fica em estoque (vence daqui a 161 h)"
@@ -56,20 +48,20 @@
     {
       "lote": "restaurante4-L3#2-A",
       "categoria": "congelado",
-      "kg": 5,
+      "kg": 5.0,
       "onde": "armazem1",
       "porque": "não saiu até ao fecho (sem ONG com espaço ou sem resgatador livre)",
       "feito": "fica em estoque (vence daqui a 161 h)"
     },
     {
-      "lote": "restaurante1-L3#2-A",
+      "lote": "restaurante1-L3-A",
       "categoria": "congelado",
-      "kg": 10,
+      "kg": 10.0,
       "onde": "armazem1",
       "porque": "não saiu até ao fecho (sem ONG com espaço ou sem resgatador livre)",
-      "feito": "fica em estoque (vence daqui a 160 h)"
+      "feito": "fica em estoque (vence daqui a 161 h)"
     }
   ],
   "kg_descartados_no_fecho": 0,
-  "taxa_sem_desperdicio": 0.8
+  "taxa_sem_desperdicio": 0.842
 }

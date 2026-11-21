@@ -1,5 +1,9 @@
 # v1/src/: implementação do grupo (Fatias 1 a 4)
 
+> **A versão entregue é a v2** ([`../../v2/src/`](../../v2/src/README.md)), desde 21/11. A v1 fica como
+> **linha de base**: o mesmo modelo sem as melhorias, com os mesmos cenários, para comparar.
+> O que mudou, o que valeu e os resultados lado a lado: `v2/src/README.md` e `docs/01-requisitos.md` §1.9.9.
+
 Implementação do modelo v1 (ver [`../guia_v1.html`](../guia_v1.html)). Cobre:
 
 - **Fatia 1:** AnunciarOferta + ContratarResgate + EntregarLote (restaurante → ONG, com um resgatador).
@@ -102,7 +106,7 @@ Dentro do armazém (sem mensagens: os operadores são internos, decisão D7):
 ```
 entrega aceite ─► doca ─► "receber" (op. livre que saiba) ─► zona
                     └─ frio sem operador ao fim de LIMITE_FORA_DO_FRIO_MIN ─► descartado na hora
-a cada CICLO_ESTOQUE_MIN: "controlar" (descarta o que expirou)
+a cada CICLO_ESTOQUE_MIN: "controlar" (descarta o que expirou; e uma última vez no fim da corrida)
                           ─► AnunciarOferta de cada item às ONGs, um de cada vez,
                              o que vence primeiro primeiro (FEFO)
                           ─► "preparar" ─► ContratarResgate (o mesmo código, doador.py)
@@ -309,7 +313,7 @@ das decisões locais das ONGs, não algo que o armazém saiba de antemão.
 - O armazém oferece todo o estoque a cada ciclo, mesmo que nada tenha mudado (dá recusas repetidas no log): não conhece a necessidade das ONGs, porque `AnunciarNecessidade` não está implementado.
 - A temperatura é fixa por tipo de veículo e categoria.
 - Um lote maior do que a capacidade de qualquer resgatador livre não se divide entre resgatadores: espera por um que o leve todo (ex.: 30 kg só cabem nos carros).
-- Todos os agentes se conhecem e o destino escolhe-se por kg, com a distância só a desempatar: no S1×2, ~38% das entregas atravessam para o outro bairro.
+- Todos os agentes se conhecem e o lote reparte-se pelas ONGs com espaço: no S1×2, cerca de 1/3 das entregas atravessam para o outro bairro, porque as ONGs do próprio bairro enchem.
 
 ## Resultados dos cenários (19/11, modelo final)
 
@@ -332,5 +336,7 @@ Em resumo:
 
 ## Próximo passo
 
-Relatório e apresentação (entrega a 20/11). Em aberto, se houver tempo: D9
-(autonomia da caixa térmica) e D10 (`AnunciarNecessidade`).
+Nenhum na v1: as ideias em aberto (D10 `AnunciarNecessidade`, testemunhos,
+dividir lotes, ...) foram feitas na v2, que é a versão entregue. A única
+correção posterior na v1 foi o controlo final do estoque (21/11, ver
+`docs/01-requisitos.md` §1.9.7, "Fim da corrida").

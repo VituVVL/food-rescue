@@ -25,7 +25,7 @@ const hora = (min) => {
 };
 const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
 
-const ESTADO = { versao: "v1", info: null, resultado: null, linhasVistas: 0, aCorrer: false };
+const ESTADO = { versao: "v2", info: null, resultado: null, linhasVistas: 0, aCorrer: false };
 
 // ============================================================================
 // Navegação
@@ -46,7 +46,7 @@ async function iniciar() {
   const { versoes } = await api("/api/versoes");
   const sel = $("#sel-versao");
   sel.innerHTML = versoes.map((v) => `<option>${v}</option>`).join("");
-  sel.value = versoes.includes("v1") ? "v1" : versoes[0];
+  sel.value = versoes.includes("v2") ? "v2" : versoes[0];   // v2: a versão entregue; v1: linha de base
   sel.onchange = () => carregarVersao(sel.value);
   await carregarVersao(sel.value);
   await carregarCorridas();
@@ -231,7 +231,7 @@ function desenharResultados() {
   const porReceptor = {};
   for (const o of R.mundo.ongs) porReceptor[o.nome] = 0;
   const porResg = {};
-  for (const g of R.mundo.resgatadores) porResg[g.nome] = { viagens: 0, km: 0, desistiu: 0, falta: 0, caixa: 0, sumiu: 0 };
+  for (const g of R.mundo.resgatadores) porResg[g.nome] = { viagens: 0, km: 0, desistiu: 0, falta: 0, caixa: 0, caminho: 0 };
   for (const e of ev) {
     if (e.evento === "entrega_aceita" && e.agente in porReceptor) porReceptor[e.agente] += e.kg;
     const g = porResg[e.agente];
@@ -242,7 +242,7 @@ function desenharResultados() {
       if (e.tipo === "desistiu") g.desistiu++;
       else if (e.tipo === "não aparece") g.falta++;
       else if (/caixa/.test(e.tipo)) g.caixa++;
-      else g.sumiu++;
+      else g.caminho++;
     }
   }
   const total = r.kg_gerados || 1;

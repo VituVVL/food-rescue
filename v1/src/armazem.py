@@ -92,6 +92,14 @@ class ArmazemAgent(Agent):
         """Sem tarefas em andamento e sem estoque."""
         return self.tarefas_ativas == 0 and not self.inventario
 
+    def descartar_vencidos(self) -> None:
+        """Tarefa "controlar": descarta do estoque o que passou da validade
+        (menos o que está a ser oferecido ou preparado nesse momento)."""
+        agora = agora_min()
+        for item_id, item in list(self.inventario.items()):
+            if item_id not in self.em_curso and agora > vencimento(item):
+                self.tirar_do_estoque(item_id, item["kg"], motivo="validade expirada")
+
     def tirar_do_estoque(self, item_id: str, kg: float, motivo: str | None = None):
         item = self.inventario[item_id]
         kg = min(kg, item["kg"])
@@ -256,10 +264,7 @@ class ArmazemAgent(Agent):
 
             # Controlar estoque: descartar o que passou da validade.
             await a.executar_tarefa("controlar", a.nome, agora_min() + CICLO_ESTOQUE_MIN)
-            agora = agora_min()
-            for item_id, item in list(a.inventario.items()):
-                if item_id not in a.em_curso and agora > vencimento(item):
-                    a.tirar_do_estoque(item_id, item["kg"], motivo="validade expirada")
+            a.descartar_vencidos()
 
             # Depois do fecho da noite não se lançam envios novos: o estoque fica
             # para o dia seguinte (os envios já em curso terminam).

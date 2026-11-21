@@ -130,7 +130,11 @@ for nome, i in (("restaurante1", 1), ("restaurante2", 2), ("restaurante5", 0)):
 # S4 sem reputação: igual ao S4, mas o doador escolhe só pelo tempo proposto.
 # A diferença entre os dois mostra quanto vale a reputação local (OL3).
 S4_SEM_REPUTACAO = _variante(S4, "Igual ao S4, mas sem reputação (escolha só pelo tempo)",
-                             parametros={"USAR_REPUTACAO": False})
+                             parametros={"USAR_REPUTACAO": False, "TROCAR_TESTEMUNHOS": False})
+# v2: S4 com reputação só local (sem TrocarTestemunho). A diferença para o S4
+# mostra quanto vale partilhar a reputação.
+S4_SEM_TESTEMUNHOS = _variante(S4, "Igual ao S4, mas sem partilhar testemunhos (reputação só local)",
+                               parametros={"TROCAR_TESTEMUNHOS": False})
 
 # S3-sem-folga: as mesmas falhas do S3, mas só com 4 dos 6 resgatadores (saem o
 # carro2 e a bicicarga1: fica um carro, uma bicicleta de carga e as duas
@@ -190,26 +194,47 @@ S1x2["ongs"] += [{**o, "nome": _renomear(o["nome"], 3 if o["nome"].startswith("o
 S1x2["armazens"] += [{**copy.deepcopy(S1["armazens"][0]), "nome": "armazem2", "pos": _bairro2(S1["armazens"][0]["pos"])}]
 
 # =============================================================================
-# S5 (v2): falhas DEPOIS da recolha -> quando a falha custa comida
+# S4-mais-transporte (v2): a reputação funciona quando há alternativa?
+# =============================================================================
+# No S4, a reputação (local ou partilhada) não mudou nada, e a explicação foi
+# "falta alternativa, não informação": quando o doador sabe que o carro2 falha,
+# muitas vezes não há outro livre. Aqui o S4 tem o dobro dos veículos: cada um
+# ganha um gémeo no mesmo sítio (carro3, ..., bici4), com a mesma fiabilidade.
+# Ficam 12 resgatadores, 4 pouco fiáveis (a mesma proporção do S4), e o doador
+# tem quase sempre por onde escolher.
+S4_MAIS_TRANSPORTE = _variante(S4, "S4 com o dobro dos veículos (12, 4 pouco fiáveis): há quase sempre alternativa")
+S4_MAIS_TRANSPORTE["resgatadores"] += [{**r, "nome": _renomear(r["nome"], 2)} for r in S4["resgatadores"]]
+S4_MAIS_TRANSPORTE_SEM_TESTEMUNHOS = _variante(
+    S4_MAIS_TRANSPORTE, "Igual ao S4-mais-transporte, mas com reputação só local",
+    parametros={"TROCAR_TESTEMUNHOS": False})
+S4_MAIS_TRANSPORTE_SEM_REPUTACAO = _variante(
+    S4_MAIS_TRANSPORTE, "Igual ao S4-mais-transporte, mas sem reputação",
+    parametros={"USAR_REPUTACAO": False, "TROCAR_TESTEMUNHOS": False})
+
+# =============================================================================
+# S5 (v2): imprevistos DEPOIS da recolha -> quando a falha apanha a comida a meio
 # =============================================================================
 # Na v1, todas as falhas eram antes da recolha (a comida ficava segura no
-# restaurante), e a reputação não mudava o resultado. Aqui, dois resgatadores
-# (carro2 e bicicarga1) ficam com a comida 30% das vezes e não dizem nada; todos
-# têm 2% de acidentes no caminho, que avisam. Testa a reputação, a exclusão de
-# quem some e a partilha de testemunhos (TrocarTestemunho).
-S5 = _variante(S1, "Falhas depois da recolha: 2 resgatadores somem com a comida 30% das vezes; 2% de acidentes")
+# restaurante). Aqui, dois veículos (carro2 e bicicarga1) avariam a meio do
+# caminho 30% das vezes: a comida fica intacta, outro resgatador vai buscá-la
+# (transbordo) e o veículo fica parado 1 h. Todos têm 2% de acidentes, que
+# estragam a carga. Testa o transbordo: o S5-sem-transbordo perde a comida de
+# cada avaria. (Avarias e acidentes não contam para a reputação.)
+S5 = _variante(S1, "Imprevistos no caminho: 2 veículos avariam 30% das vezes (transbordo); 2% de acidentes")
 for r in S5["resgatadores"]:
     r["prob_acidente"] = 0.02
     if r["nome"] in ("carro2", "bicicarga1"):
-        r["prob_sumir"] = 0.3
-S5_SEM_TESTEMUNHOS = _variante(S5, "Igual ao S5, mas sem partilhar testemunhos (reputação só local)",
-                               parametros={"TROCAR_TESTEMUNHOS": False})
-S5_SEM_REPUTACAO = _variante(S5, "Igual ao S5, mas sem reputação nem exclusão (escolha só pelo tempo)",
-                             parametros={"USAR_REPUTACAO": False, "TROCAR_TESTEMUNHOS": False})
+        r["prob_avaria"] = 0.3
+S5_SEM_TRANSBORDO = _variante(S5, "Igual ao S5, mas sem transbordo (a comida do veículo avariado perde-se)",
+                              parametros={"TRANSBORDO": False})
 
 CENARIOS = {"S1": S1, "S2": S2, "S3": S3,
             "S1-sem-folga": S1_SEM_FOLGA, "S3-sem-folga": S3_SEM_FOLGA, "S4": S4, "S4-sem-rep": S4_SEM_REPUTACAO,
             "S4-longo": S4_LONGO, "S4-longo-sem-rep": S4_LONGO_SEM_REPUTACAO,
             "S4-falha-cara": S4_FALHA_CARA, "S4-falha-cara-sem-rep": S4_FALHA_CARA_SEM_REPUTACAO,
             "S1x2": S1x2,
-            "S5": S5, "S5-sem-testemunhos": S5_SEM_TESTEMUNHOS, "S5-sem-rep": S5_SEM_REPUTACAO}
+            "S4-sem-testemunhos": S4_SEM_TESTEMUNHOS,
+            "S4-mais-transporte": S4_MAIS_TRANSPORTE,
+            "S4-mais-transporte-sem-testemunhos": S4_MAIS_TRANSPORTE_SEM_TESTEMUNHOS,
+            "S4-mais-transporte-sem-rep": S4_MAIS_TRANSPORTE_SEM_REPUTACAO,
+            "S5": S5, "S5-sem-transbordo": S5_SEM_TRANSBORDO}

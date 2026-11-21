@@ -3,40 +3,48 @@
   "seed": 15,
   "lotes_gerados": 15,
   "kg_gerados": 335,
-  "kg_direto_receptores": 188.0,
-  "kg_entraram_armazem": 73.0,
-  "kg_armazem_para_receptores": 73.0,
-  "kg_em_estoque_no_fim": 0,
-  "kg_descartados": 74.0,
+  "kg_direto_receptores": 184.0,
+  "kg_entraram_armazem": 85.0,
+  "kg_armazem_para_receptores": 83.0,
+  "kg_em_estoque_no_fim": 2.0,
+  "kg_descartados": 66.0,
   "kg_perdidos": 0,
   "kg_por_resolver_no_fim": 0.0,
-  "taxa_de_resgate": 0.779,
-  "taxa_entrega_direta": 0.561,
+  "taxa_de_resgate": 0.797,
+  "taxa_entrega_direta": 0.549,
   "desperdicio_por_motivo": {
-    "recusado na entrega: quebra da cadeia de frio": 4.0,
     "recusado na entrega: rotulagem errada: já estava quente na recolha": 65.0,
-    "validade expirada antes do transporte": 5.0
+    "validade expirada antes do transporte": 1.0
   },
-  "tempo_oferta_entrega_min": 227.1,
-  "violacoes_cadeia_frio": 1,
+  "tempo_oferta_entrega_min": 234.0,
+  "violacoes_cadeia_frio": 0,
   "mal_rotulados_detetados": 3,
-  "partes_com_falha_de_transporte": 13,
-  "recuperadas_em_nova_tentativa": 10,
-  "taxa_de_recuperacao": 0.77,
-  "conflitos_de_concorrencia": 1,
-  "km_por_kg_entregue": 1.69,
-  "equidade_jain": 0.961,
-  "mensagens": 2195,
-  "mensagens_por_entrega": 70.8,
+  "partes_com_falha_de_transporte": 14,
+  "recuperadas_em_nova_tentativa": 12,
+  "taxa_de_recuperacao": 0.86,
+  "conflitos_de_concorrencia": 4,
+  "km_por_kg_entregue": 1.448,
+  "equidade_jain": 0.974,
+  "mensagens": 2165,
+  "mensagens_por_entrega": 65.6,
   "ocupacao_zonas": {
-    "armazem1/seco": 0.019,
+    "armazem1/seco": 0.014,
     "armazem1/refrigerado": 0.0,
-    "armazem1/congelado": 0.136
+    "armazem1/congelado": 0.182
   },
   "espera_armazem_min": 10.0,
-  "utilizacao_operadores": 0.067,
-  "duracao_min": 674.2,
-  "sobras": [],
+  "utilizacao_operadores": 0.082,
+  "duracao_min": 699.4,
+  "sobras": [
+    {
+      "lote": "restaurante5-L3-A",
+      "categoria": "congelado",
+      "kg": 2.0,
+      "onde": "armazem1",
+      "porque": "não saiu até ao fecho (sem ONG com espaço ou sem resgatador livre)",
+      "feito": "fica em estoque (vence daqui a 160 h)"
+    }
+  ],
   "kg_descartados_no_fecho": 0,
-  "taxa_sem_desperdicio": 0.779
+  "taxa_sem_desperdicio": 0.803
 }

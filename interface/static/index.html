@@ -124,17 +124,17 @@
       <div class="grelha g2" id="como-agentes"></div>
       <div class="grelha g2" style="margin-top:16px">
         <div class="cartao"><h3>A vida de um lote</h3><div class="corpo"><ol class="passos">
-          <li><b>Oferta (P2).</b> O restaurante anuncia o lote às ONGs; cada uma propõe os kg de que precisa e reserva-os. O lote é repartido por quem quer mais; o excedente é oferecido ao armazém.</li>
-          <li><b>Transporte (P3).</b> Para cada parte, o restaurante pede propostas aos resgatadores. Cada um recusa o que não consegue cumprir (ocupado, capacidade, frio, viagem longa) ou propõe o tempo. Ganha o menor tempo ÷ reputação.</li>
+          <li><b>Oferta (P2).</b> O restaurante anuncia o lote às ONGs; cada uma propõe os kg de que precisa e reserva-os. O lote é repartido pelas ONGs (na v1, quem quer mais primeiro; na v2, pela pontuação kg − 2 × km − 0,5 × kg que a ONG já recebeu); o excedente é oferecido ao armazém. Na v2, os refrigerados esperam até 1/3 da validade por uma ONG.</li>
+          <li><b>Transporte (P3).</b> Para cada parte, o restaurante pede propostas aos resgatadores. Cada um recusa o que não consegue cumprir (ocupado, capacidade, frio, viagem longa) ou propõe o tempo. Ganha o menor tempo ÷ reputação (na v2, mais uma penalização por capacidade vazia; e, se só há veículos pequenos livres, o lote divide-se).</li>
           <li><b>Recolha (P4).</b> Ao recolher, o resgatador mede a temperatura (recusa lotes mal rotulados) e avisa o restaurante. Sem aviso até à hora prevista + 15 min, é um no-show: tenta-se outro.</li>
-          <li><b>Entrega (P5).</b> Quem recebe inspeciona (frio, kg) e confirma ou recusa. O restaurante atualiza a reputação do resgatador.</li>
-          <li><b>Armazém.</b> Guarda o excedente por zonas (seco, refrigerado, congelado) e volta a oferecê-lo às ONGs, o que vence primeiro primeiro (FEFO).</li>
+          <li><b>Entrega (P5).</b> Quem recebe inspeciona (frio, kg) e confirma ou recusa. O restaurante atualiza a reputação do resgatador (na v2, e conta-o aos outros doadores). Na v2, se o veículo avaria a meio, outro vai buscar a carga onde ele parou (transbordo).</li>
+          <li><b>Armazém.</b> Guarda o excedente por zonas (seco, refrigerado, congelado) e volta a oferecê-lo às ONGs, o que vence primeiro primeiro (FEFO). Na v2, só às ONGs que anunciaram espaço (P1).</li>
           <li><b>Fecho (04:00).</b> O que ficou no restaurante sem transporte é descartado; o que está em viagem termina; o armazém guarda o resto.</li>
         </ol></div></div>
         <div class="cartao"><h3>Regras que garantem o comportamento</h3><div class="corpo">
           <p><span class="chip">OL1</span> Nenhum lote esquecido: o que fica sem destino volta a ser oferecido de 20 em 20 min.</p>
           <p><span class="chip">OL2</span> Nova tentativa pelo motivo da falha: já, se o escolhido falhou; depois de esperar, se estavam todos ocupados; nunca, se ninguém consegue a viagem.</p>
-          <p><span class="chip">OL3</span> Reputação local: (cumpridas + 1) ÷ (total + 2). Pondera a escolha, não exclui.</p>
+          <p><span class="chip">OL3</span> Reputação: (cumpridas + 1) ÷ (total + 2). Pondera a escolha, não exclui. Na v2, o que os outros doadores contam pesa metade.</p>
           <p><span class="chip">OS2</span> Nada prometido duas vezes: quem propõe reserva os kg.</p>
           <p><span class="chip">OS3</span> Quem doa não certifica o próprio alimento: verificação na recolha e na entrega.</p>
           <p><span class="chip">OS4/OS5</span> Cadeia de frio: lote de frio quente é recusado; sem operador na doca ao fim de 60 min é descartado.</p>

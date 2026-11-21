@@ -146,10 +146,16 @@ PAUSA_ENTRE_LOTES_S = 4.0       # 4 s reais = 80 min simulados
 # v2: melhorias a partir das ideias da v1 (docs/01-requisitos.md §1.9.9)
 # =============================================================================
 # Escolha do destino (doador): pontuação = kg - PESO_DISTANCIA * km
-#                                         - PESO_EQUIDADE * kg já doados a essa ONG.
-# Na v1, a ONG que queria mais kg ganhava sempre e a distância só desempatava.
+#                                         - PESO_EQUIDADE * kg que essa ONG já recebeu esta noite
+# (de todos os doadores; a ONG di-lo na proposta). Na v1, a ONG que queria mais
+# kg ganhava sempre e a distância só desempatava.
 PESO_DISTANCIA = 2.0            # kg que "vale" 1 km a mais (0 = como na v1)
-PESO_EQUIDADE = 0.5             # quanto pesa o que este doador já deu a essa ONG (0 = como na v1)
+# Equidade: ligada. Uma bateria com 0 (desligada) deu o mesmo resgate, mas o
+# Jain caiu em todos os cenários (S1 0.96 -> 0.94, S1-sem-folga 0.93 -> 0.87,
+# S4 0.96 -> 0.93; S2, 15 corridas cada, 0.88 -> 0.78). O "ganho" de resgate
+# no S2 sem equidade que a ablação de 5 corridas sugeria (0.34) não se repetiu
+# com 15 (0.32 contra 0.33).
+PESO_EQUIDADE = 0.5             # quanto pesa cada kg que a ONG já recebeu esta noite (0 = como na v1)
 
 # Escolha do resgatador: custo = tempo / reputação + PESO_FOLGA_VEICULO * kg de
 # capacidade que ficariam por usar. Poupa os veículos grandes para os lotes grandes.
@@ -173,9 +179,15 @@ ANUNCIAR_NECESSIDADE = True
 TROCAR_TESTEMUNHOS = True
 PESO_TESTEMUNHO = 0.5
 
-# Falhas DEPOIS da recolha (novas na v2; por omissão desligadas, o cenário S5 liga-as):
-#  - sumir: o resgatador fica com a comida e não diz nada. Falha grave: quem o
-#    descobre exclui-o (e, com testemunhos, avisa os outros doadores);
-#  - acidente: perde a carga por um imprevisto e AVISA (failure); não é culpado.
-PROB_SUMIR = 0.0
+# Imprevistos DEPOIS da recolha, a meio do caminho (novos na v2; por omissão
+# desligados, o cenário S5 liga-os). Nos dois casos o resgatador AVISA (failure):
+#  - avaria: o veículo para, a comida está intacta. O doador contrata outro
+#    resgatador para a ir buscar onde ficou (transbordo). O veículo fica
+#    parado TEMPO_REPARACAO_MIN;
+#  - acidente: a carga estraga-se.
+# Nenhum dos dois conta para a reputação: o resgatador avisou, e numa noite um
+# veículo não avaria vezes suficientes para isso dizer algo sobre ele.
+PROB_AVARIA = 0.0
 PROB_ACIDENTE = 0.0
+TEMPO_REPARACAO_MIN = 60
+TRANSBORDO = True               # False: a comida de um veículo avariado perde-se

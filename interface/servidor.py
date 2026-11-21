@@ -40,8 +40,10 @@ PARAMETROS = [
      "ajuda": "Probabilidade de aceitar e não aparecer na recolha."},
     {"nome": "PROB_FALHA_CAIXA", "rotulo": "Caixa térmica falha", "tipo": "prob",
      "ajuda": "Probabilidade de a caixa térmica falhar no caminho (o lote de frio chega quente)."},
-    {"nome": "PROB_SUMIR", "rotulo": "Some depois de recolher", "tipo": "prob",
-     "ajuda": "v2: probabilidade de o resgatador sumir com o lote depois de o recolher."},
+    {"nome": "PROB_AVARIA", "rotulo": "Avaria depois de recolher", "tipo": "prob",
+     "ajuda": "v2: probabilidade de o veículo avariar a meio do caminho (a comida fica intacta; outro resgatador vai buscá-la)."},
+    {"nome": "TRANSBORDO", "rotulo": "Transbordo depois de uma avaria", "tipo": "bool",
+     "ajuda": "v2: se um veículo avaria com a comida, outro resgatador vai buscá-la onde ficou."},
     {"nome": "USAR_REPUTACAO", "rotulo": "Usar reputação", "tipo": "bool",
      "ajuda": "Escolher o resgatador por tempo ÷ reputação (ligado) ou só pelo tempo."},
     {"nome": "TROCAR_TESTEMUNHOS", "rotulo": "Partilhar reputação (testemunhos)", "tipo": "bool",
@@ -67,7 +69,7 @@ PARAMETROS = [
     {"nome": "PESO_DISTANCIA", "rotulo": "Peso da distância no destino", "tipo": "float",
      "min": 0, "max": 5, "ajuda": "v2: kg que valem 1 km a mais na escolha da ONG (0 = só desempate)."},
     {"nome": "PESO_EQUIDADE", "rotulo": "Peso da equidade no destino", "tipo": "float",
-     "min": 0, "max": 2, "ajuda": "v2: quanto pesa o que a ONG já recebeu deste restaurante."},
+     "min": 0, "max": 2, "ajuda": "v2: quanto pesa o que a ONG já recebeu esta noite (de todos os doadores)."},
     {"nome": "PESO_FOLGA_VEICULO", "rotulo": "Poupar veículos grandes", "tipo": "float",
      "min": 0, "max": 2, "ajuda": "v2: minutos de penalização por kg de capacidade que fica por usar."},
 ]
@@ -191,7 +193,7 @@ class Pedido(SimpleHTTPRequestHandler):
             if url.path == "/api/versoes":
                 return self.responder({"versoes": versoes()})
             if url.path == "/api/versao":
-                return self.responder(info_versao(q.get("v", "v1")))
+                return self.responder(info_versao(q.get("v", "v2")))
             if url.path == "/api/estado":
                 desde = int(q.get("desde", 0))
                 return self.responder({
@@ -211,7 +213,7 @@ class Pedido(SimpleHTTPRequestHandler):
                     lista.append({"ficheiro": f.name, "rotulo": " · ".join(partes)})
                 return self.responder({"corridas": lista})
             if url.path == "/api/bateria":
-                v = q.get("v", "v1")
+                v = q.get("v", "v2")
                 return self.responder(ler_json(RAIZ / v / "resultados" / "resumo.json") or {})
         except Exception as e:                      # mostra o erro na página
             return self.responder({"erro": str(e)}, HTTPStatus.BAD_REQUEST)
@@ -225,7 +227,7 @@ class Pedido(SimpleHTTPRequestHandler):
         try:
             d = self.corpo()
             if url.path == "/api/correr":
-                v = d.get("versao", "v1")
+                v = d.get("versao", "v2")
                 if v not in versoes():
                     raise ValueError("versão desconhecida")
                 cen, seed = d.get("cenario", "S1"), int(d.get("seed", 1))
@@ -240,7 +242,7 @@ class Pedido(SimpleHTTPRequestHandler):
                     return self.responder({"erro": "já há uma simulação a correr"}, HTTPStatus.CONFLICT)
                 return self.responder({"ok": True, "ficheiro": ficheiro.name})
             if url.path == "/api/bateria":
-                v = d.get("versao", "v1")
+                v = d.get("versao", "v2")
                 if v not in versoes():
                     raise ValueError("versão desconhecida")
                 comando = [sys.executable, "-m", f"{v}.src.experimentos", *d.get("cenarios", []),
