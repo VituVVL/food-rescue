@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Food Rescue · v1 contra v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: uma coluna de leitura; resumo (gráfico de todos os cenários) → detalhe de um cenário → mecanismos → decidir */
+:root {
+  --bg: #f3f6f4;
+  --surface: #ffffff;
+  --fg: #17211c;
+  --muted: #5b6a62;
+  --line: #d9e1dc;
+  --v1: #5a6f86;        /* v1: azul-ardósia */
+  --v1-soft: #dfe6ee;
+  --v2: #1f7a4f;        /* v2: verde de resgate */
+  --v2-soft: #d5ecdf;
+  --bom: #1f7a4f;
+  --mau: #b4462f;
+  --neutro: #8a958f;
+  --c-direto: #1f7a4f;
+  --c-armazem: #63a983;
+  --c-estoque: #a9cdb8;
+  --c-desp: #c4553b;
+  --c-perdido: #7d2f20;
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-num: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111814; --surface: #19221d; --fg: #e5ece8; --muted: #9aa9a1; --line: #2d3a33;
+    --v1: #93a9c2; --v1-soft: #26313d; --v2: #5cc48f; --v2-soft: #1c3a2a;
+    --bom: #5cc48f; --mau: #e57a60; --neutro: #7f8b85;
+    --c-direto: #4fb383; --c-armazem: #2f7d57; --c-estoque: #2a4a3a; --c-desp: #d9694e; --c-perdido: #f0a08b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111814; --surface: #19221d; --fg: #e5ece8; --muted: #9aa9a1; --line: #2d3a33;
+  --v1: #93a9c2; --v1-soft: #26313d; --v2: #5cc48f; --v2-soft: #1c3a2a;
+  --bom: #5cc48f; --mau: #e57a60; --neutro: #7f8b85;
+  --c-direto: #4fb383; --c-armazem: #2f7d57; --c-estoque: #2a4a3a; --c-desp: #d9694e; --c-perdido: #f0a08b;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.55;
+  margin: 0; padding: 28px 16px 56px;
+}
+main { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 44px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.2; }
+h1 { font-size: clamp(28px, 5vw, 40px); letter-spacing: -0.01em; }
+h2 { font-size: 22px; }
+h3 { font-size: 16px; }
+p { margin: 0; max-width: 68ch; }
+.muted { color: var(--muted); }
+.num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+section { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; }
+header { display: flex; flex-direction: column; gap: 12px; }
+.chave { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+.chave span { display: inline-flex; align-items: center; gap: 6px; }
+.ponto { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+.ponto.v1 { background: var(--v1); }
+.ponto.v2 { background: var(--v2); }
+.painel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; min-width: 0; }
+
+/* gráfico geral */
+#halteres { width: 100%; height: auto; display: block; }
+#halteres text { fill: var(--fg); font-family: var(--font-body); font-size: 12px; }
+#halteres .eixo { fill: var(--muted); font-family: var(--font-num); font-size: 11px; }
+#halteres .grade { stroke: var(--line); stroke-width: 1; }
+#halteres .linha-cen { cursor: pointer; }
+#halteres .linha-cen:hover .fundo, #halteres .linha-cen.ativa .fundo { fill: var(--v2-soft); }
+#halteres .linha-cen:focus { outline: none; }
+#halteres .linha-cen:focus-visible .fundo { stroke: var(--v2); stroke-width: 1.5; }
+.nota-grafico { font-size: 13px; color: var(--muted); }
+
+/* seletor */
+.seletor { display: flex; flex-wrap: wrap; gap: 8px; }
+.seletor button {
+  font: 500 14px var(--font-body); color: var(--fg); background: var(--surface); border: 1px solid var(--line);
+  border-radius: 999px; padding: 6px 14px; cursor: pointer;
+}
+.seletor button:hover { border-color: var(--v2); }
+.seletor button[aria-pressed="true"] { background: var(--v2); border-color: var(--v2); color: var(--bg); }
+.seletor button:focus-visible { outline: 2px solid var(--v2); outline-offset: 2px; }
+
+.cab-cen { display: flex; flex-direction: column; gap: 4px; }
+.grelha-det { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px; }
+@media (max-width: 760px) { .grelha-det { grid-template-columns: minmax(0, 1fr); } }
+
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 600; }
+td.n, th.n { text-align: right; font-family: var(--font-num); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rolar { overflow-x: auto; }
+.dif { display: inline-block; font-size: 12px; padding: 1px 7px; border-radius: 999px; font-family: var(--font-num); }
+.dif.bom { color: var(--bom); background: color-mix(in srgb, var(--bom) 14%, transparent); }
+.dif.mau { color: var(--mau); background: color-mix(in srgb, var(--mau) 14%, transparent); }
+.dif.igual { color: var(--neutro); background: color-mix(in srgb, var(--neutro) 14%, transparent); }
+
+/* barras de destino da comida */
+.destino { display: flex; flex-direction: column; gap: 10px; }
+.barra-linha { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 10px; align-items: center; }
+.barra-rot { font-size: 13px; font-weight: 600; }
+.barra { display: flex; height: 26px; border-radius: 5px; overflow: hidden; background: var(--line); }
+.barra div { height: 100%; }
+.legenda { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--muted); }
+.legenda span { display: inline-flex; align-items: center; gap: 5px; }
+.legenda i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+
+.leitura { border-left: 3px solid var(--v2); padding: 4px 0 4px 14px; display: flex; flex-direction: column; gap: 8px; }
+
+/* mecanismos */
+.mec { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto; gap: 6px 18px; padding: 14px 0; border-bottom: 1px solid var(--line); align-items: start; }
+.mec:last-child { border-bottom: 0; }
+.mec h3 { font-size: 15px; }
+.selo { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; white-space: nowrap; justify-self: start; }
+.selo.forte { background: var(--v2); color: var(--bg); }
+.selo.medio { background: var(--v2-soft); color: var(--v2); }
+.selo.nada { background: color-mix(in srgb, var(--neutro) 18%, transparent); color: var(--muted); }
+@media (max-width: 700px) { .mec { grid-template-columns: minmax(0, 1fr); } }
+
+.decidir { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 700px) { .decidir { grid-template-columns: minmax(0, 1fr); } }
+.decidir .painel { display: flex; flex-direction: column; gap: 12px; }
+.decidir .painel.v1 { border-top: 4px solid var(--v1); }
+.decidir .painel.v2 { border-top: 4px solid var(--v2); }
+.decidir h3 { font-size: 18px; }
+.decidir ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+.decidir h4 { margin: 4px 0 0; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+footer { font-size: 13px; color: var(--muted); }
+.voltar { font-size: 14px; color: var(--v2); text-decoration: none; font-weight: 500; align-self: flex-start; }
+.voltar:hover { text-decoration: underline; }
+.aviso { color: var(--mau); }
+code { font-family: var(--font-num); font-size: 0.92em; }
+@media (prefers-reduced-motion: no-preference) { .barra div { transition: flex-basis 0.35s ease; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <a class="voltar" href="/">← Voltar ao painel</a>
+    <span class="eyebrow">Food Rescue Descentralizado · ISIA 2026/27 · tema K</span>
+    <h1>v1 ou v2: o que muda, cenário a cenário</h1>
+    <p class="muted">Os mesmos cenários e as mesmas seeds nas duas versões. A v2 é a v1 com sete mecanismos a mais, cada um com um interruptor em <code>v2/src/config.py</code>. Os números são as médias das baterias de testes de cada versão.</p>
+    <div class="chave"><span><i class="ponto v1"></i>v1</span><span><i class="ponto v2"></i>v2</span><span>Barra clara: mínimo–máximo entre corridas</span></div>
+  </header>
+
+  <section aria-labelledby="t-resumo">
+    <h2 id="t-resumo">Taxa de resgate em todos os cenários</h2>
+    <p class="muted">Kg que chegaram a quem precisa, a dividir pelos kg oferecidos. Clica num cenário para ver o detalhe.</p>
+    <div class="painel rolar"><svg id="halteres" role="img" aria-label="Taxa de resgate da v1 e da v2 por cenário"></svg></div>
+    <p class="nota-grafico">O S4 nunca passa de 81%: os 3 lotes mal rotulados (65 kg) são apanhados na recolha e perdem-se sempre. O S5 só existe na v2: o ponto da esquerda é o S5 sem transbordo.</p>
+  </section>
+
+  <section aria-labelledby="t-det" id="detalhe">
+    <h2 id="t-det">Um cenário de cada vez</h2>
+    <div class="seletor" id="seletor" role="group" aria-label="Escolher cenário"></div>
+    <div class="painel" style="display:flex;flex-direction:column;gap:20px">
+      <div class="cab-cen">
+        <h3 id="cen-nome" style="font-size:20px"></h3>
+        <p id="cen-desc" class="muted"></p>
+      </div>
+      <div class="grelha-det">
+        <div class="rolar"><table id="cen-tab"></table></div>
+        <div style="display:flex;flex-direction:column;gap:18px;min-width:0">
+          <div class="destino" id="cen-destino"></div>
+          <div class="legenda" id="cen-legenda"></div>
+          <div class="rolar"><table id="cen-motivos"></table></div>
+        </div>
+      </div>
+      <div class="leitura" id="cen-leitura"></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-mec">
+    <h2 id="t-mec">Os mecanismos da v2 e o que cada um vale</h2>
+    <p class="muted">Medido na ablação: desliga-se um mecanismo de cada vez nos dois cenários onde falta transporte (S1-sem-folga e S2, 5 corridas por linha). Diferenças de resgate abaixo de ~3 pontos estão dentro da variação entre corridas.</p>
+    <div class="painel" id="mecanismos"></div>
+  </section>
+
+  <section aria-labelledby="t-rep">
+    <h2 id="t-rep">A reputação só se nota quando há alternativa</h2>
+    <p class="muted">S4 com o dobro dos veículos (12, dos quais 4 pouco fiáveis), só na v2, 15 corridas cada. "Faltas" são as vezes em que um resgatador aceita e não aparece.</p>
+    <div class="painel rolar">
+      <table>
+        <thead><tr><th>Variante</th><th class="n">Escolhas para os pouco fiáveis</th><th class="n">Faltas por corrida</th><th class="n">Resgate</th></tr></thead>
+        <tbody>
+          <tr><td>S4 (6 veículos), sem reputação</td><td class="n">53%</td><td class="n">22,3</td><td class="n">76%</td></tr>
+          <tr><td>S4 (6 veículos), reputação partilhada</td><td class="n">46%</td><td class="n">19,5</td><td class="n">76%</td></tr>
+          <tr><td>Dobro dos veículos, sem reputação</td><td class="n">47%</td><td class="n">18,4</td><td class="n">78%</td></tr>
+          <tr><td>Dobro dos veículos, reputação só local (a da v1)</td><td class="n">39%</td><td class="n">14,8 <span class="dif bom">−20%</span></td><td class="n">79%</td></tr>
+          <tr><td>Dobro dos veículos, reputação partilhada (a da v2)</td><td class="n">28%</td><td class="n">10,3 <span class="dif bom">−44%</span></td><td class="n">79%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Com 6 veículos, muitas vezes o pouco fiável é o único que pode levar o lote, por isso a reputação não tem escolha. Com o dobro, a reputação partilhada corta quase metade das faltas. O resgate fica igual nos dois casos, porque a falta é detetada na hora da recolha (<code>ConfirmarColeta</code>) e tenta-se outro: custa tempo, não comida.</p>
+  </section>
+
+  <footer>Os números vêm de <code>v1/resultados/resumo.json</code> e <code>v2/resultados/resumo.json</code> (lidos quando a página abre); os textos de leitura foram escritos sobre as baterias finais de 21/11. Leitura completa em <code>docs/01-requisitos.md</code> §1.9.7 (v1) e §1.9.9 (v2), e em <code>v2/src/README.md</code>.</footer>
+</main>
+
+<script>
+let D = null;
+
+const CEN = [
+  { id: "S1", nome: "S1 · dia normal", a: ["v1", "S1"], b: ["v2", "S1"],
+    leitura: ["Há transporte de sobra, e as duas versões resgatam o mesmo. A v2 varia menos entre corridas (87–93% contra 82–99%) e desperdiça um pouco menos.",
+              "A diferença vem dos refrigerados: na v2 esperam por uma ONG em vez de irem logo para o armazém, por isso entram 88 kg no armazém em vez de 161. As mensagens sobem, quase todas por causa dos testemunhos entre doadores."] },
+  { id: "S2", nome: "S2 · pico com escassez", a: ["v1", "S2"], b: ["v2", "S2"],
+    leitura: ["650 kg para 2 resgatadores: o transporte é o teto, e nenhuma versão o resolve. A maior parte do desperdício é comida que vence no restaurante à espera de transporte, ou que sobra quando os restaurantes fecham às 04h.",
+              "A v2 sobe 6 pontos porque divide os lotes de 30 kg pelos veículos pequenos em vez de esperar por um carro. O Jain sobe (0,83 → 0,88) por causa da equidade. A v2 tem 15 corridas aqui, porque com 5 o Jain variava demasiado."] },
+  { id: "S3", nome: "S3 · falhas em cascata", a: ["v1", "S3"], b: ["v2", "S3"],
+    leitura: ["30% de desistências, 80% da zona refrigerada do armazém avariada e menos um operador. Mesmo assim, o resgate fica igual ao S1 nas duas versões: a desistência é avisada e tenta-se outro resgatador logo. A falha custa tempo, não comida.",
+              "A v2 desperdiça menos porque mete menos refrigerados num armazém que aqui quase não tem frio."] },
+  { id: "S1-sem-folga", nome: "S1 sem folga · 4 resgatadores", a: ["v1", "S1-sem-folga"], b: ["v2", "S1-sem-folga"],
+    leitura: ["Com 4 resgatadores em vez de 6, falta transporte, e é aqui que a v2 mais ganha: +9 pontos. Tirar dois resgatadores custa 22 pontos na v1 e 13 na v2.",
+              "Os lotes dividem-se pelos veículos livres. Cada viagem leva menos, por isso os km por kg sobem, mas as mensagens descem: há menos rondas de contratação a falhar à espera de um carro."] },
+  { id: "S3-sem-folga", nome: "S3 sem folga · 4 resgatadores", a: ["v1", "S3-sem-folga"], b: ["v2", "S3-sem-folga"],
+    leitura: ["O mesmo que o S1 sem folga: as falhas do S3 quase não custam nada a mais (v1: 69% contra 68%; v2: 78% contra 76%). O que pesa é haver menos veículos, e a v2 ganha 8 pontos pela mesma razão."] },
+  { id: "S4", nome: "S4 · pouco fiáveis", a: ["v1", "S4"], b: ["v2", "S4"],
+    leitura: ["Dois resgatadores faltam metade das vezes e há 3 lotes mal rotulados. A verificação apanha os 3 em todas as corridas; esses 65 kg perdem-se sempre, por isso o máximo possível é 81%.",
+              "A v1 usa reputação local e a v2 partilhada. O resgate fica igual porque a falta é detetada na hora e tenta-se outro. A diferença entre as duas reputações só aparece com mais veículos (secção mais abaixo)."] },
+  { id: "S1x2", nome: "S1×2 · escalabilidade", a: ["v1", "S1x2"], b: ["v2", "S1x2"],
+    leitura: ["Com o dobro dos agentes (um segundo bairro igual), o sistema aguenta-se, e a v2 desperdiça metade.",
+              "O custo da escala está nas mensagens (todos falam com todos) e nos km: cerca de 1/3 das entregas atravessa para o outro bairro, porque as ONGs do próprio bairro enchem."] },
+  { id: "S5", nome: "S5 · avarias no caminho (só v2)", a: ["v2", "S5-sem-transbordo"], b: ["v2", "S5"], rotA: "sem transbordo", rotB: "com transbordo",
+    leitura: ["Só existe na v2, porque na v1 não há falhas depois da recolha. Dois veículos avariam a meio do caminho 30% das vezes, com a comida a bordo.",
+              "Com transbordo, outro resgatador vai buscar a comida onde o veículo parou. Em 10 corridas houve 49 avarias e recuperaram-se 37; as outras 12 já não tinham tempo de frio ou de validade. Os transbordos também ocupam veículos, por isso vence um pouco mais de comida no restaurante à espera."] },
+];
+
+const MET = [
+  ["taxa_de_resgate", "Resgate", "pct", +1],
+  ["taxa_sem_desperdicio", "Sem desperdício (entregue + em estoque)", "pct", +1],
+  ["kg_descartados", "Desperdiçado (kg)", "kg", -1],
+  ["kg_entraram_armazem", "Entrou no armazém (kg)", "kg", 0],
+  ["km_por_kg_entregue", "km por kg entregue", "dec", -1],
+  ["equidade_jain", "Equidade entre ONGs (Jain)", "dec", +1],
+  ["mensagens_por_entrega", "Mensagens por entrega", "kg", -1],
+  ["tempo_oferta_entrega_min", "Oferta → entrega (min)", "kg", -1],
+];
+
+// arredondamento meio-para-cima, como nos documentos
+const r = (x, c) => { const f = 10 ** c; return Math.round((x + Number.EPSILON) * f) / f; };
+const pct = (x) => `${r(x * 100, 0)}%`;
+const dec = (x) => r(x, 2).toFixed(2).replace(".", ",");
+const kgf = (x) => `${r(x, 0)}`;
+const fmt = (x, t) => x == null ? "—" : t === "pct" ? pct(x) : t === "dec" ? dec(x) : kgf(x);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const dado = ([v, k]) => D[v][k];
+
+function difChip(a, b, t, dir) {
+  if (a == null || b == null) return "";
+  let d, txt;
+  if (t === "pct") { d = r(b * 100, 0) - r(a * 100, 0); txt = `${d > 0 ? "+" : ""}${d} pts`; }
+  else if (t === "dec") { d = r(b, 2) - r(a, 2); txt = `${d > 0 ? "+" : ""}${d.toFixed(2).replace(".", ",")}`; }
+  else { d = r(b, 0) - r(a, 0); txt = `${d > 0 ? "+" : ""}${d}`; }
+  const lim = t === "pct" ? 2 : t === "dec" ? 0.02 : Math.max(2, Math.abs(a) * 0.05);
+  let cls = "igual";
+  if (dir !== 0 && Math.abs(d) > lim) cls = (d * dir > 0) ? "bom" : "mau";
+  if (Math.abs(d) < 1e-9) txt = "=";
+  return `<span class="dif ${cls}">${txt}</span>`;
+}
+
+// ---- gráfico geral (halteres)
+function desenharHalteres(ativo) {
+  const svg = document.getElementById("halteres");
+  const W = 900, esq = 210, dir = 140, topo = 26, alt = 34;
+  const H = topo + CEN.length * alt + 8;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const x = (v) => esq + v * (W - esq - dir);
+  let s = "";
+  for (let t = 0; t <= 1.0001; t += 0.2) {
+    s += `<line class="grade" x1="${x(t)}" x2="${x(t)}" y1="${topo - 6}" y2="${H - 6}"/>`;
+    s += `<text class="eixo" x="${x(t)}" y="${topo - 12}" text-anchor="middle">${Math.round(t * 100)}%</text>`;
+  }
+  CEN.forEach((c, i) => {
+    const y = topo + i * alt + alt / 2;
+    const A = dado(c.a), B = dado(c.b);
+    const [a0, a1] = A.taxa_de_resgate_min_max, [b0, b1] = B.taxa_de_resgate_min_max;
+    const va = A.taxa_de_resgate, vb = B.taxa_de_resgate;
+    const corA = c.id === "S5" ? "var(--neutro)" : "var(--v1)";
+    s += `<g class="linha-cen${c.id === ativo ? " ativa" : ""}" data-id="${c.id}" tabindex="0" role="button" aria-label="${esc(c.nome)}: ${pct(va)} para ${pct(vb)}">`;
+    s += `<rect class="fundo" x="0" y="${y - alt / 2 + 2}" width="${W}" height="${alt - 4}" rx="6" fill="transparent"/>`;
+    s += `<text x="8" y="${y + 4}">${esc(c.nome)}</text>`;
+    s += `<rect x="${x(a0)}" y="${y - 8}" width="${Math.max(2, x(a1) - x(a0))}" height="5" rx="2" fill="${corA}" opacity="0.28"/>`;
+    s += `<rect x="${x(b0)}" y="${y + 3}" width="${Math.max(2, x(b1) - x(b0))}" height="5" rx="2" fill="var(--v2)" opacity="0.28"/>`;
+    s += `<line x1="${x(va)}" x2="${x(vb)}" y1="${y}" y2="${y}" stroke="var(--muted)" stroke-width="1.5"/>`;
+    s += `<circle cx="${x(va)}" cy="${y}" r="6" fill="${corA}"/>`;
+    s += `<circle cx="${x(vb)}" cy="${y}" r="6" fill="var(--v2)"/>`;
+    const d = r(vb * 100, 0) - r(va * 100, 0);
+    const lado = vb >= va ? x(Math.max(va, vb)) + 12 : x(Math.max(va, vb)) + 12;
+    s += `<text class="eixo" x="${Math.min(lado, W - 136)}" y="${y + 4}">${pct(va)} → ${pct(vb)}${d ? ` (${d > 0 ? "+" : ""}${d})` : ""}</text>`;
+    s += `</g>`;
+  });
+  svg.innerHTML = s;
+  svg.querySelectorAll(".linha-cen").forEach((g) => {
+    const ir = () => mostrar(g.dataset.id, true);
+    g.addEventListener("click", ir);
+    g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ir(); } });
+  });
+}
+
+// ---- detalhe
+const PARTES = [
+  ["kg_direto_receptores", "Direto a uma ONG", "--c-direto"],
+  ["kg_armazem_para_receptores", "Pelo armazém", "--c-armazem"],
+  ["kg_em_estoque_no_fim", "Em estoque (amanhã)", "--c-estoque"],
+  ["kg_descartados", "Desperdiçado", "--c-desp"],
+  ["kg_perdidos", "Perdido no caminho", "--c-perdido"],
+];
+
+function mostrar(id, rolar) {
+  const c = CEN.find((x) => x.id === id) || CEN[0];
+  const A = dado(c.a), B = dado(c.b);
+  const rotA = c.rotA || "v1", rotB = c.rotB || "v2";
+  const corA = c.id === "S5" ? "var(--neutro)" : "var(--v1)";
+  document.querySelectorAll("#seletor button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.id === c.id)));
+  document.getElementById("cen-nome").textContent = c.nome;
+  document.getElementById("cen-desc").textContent =
+    `${B.descricao}. Corridas: ${rotA} ${A.corridas}, ${rotB} ${B.corridas}. Oferecidos ${kgf(B.kg_gerados)} kg por noite.`;
+
+  let t = `<thead><tr><th>Indicador</th><th class="n" style="color:${corA}">${rotA}</th><th class="n" style="color:var(--v2)">${rotB}</th><th class="n">Diferença</th></tr></thead><tbody>`;
+  MET.forEach(([k, nome, tp, dir]) => {
+    t += `<tr><td>${nome}</td><td class="n">${fmt(A[k], tp)}</td><td class="n"><b>${fmt(B[k], tp)}</b></td><td class="n">${difChip(A[k], B[k], tp, dir)}</td></tr>`;
+  });
+  const mm = (d) => d.taxa_de_resgate_min_max.map((v) => r(v * 100, 0)).join("–") + "%";
+  t += `<tr><td class="muted">Resgate, mínimo–máximo</td><td class="n muted">${mm(A)}</td><td class="n muted">${mm(B)}</td><td></td></tr></tbody>`;
+  document.getElementById("cen-tab").innerHTML = t;
+
+  const total = Math.max(A.kg_gerados, B.kg_gerados);
+  const barra = (rot, d, cor) => {
+    const seg = PARTES.map(([k, n, v]) => {
+      const kgv = d[k] || 0;
+      return kgv > 0.05 ? `<div style="flex:0 0 ${(kgv / total) * 100}%;background:var(${v})" title="${n}: ${kgf(kgv)} kg"></div>` : "";
+    }).join("");
+    return `<div class="barra-linha"><span class="barra-rot" style="color:${cor}">${rot}</span><div class="barra" role="img" aria-label="${rot}: ${PARTES.map(([k, n]) => `${n} ${kgf(d[k] || 0)} kg`).join(", ")}">${seg}</div></div>`;
+  };
+  document.getElementById("cen-destino").innerHTML =
+    `<span class="eyebrow">Para onde foi a comida (kg por noite)</span>` + barra(rotA, A, corA) + barra(rotB, B, "var(--v2)");
+  document.getElementById("cen-legenda").innerHTML = PARTES.map(([k, n, v]) =>
+    `<span><i style="background:var(${v})"></i>${n} <span class="num">${kgf(A[k] || 0)} → ${kgf(B[k] || 0)}</span></span>`).join("");
+
+  const ma = A.desperdicio_por_motivo || {}, mb = B.desperdicio_por_motivo || {};
+  const motivos = [...new Set([...Object.keys(ma), ...Object.keys(mb)])]
+    .sort((p, q) => ((mb[q] || 0) + (ma[q] || 0)) - ((mb[p] || 0) + (ma[p] || 0)));
+  let m = `<thead><tr><th>Desperdício por motivo (kg)</th><th class="n">${rotA}</th><th class="n">${rotB}</th></tr></thead><tbody>`;
+  motivos.forEach((k) => {
+    const txt = k.charAt(0).toUpperCase() + k.slice(1);
+    m += `<tr><td>${esc(txt)}</td><td class="n">${ma[k] != null ? kgf(ma[k]) : "—"}</td><td class="n">${mb[k] != null ? kgf(mb[k]) : "—"}</td></tr>`;
+  });
+  document.getElementById("cen-motivos").innerHTML = m + "</tbody>";
+  document.getElementById("cen-leitura").innerHTML = c.leitura.map((p) => `<p>${esc(p)}</p>`).join("");
+
+  desenharHalteres(c.id);
+  try { localStorage.setItem("v1v2-cenario", c.id); } catch (e) {}
+  if (rolar) document.getElementById("detalhe").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+}
+
+// ---- mecanismos
+const MECS = [
+  ["Dividir um lote entre resgatadores", "Se só há veículos pequenos livres, leva-se já a parte que cabe e o resto volta à fila. Na v1, um lote de 30 kg esperava por um carro.",
+   "Sem ele, o resgate cai para perto da v1: S1-sem-folga 78% → 71%, S2 33% → 27%.", "forte", "Traz o maior ganho"],
+  ["Refrigerados esperam por uma ONG", "No primeiro terço da validade, o refrigerado fica no restaurante e volta a ser oferecido às ONGs de 20 em 20 min, em vez de ir logo para o armazém.",
+   "Sem ele, o S1-sem-folga desperdiça 75 kg em vez de 51 e mete 124 kg no armazém em vez de 81.", "forte", "Corta o desperdício"],
+  ["Distância na escolha da ONG", "Pontuação = kg − 2 × km. Na v1, a ONG que queria mais kg ganhava e a distância só desempatava.",
+   "Menos km por kg (S2: 1,79 → 1,59). No resgate, no limite da variação.", "medio", "Poupa km"],
+  ["Equidade entre ONGs", "Desconta 0,5 por cada kg que a ONG já recebeu esta noite, de todos os doadores.",
+   "Não muda o resgate; o Jain sobe em todos os cenários (S2, 15 corridas: 0,78 → 0,88).", "medio", "Reparte melhor"],
+  ["Reputação partilhada (P8, TrocarTestemunho)", "Cada doador conta aos outros o que viu de cada resgatador; o que lhe contam pesa metade do que viu.",
+   "Com o dobro dos veículos, corta 44% das faltas (só local: 20%). O resgate não muda.", "medio", "Menos faltas"],
+  ["Transbordo (cenário S5)", "Quando um veículo avaria com a comida, outro resgatador vai buscá-la onde ele parou.",
+   "S5: 78% → 82%; recupera 37 de 49 avarias.", "medio", "+4 pontos no S5"],
+  ["Poupar veículos grandes", "Penaliza deixar capacidade por usar: não ocupar o carro de 60 kg com 5 kg quando uma bicicleta os leva.",
+   "Sem efeito medido. Deixou de fazer falta quando os lotes passaram a dividir-se.", "nada", "Sem efeito medido"],
+  ["AnunciarNecessidade (P1)", "Cada ONG diz ao armazém, de hora a hora, quanto espaço tem; o armazém só oferece a quem tem espaço.",
+   "Sem efeito medido no resgate. Implementa um protocolo que já estava na análise Gaia.", "nada", "Sem efeito medido"],
+];
+
+document.getElementById("mecanismos").innerHTML = MECS.map(([n, o, v, cls, selo]) =>
+  `<div class="mec"><div><h3>${esc(n)}</h3><p class="muted" style="font-size:14px">${esc(o)}</p></div><p style="font-size:14px">${esc(v)}</p><span class="selo ${cls}">${esc(selo)}</span></div>`).join("");
+
+
+async function carregar() {
+  try {
+    const ler = async (v) => { const r = await fetch(`/api/bateria?v=${v}`); return r.ok ? r.json() : {}; };
+    D = { v1: await ler("v1"), v2: await ler("v2") };
+  } catch (e) { D = { v1: {}, v2: {} }; }
+  // só os cenários com resultados nas duas colunas (uma bateria parcial pode não os ter todos)
+  for (let i = CEN.length - 1; i >= 0; i--) if (!dado(CEN[i].a) || !dado(CEN[i].b)) CEN.splice(i, 1);
+  document.getElementById("seletor").innerHTML = CEN.map((c) =>
+    `<button type="button" data-id="${c.id}" aria-pressed="false">${esc(c.id === "S1x2" ? "S1×2" : c.id)}</button>`).join("");
+  document.querySelectorAll("#seletor button").forEach((b) => b.addEventListener("click", () => mostrar(b.dataset.id, false)));
+  if (!CEN.length) {
+    document.getElementById("cen-nome").innerHTML = '<span class="aviso">Sem resultados para comparar</span>';
+    document.getElementById("cen-desc").textContent = "Corre as baterias da v1 e da v2 (página Bateria de testes, ou python -m v1.src.experimentos e python -m v2.src.experimentos) e volta a abrir esta página.";
+    return;
+  }
+  let inicial = "S2";
+  try { inicial = localStorage.getItem("v1v2-cenario") || "S2"; } catch (e) {}
+  mostrar(inicial, false);
+}
+carregar();
+</script>
+</body>
+</html>

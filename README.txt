@@ -69,6 +69,9 @@ Todos os comandos correm a partir da pasta food_rescue (onde está este ficheiro
        - Resultados: indicadores, para onde foi a comida, desperdício por
          motivo, quanto recebeu cada receptor, resgatadores e sobras;
        - Comparar cenários: médias das baterias de testes (e v1 contra v2);
+       - v1 contra v2: cada cenário lado a lado nas duas versões (para onde
+         foi a comida, desperdício por motivo) e o que vale cada mecanismo
+         da v2;
        - Bateria de testes: correr vários cenários várias vezes;
        - Como funciona: agentes, protocolos e regras.
      A interface só lança os mesmos comandos do terminal (abaixo) e lê os

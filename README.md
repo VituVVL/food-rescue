@@ -20,7 +20,8 @@ como linha de base (`python -m v1.src.main S1`).
 | [`docs/02-analise-gaia.md`](docs/02-analise-gaia.md) | Fase 1, análise Gaia: sub-organizações, ambiente, papéis, interações preliminares, regras organizacionais. §2.6: como se resolveu o design | Final (com P1 e P8 da v2) |
 | [`docs/03-interacoes-fipa.md`](docs/03-interacoes-fipa.md) | Speech Acts, FIPA-ACL, Contract Net; os nossos protocolos (modelo de interações do design arquitetural) | Final (com P1 e P8 da v2) |
 | [`README.txt`](README.txt), `requirements.txt` | Instalação e execução (entrega); dependências com versões | Final |
-| `interface/` | Interface web local: correr cenários, mapa animado, resultados e comparação (`python -m interface`) | Final |
+| `interface/` | Interface web local: correr cenários, mapa animado, resultados, comparação de cenários e página "v1 contra v2" (`python -m interface`) | Final |
+| `entrega/` | Os dois pacotes de entrega, para escolher: `v1/` (a v1 entregue, a v2 como experimento) e `v2/` (a v2 entregue, a v1 como linha de base), cada um com a apresentação (`.pptx`, `.pdf` e `.pdf` com as notas do orador) e o ZIP. `v1/original_20-11/` guarda a entrega de 20/11; `fonte_apresentacao/` tem o gerador do deck da v2. Só no repositório (não vai dentro dos ZIP) | Final |
 | `v0/` | Protótipo de referência (exploração inicial do SPADE); **não é a implementação final** | Referência |
 | [`v1/guia_v1.html`](v1/guia_v1.html) | Modelo v1, feito pelo grupo e mais simples: restaurantes como doadores, **um armazém** com zonas e operadores voluntários, ONGs e abrigos como receptores. Inclui o roteiro até ao código | Análise preliminar |
 | [`v1/src/`](v1/src/README.md) | Implementação do grupo, **linha de base**. Fatias 1 a 4: restaurante → ONG → resgatador, armazém com zonas e operadores, reoferta do estoque (FEFO), falhas, nova tentativa, reputação, cenários e métricas. `python -m v1.src.main S1`; `python -m v1.src.experimentos` | Final |

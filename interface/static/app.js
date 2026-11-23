@@ -30,7 +30,7 @@ const ESTADO = { versao: "v2", info: null, resultado: null, linhasVistas: 0, aCo
 // ============================================================================
 // Navegação
 // ============================================================================
-document.querySelectorAll("nav a").forEach((a) =>
+document.querySelectorAll("nav a[data-pag]").forEach((a) =>   // "v1 contra v2" é uma página à parte
   a.addEventListener("click", () => mostrarPagina(a.dataset.pag)));
 function mostrarPagina(p) {
   document.querySelectorAll("nav a").forEach((a) => a.classList.toggle("ativo", a.dataset.pag === p));
