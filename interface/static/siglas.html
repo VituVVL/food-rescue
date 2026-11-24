@@ -1,0 +1,129 @@
+<!-- Siglas e medidas: conteúdo único, carregado pela aba "Siglas e medidas" do painel
+     (index.html) e pela página "v1 contra v2". Editar só aqui. Estilo em siglas.css. -->
+<div class="gl-topo">
+  <span class="gl-olho">Glossário · para consultar</span>
+  <p class="gl-intro">O que quer dizer cada indicador, de onde vêm as fórmulas e o que são as siglas dos documentos (G, P, OL, OS). Os pesos (2 por km, 0,5 por testemunho, 0,5 por kg de folga) foram escolhidos por nós, não otimizados; o que os justifica são as medições (ablação e cenários próprios, na página "v1 contra v2").</p>
+  <nav class="gl-indice" aria-label="Índice do glossário">
+    <button type="button" data-ir="gl-resgate">Taxa de resgate</button>
+    <button type="button" data-ir="gl-tempo">Oferta → entrega</button>
+    <button type="button" data-ir="gl-msg">Mensagens por entrega</button>
+    <button type="button" data-ir="gl-km">km por kg</button>
+    <button type="button" data-ir="gl-jain">Jain</button>
+    <button type="button" data-ir="gl-desp">Desperdício por motivo</button>
+    <button type="button" data-ir="gl-faltas">Faltas</button>
+    <button type="button" data-ir="gl-ong">Pontuação da ONG</button>
+    <button type="button" data-ir="gl-rep">Reputação e custo</button>
+    <button type="button" data-ir="gl-objetivos">G0–G7</button>
+    <button type="button" data-ir="gl-p">P1–P8</button>
+    <button type="button" data-ir="gl-olos">OL e OS</button>
+    <button type="button" data-ir="gl-termos">Contract Net, ablação, transbordo</button>
+  </nav>
+</div>
+
+<h3 class="gl-grupo">Indicadores</h3>
+<dl class="gl-lista">
+  <div class="gl-ficha" id="gl-resgate"><dt>Taxa de resgate</dt>
+    <dd><p>Kg que chegaram a uma ONG ou abrigo ÷ kg oferecidos pelos restaurantes. A comida que entra no armazém só conta quando sai para uma ONG.</p></dd></div>
+
+  <div class="gl-ficha" id="gl-tempo"><dt>Oferta → entrega (min)</dt>
+    <dd><p>Minutos simulados desde que o restaurante gera o lote até a comida chegar a uma ONG, em média sobre todas as partes entregues. Junta dois caminhos: direto (cerca de 1h30–2h) e pelo armazém (cerca de 5h, à espera de uma ONG com espaço).</p>
+    <p>O que mais pesa é a capacidade das ONGs, não o transporte: no S1 oferecem-se 335 kg até às 22h, mas as 5 ONGs começam com espaço para 145 kg e libertam 33 kg por hora, à medida que distribuem.</p></dd></div>
+
+  <div class="gl-ficha" id="gl-msg"><dt>Mensagens por entrega</dt>
+    <dd><p>Todas as mensagens FIPA-ACL da noite, de todos os agentes, ÷ entregas confirmadas (às ONGs e ao armazém). No S1 da v2, cerca de metade são do Contract Net de transporte (cada pedido vai a todos os resgatadores e todos respondem), um quinto são ofertas de comida e um oitavo testemunhos.</p>
+    <p>Sobe com o número de agentes (S1×2: cada pedido vai a 12 resgatadores, cada testemunho a 11 doadores) e quando há comida que nunca chega (S2): essa comida continua a gerar ofertas e pedidos até vencer, sem somar entregas.</p></dd></div>
+
+  <div class="gl-ficha" id="gl-km"><dt>km por kg entregue</dt>
+    <dd><p>Todos os km rodados na noite ÷ kg que chegaram às ONGs. Contam também os km que não levaram comida a ninguém: o resgatador que desiste faz metade do caminho até à recolha antes de avisar (conta só essa ida); viagens que acabam em recusa ou acidente; no S5, o veículo avariado (até meio do caminho) e o que vai fazer o transbordo. As viagens até ao armazém também contam.</p></dd></div>
+
+  <div class="gl-ficha" id="gl-jain"><dt>Equidade: índice de Jain</dt>
+    <dd><p class="gl-formula">J = (x₁ + … + xₙ)² ÷ (n × (x₁² + … + xₙ²))</p>
+    <p>Proposto por Raj Jain, Dah-Ming Chiu e William Hawe (1984) para medir a justiça na partilha de recursos entre os utilizadores de uma rede. Aqui, xᵢ são os kg que o receptor <i>i</i> recebeu na noite e <i>n</i> é o número de receptores.</p>
+    <p>Vale 1 se todos recebem o mesmo e 1/n se um só recebe tudo; J = k/n lê-se "como se só k dos n tivessem recebido, em partes iguais". Exemplo com 5 ONGs que recebem 100, 100, 100, 100 e 0 kg: 400² ÷ (5 × 40 000) = 0,80, como se 4 das 5 tivessem recebido.</p>
+    <p>Mede igualdade em kg, não em proporção à necessidade (as ONGs pedem de 20 a 40 kg), por isso 1 não é exatamente o ideal.</p></dd></div>
+
+  <div class="gl-ficha" id="gl-desp"><dt>Desperdício por motivo</dt>
+    <dd><p>Cada kg perdido tem um só motivo, pelo sítio onde estava:</p>
+    <ul>
+      <li><b>Venceu no restaurante, à espera de transporte:</b> tinha destino, mas nenhum resgatador livre antes de vencer.</li>
+      <li><b>Venceu no restaurante, sem destino:</b> nem as ONGs nem o armazém tinham espaço, ou (v2) um refrigerado esperava por uma ONG.</li>
+      <li><b>Venceu no armazém:</b> em estoque.</li>
+      <li><b>Recusado na entrega, frio:</b> a caixa térmica falhou na viagem (5% por transporte), o lote chega quente e quem recebe recusa. Se a viagem demorasse de mais para o frio, o resgatador já a teria recusado antes de aceitar.</li>
+      <li><b>Mal rotulado:</b> o resgatador mede a temperatura na recolha e recusa levá-lo.</li>
+      <li><b>Sobra do dia:</b> o que o restaurante ainda tinha às 04h.</li>
+      <li><b>Ficou no restaurante, nenhum veículo consegue a viagem:</b> todos recusam por um motivo que não passa (capacidade, sem caixa térmica, viagem longa de mais para o frio). Na página "v1 contra v2", na barra "Para onde foi a comida", aparece à parte como "Sem veículo possível".</li>
+      <li><b>Perdido no caminho</b> (S5): acidente, ou avaria sem transbordo possível.</li>
+    </ul></dd></div>
+
+  <div class="gl-ficha" id="gl-faltas"><dt>Faltas por noite</dt>
+    <dd><p>Quantas vezes, numa noite, o resgatador escolhido aceitou e não apareceu (o doador dá por isso pela ConfirmarColeta, P4). É uma média sobre as corridas, não uma percentagem: uma noite tem dezenas de escolhas de resgatador (cada parte de lote, cada viagem do armazém, cada nova tentativa).</p></dd></div>
+</dl>
+
+<h3 class="gl-grupo">Como os agentes escolhem</h3>
+<dl class="gl-lista">
+  <div class="gl-ficha" id="gl-ong"><dt>Pontuação da ONG</dt>
+    <dd><p class="gl-formula">pontuação = kg − 2 × km − 0,5 × kg que a ONG já recebeu esta noite</p>
+    <p>Cada ONG diz na proposta quantos kg quer e quanto já recebeu. O restaurante reparte o lote pelas ONGs da maior para a menor pontuação; o que nenhuma quer vai, numa segunda ronda, ao armazém. Lê-se: 1 km a mais vale 2 kg; cada kg já recebido desconta meio kg. Na v1 só contavam os kg, e a distância desempatava.</p>
+    <p>Exemplo: ONG A quer 20 kg, a 6 km, já recebeu 10 → 20 − 12 − 5 = 3. ONG B quer 15 kg, a 2 km, ainda não recebeu nada → 15 − 4 = 11. B fica com a primeira parte.</p></dd></div>
+
+  <div class="gl-ficha" id="gl-rep"><dt>Reputação e escolha do resgatador</dt>
+    <dd><p class="gl-formula">reputação = (cumpridas + 1) ÷ (cumpridas + falhas + 2)</p>
+    <p>O +1 e o +2 são a suavização de Laplace: um desconhecido vale 0,5 e ninguém chega a 0, por isso a reputação pondera mas nunca exclui. Na v2, o que os outros doadores contam (P8) soma-se com metade do peso, porque um testemunho pode estar errado.</p>
+    <p class="gl-formula">custo = tempo proposto ÷ reputação + 0,5 × kg de capacidade por usar</p>
+    <p>Ganha o menor custo; quanto maior a reputação, menor o custo. Exemplo: o doador viu o carro2 cumprir 2 e falhar 1, (2 + 1) ÷ (3 + 2) = 0,60; os outros contaram-lhe 1 cumprida e 4 falhas, que valem 0,5 e 2, e a reputação desce para (2,5 + 1) ÷ (2,5 + 3 + 2) = 0,47. A mesma proposta de 30 min passa de 50 para 64.</p>
+    <p>A segunda parcela (v2) poupa os veículos grandes. Lote de 10 kg: carro de 60 kg a 20 min custa 20 + 0,5 × 50 = 45; bicicleta de carga de 25 kg a 30 min custa 30 + 0,5 × 15 = 37,5. Vai a bicicleta, e o carro fica livre para um lote grande ou de frio.</p>
+    <p>Código: <code>v2/src/doador.py</code>, funções <code>reputacao</code> e <code>escolher_resgatador</code>.</p></dd></div>
+</dl>
+
+<h3 class="gl-grupo">Siglas e termos do modelo</h3>
+<dl class="gl-lista">
+  <div class="gl-ficha" id="gl-objetivos"><dt>G0–G7: objetivos</dt>
+    <dd><p>O modelo de objetivos (<code>docs/01</code> §1.2). <b>G0</b> é o objetivo principal: maximizar a comida segura que chega a quem precisa antes de expirar, sem coordenador central. G1 a G7 decompõem-no:</p>
+    <ul>
+      <li><b>G1</b> tornar os excedentes visíveis logo que surgem</li>
+      <li><b>G2</b> associar cada lote à necessidade mais adequada</li>
+      <li><b>G3</b> garantir transporte com voluntários disponíveis e capazes</li>
+      <li><b>G4</b> preservar a segurança alimentar (validade, cadeia de frio)</li>
+      <li><b>G5</b> recuperar de falhas</li>
+      <li><b>G6</b> promover confiança (verificação, reputação)</li>
+      <li><b>G7</b> distribuir de forma justa entre receptores</li>
+    </ul>
+    <p>G1–G5 são <i>hard goals</i> (cumprem-se ou não); G6 e G7 são <i>soft goals</i> (qualidades que se maximizam), como no Tropos. Os documentos usam estes códigos para ligar cada métrica, requisito e regra ao objetivo que serve; por exemplo, o Jain mede o G7 e a regra OS4 (frio) serve o G4.</p></dd></div>
+
+  <div class="gl-ficha" id="gl-p"><dt>P1–P8: protocolos</dt>
+    <dd><p>Os protocolos do modelo de interações da análise Gaia (<code>docs/02</code> §2.4):</p>
+    <ul>
+      <li><b>P1</b> AnunciarNecessidade: a ONG diz ao armazém que espaço tem (só v2)</li>
+      <li><b>P2</b> AnunciarOferta: para onde vai o lote</li>
+      <li><b>P3</b> ContratarResgate: quem o leva (Contract Net)</li>
+      <li><b>P4</b> ConfirmarColeta: o resgatador confirma a recolha</li>
+      <li><b>P5</b> EntregarLote: entrega e inspeção</li>
+      <li><b>P6</b> DistribuirTarefas: operadores do armazém</li>
+      <li><b>P7</b> TratarImprevisto: desistência, falta, avaria</li>
+      <li><b>P8</b> TrocarTestemunho: reputação partilhada (só v2)</li>
+    </ul></dd></div>
+
+  <div class="gl-ficha" id="gl-olos"><dt>OL e OS: regras organizacionais</dt>
+    <dd><p>Regras da organização como um todo, não de um agente (Gaia, <code>docs/02</code> §2.5). <b>OL</b> são de <i>liveness</i>: algo bom acaba por acontecer. <b>OS</b> são de <i>safety</i>: algo mau nunca acontece.</p>
+    <ul>
+      <li><b>OL1</b> cada lote segue oferta → transporte → recolha → entrega</li>
+      <li><b>OL2</b> uma falha de transporte leva a nova tentativa, enquanto o lote for seguro</li>
+      <li><b>OL3</b> toda a entrega é inspecionada e alimenta a reputação</li>
+      <li><b>OL4</b> nenhuma ONG com necessidade fica esquecida</li>
+      <li><b>OL5</b> o que entra no armazém volta a ser oferecido ou é descartado</li>
+      <li><b>OL6</b> toda a tarefa do armazém acaba concluída ou volta ao quadro</li>
+      <li><b>OS1</b> sem coordenador central: cada um decide com o que sabe</li>
+      <li><b>OS2</b> um lote nunca está prometido a dois destinos nem a dois resgatadores</li>
+      <li><b>OS3</b> quem entrega não certifica a entrega; quem doa não certifica o próprio alimento</li>
+      <li><b>OS4</b> nunca mais de 60 min fora do frio</li>
+      <li><b>OS5</b> nunca se entrega alimento expirado ou inseguro</li>
+      <li><b>OS6</b> limites físicos: capacidade dos veículos e das zonas; um operador, uma tarefa</li>
+      <li><b>OS7</b> nenhuma mensagem leva dados pessoais</li>
+      <li><b>OS8</b> cada zona do armazém só guarda a sua categoria</li>
+    </ul></dd></div>
+
+  <div class="gl-ficha" id="gl-termos"><dt>Contract Net, ablação, transbordo</dt>
+    <dd><p><b>Contract Net:</b> o protocolo FIPA de contratação. Quem precisa manda um pedido de propostas (<code>cfp</code>) a todos; cada um responde <code>propose</code> ou <code>refuse</code>; quem pediu escolhe e responde <code>accept-proposal</code> ao escolhido e <code>reject-proposal</code> aos outros. Usa-se para escolher o destino (P2) e o resgatador (P3).</p>
+    <p><b>Ablação:</b> desligar um mecanismo de cada vez e ver o que muda, para saber quanto vale cada um.</p>
+    <p><b>Transbordo:</b> passar a carga de um veículo para outro (em inglês, <i>transshipment</i>). No S5, quando um veículo avaria com a comida, outro vai buscá-la onde ele parou.</p></dd></div>
+</dl>

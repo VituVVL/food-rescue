@@ -172,6 +172,13 @@ class Pedido(SimpleHTTPRequestHandler):
     def log_message(self, *a):          # sem ruído no terminal
         pass
 
+    def end_headers(self):
+        # Páginas, CSS e JS: o navegador confirma sempre se mudaram (resposta 304 se não),
+        # para uma versão nova da interface aparecer sem ter de forçar a atualização.
+        if not self.path.startswith("/api/"):
+            self.send_header("Cache-Control", "no-cache")
+        super().end_headers()
+
     def responder(self, dados, estado=HTTPStatus.OK):
         corpo = json.dumps(dados, ensure_ascii=False).encode("utf-8")
         self.send_response(estado)

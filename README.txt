@@ -65,7 +65,8 @@ Todos os comandos correm a partir da pasta food_rescue (onde está este ficheiro
          falha, reputação, fecho, tolerâncias...) e correr; os acontecimentos
          aparecem em direto;
        - Mapa da noite: repetição animada da corrida (quem levou o quê, de onde,
-         para onde), com o relógio da noite;
+         para onde), com o relógio da noite; escolhe-se entre as 5 corridas
+         mais recentes;
        - Resultados: indicadores, para onde foi a comida, desperdício por
          motivo, quanto recebeu cada receptor, resgatadores e sobras;
        - Comparar cenários: médias das baterias de testes (e v1 contra v2);
@@ -73,7 +74,9 @@ Todos os comandos correm a partir da pasta food_rescue (onde está este ficheiro
          foi a comida, desperdício por motivo) e o que vale cada mecanismo
          da v2;
        - Bateria de testes: correr vários cenários várias vezes;
-       - Como funciona: agentes, protocolos e regras.
+       - Como funciona: agentes, protocolos e regras;
+       - Siglas e medidas: o que mede cada indicador (com as fórmulas, o
+         índice de Jain, a reputação) e as siglas P1-P8, OL e OS.
      A interface só lança os mesmos comandos do terminal (abaixo) e lê os
      resultados; não faz parte do sistema multiagente.
 
@@ -140,6 +143,11 @@ mudam só o que o cenário testa.
 5. RESULTADOS PRINCIPAIS (v2, a versão entregue; médias de 5 a 15 corridas)
 ---------------------------------------------------------------------------
   Taxa de resgate = kg que chegaram a quem precisa / kg oferecidos.
+  Equidade = índice de Jain sobre os kg recebidos por cada receptor:
+  J = (x1 + ... + xn)^2 / (n x (x1^2 + ... + xn^2)); 1 = todos recebem o
+  mesmo, 1/n = um só recebe tudo (Jain, Chiu e Hawe, 1984).
+  O que quer dizer cada indicador (e as siglas P1-P8, OL, OS): docs/01-requisitos.md
+  §1.7, docs/02-analise-gaia.md §2.4-2.5 e a aba "Siglas e medidas" da interface.
 
                  v1 (linha de base)   v2
     S1                 0,91          0,91   (desperdício 27 -> 21 kg)

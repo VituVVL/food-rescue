@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="siglas.css">
 <style>
 /* Layout: uma coluna de leitura; resumo (gráfico de todos os cenários) → detalhe de um cenário → mecanismos → decidir */
 :root {
@@ -139,6 +140,11 @@ footer { font-size: 13px; color: var(--muted); }
 .voltar { font-size: 14px; color: var(--v2); text-decoration: none; font-weight: 500; align-self: flex-start; }
 .voltar:hover { text-decoration: underline; }
 .aviso { color: var(--mau); }
+.ligacao { color: var(--v2); font-weight: 500; text-decoration: none; }
+.ligacao:hover { text-decoration: underline; }
+.nota-tab { font-size: 12px; color: var(--muted); margin-top: 6px; }
+.mec .onde { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
 code { font-family: var(--font-num); font-size: 0.92em; }
 @media (prefers-reduced-motion: no-preference) { .barra div { transition: flex-basis 0.35s ease; } }
 </style>
@@ -150,7 +156,7 @@ code { font-family: var(--font-num); font-size: 0.92em; }
     <span class="eyebrow">Food Rescue Descentralizado · ISIA 2026/27 · tema K</span>
     <h1>v1 ou v2: o que muda, cenário a cenário</h1>
     <p class="muted">Os mesmos cenários e as mesmas seeds nas duas versões. A v2 é a v1 com sete mecanismos a mais, cada um com um interruptor em <code>v2/src/config.py</code>. Os números são as médias das baterias de testes de cada versão.</p>
-    <div class="chave"><span><i class="ponto v1"></i>v1</span><span><i class="ponto v2"></i>v2</span><span>Barra clara: mínimo–máximo entre corridas</span></div>
+    <div class="chave"><span><i class="ponto v1"></i>v1</span><span><i class="ponto v2"></i>v2</span><span>Barra clara: mínimo–máximo entre corridas</span><span><a class="ligacao" href="#siglas">Siglas e medidas, explicadas ↓</a></span></div>
   </header>
 
   <section aria-labelledby="t-resumo">
@@ -173,7 +179,8 @@ code { font-family: var(--font-num); font-size: 0.92em; }
         <div style="display:flex;flex-direction:column;gap:18px;min-width:0">
           <div class="destino" id="cen-destino"></div>
           <div class="legenda" id="cen-legenda"></div>
-          <div class="rolar"><table id="cen-motivos"></table></div>
+          <div class="rolar"><table id="cen-motivos"></table>
+            <p class="nota-tab">Cada linha diz onde estava a comida quando se perdeu; as linhas não se sobrepõem. Passa o rato por cima para ver o motivo tal como fica no registo.</p></div>
         </div>
       </div>
       <div class="leitura" id="cen-leitura"></div>
@@ -182,16 +189,16 @@ code { font-family: var(--font-num); font-size: 0.92em; }
 
   <section aria-labelledby="t-mec">
     <h2 id="t-mec">Os mecanismos da v2 e o que cada um vale</h2>
-    <p class="muted">Medido na ablação: desliga-se um mecanismo de cada vez nos dois cenários onde falta transporte (S1-sem-folga e S2, 5 corridas por linha). Diferenças de resgate abaixo de ~3 pontos estão dentro da variação entre corridas.</p>
+    <p class="muted">Cada linha diz onde foi medida. Seis mecanismos medem-se na <b>ablação</b>: desliga-se um de cada vez nos dois cenários onde falta transporte (S1-sem-folga e S2, 5 corridas por linha). Com folga (S1, S3, S4) a v1 e a v2 resgatam o mesmo, por isso aí não há ganho para repartir. A reputação partilhada mede-se no S4 com o dobro dos veículos (secção seguinte) e o transbordo no S5 contra o S5-sem-transbordo. Diferenças de resgate abaixo de ~3 pontos estão dentro da variação entre corridas.</p>
     <div class="painel" id="mecanismos"></div>
   </section>
 
   <section aria-labelledby="t-rep">
     <h2 id="t-rep">A reputação só se nota quando há alternativa</h2>
-    <p class="muted">S4 com o dobro dos veículos (12, dos quais 4 pouco fiáveis), só na v2, 15 corridas cada. "Faltas" são as vezes em que um resgatador aceita e não aparece.</p>
+    <p class="muted">S4 com o dobro dos veículos (12, dos quais 4 pouco fiáveis), só na v2, 15 corridas cada. "Faltas" são as vezes em que o resgatador escolhido aceita e não aparece. É uma contagem por noite, não uma percentagem: uma noite tem dezenas de escolhas de resgatador (uma por cada parte de lote, cada viagem do armazém e cada nova tentativa), e cada falta obriga a escolher outra vez.</p>
     <div class="painel rolar">
       <table>
-        <thead><tr><th>Variante</th><th class="n">Escolhas para os pouco fiáveis</th><th class="n">Faltas por corrida</th><th class="n">Resgate</th></tr></thead>
+        <thead><tr><th>Variante</th><th class="n">Escolhas para os pouco fiáveis</th><th class="n">Faltas por noite (média)</th><th class="n">Resgate</th></tr></thead>
         <tbody>
           <tr><td>S4 (6 veículos), sem reputação</td><td class="n">53%</td><td class="n">22,3</td><td class="n">76%</td></tr>
           <tr><td>S4 (6 veículos), reputação partilhada</td><td class="n">46%</td><td class="n">19,5</td><td class="n">76%</td></tr>
@@ -202,6 +209,11 @@ code { font-family: var(--font-num); font-size: 0.92em; }
       </table>
     </div>
     <p>Com 6 veículos, muitas vezes o pouco fiável é o único que pode levar o lote, por isso a reputação não tem escolha. Com o dobro, a reputação partilhada corta quase metade das faltas. O resgate fica igual nos dois casos, porque a falta é detetada na hora da recolha (<code>ConfirmarColeta</code>) e tenta-se outro: custa tempo, não comida.</p>
+  </section>
+
+  <section aria-labelledby="t-siglas" id="siglas">
+    <h2 id="t-siglas">Siglas e medidas</h2>
+    <div class="gl gl-auto" id="siglas-conteudo"><p>A carregar… (se não aparecer, abre a aba "Siglas e medidas" do painel)</p></div>
   </section>
 
   <footer>Os números vêm de <code>v1/resultados/resumo.json</code> e <code>v2/resultados/resumo.json</code> (lidos quando a página abre); os textos de leitura foram escritos sobre as baterias finais de 21/11. Leitura completa em <code>docs/01-requisitos.md</code> §1.9.7 (v1) e §1.9.9 (v2), e em <code>v2/src/README.md</code>.</footer>
@@ -314,8 +326,25 @@ const PARTES = [
   ["kg_armazem_para_receptores", "Pelo armazém", "--c-armazem"],
   ["kg_em_estoque_no_fim", "Em estoque (amanhã)", "--c-estoque"],
   ["kg_descartados", "Desperdiçado", "--c-desp"],
-  ["kg_perdidos", "Perdido no caminho", "--c-perdido"],
+  ["kg_perdidos", "Sem veículo possível (ficou no restaurante)", "--c-perdido"],
 ];
+
+// Motivo de desperdício como fica no registo -> texto que diz ONDE estava a comida.
+// As três "validade expirada" são sítios diferentes, não se sobrepõem.
+function rotuloMotivo(k) {
+  if (k === "validade expirada") return "Venceu no armazém (em estoque)";
+  if (k === "validade expirada sem destino") return "Venceu no restaurante, sem destino";
+  if (k === "validade expirada antes do transporte") return "Venceu no restaurante, à espera de transporte";
+  if (k.includes("rotulagem")) return "Mal rotulado: já estava quente na recolha";
+  if (k.includes("cadeia de frio")) return "Recusado na entrega: chegou quente (caixa térmica falhou)";
+  if (k.includes("fechou sem transporte")) return "Sobra do dia: às 04h, ainda sem transporte";
+  if (k.includes("fechou sem destino")) return "Sobra do dia: às 04h, ainda sem destino";
+  if (k.startsWith("nenhum resgatador")) return "Ficou no restaurante: nenhum veículo consegue a viagem";
+  if (k.includes("acidente")) return "Perdido no caminho: acidente";
+  if (k.includes("transbordo imposs")) return "Perdido no caminho: avaria, transbordo impossível (frio ou validade)";
+  if (k.includes("sem transbordo")) return "Perdido no caminho: avaria (sem transbordo)";
+  return k.charAt(0).toUpperCase() + k.slice(1);
+}
 
 function mostrar(id, rolar) {
   const c = CEN.find((x) => x.id === id) || CEN[0];
@@ -353,8 +382,7 @@ function mostrar(id, rolar) {
     .sort((p, q) => ((mb[q] || 0) + (ma[q] || 0)) - ((mb[p] || 0) + (ma[p] || 0)));
   let m = `<thead><tr><th>Desperdício por motivo (kg)</th><th class="n">${rotA}</th><th class="n">${rotB}</th></tr></thead><tbody>`;
   motivos.forEach((k) => {
-    const txt = k.charAt(0).toUpperCase() + k.slice(1);
-    m += `<tr><td>${esc(txt)}</td><td class="n">${ma[k] != null ? kgf(ma[k]) : "—"}</td><td class="n">${mb[k] != null ? kgf(mb[k]) : "—"}</td></tr>`;
+    m += `<tr><td title="${esc(k)}">${esc(rotuloMotivo(k))}</td><td class="n">${ma[k] != null ? kgf(ma[k]) : "—"}</td><td class="n">${mb[k] != null ? kgf(mb[k]) : "—"}</td></tr>`;
   });
   document.getElementById("cen-motivos").innerHTML = m + "</tbody>";
   document.getElementById("cen-leitura").innerHTML = c.leitura.map((p) => `<p>${esc(p)}</p>`).join("");
@@ -367,25 +395,25 @@ function mostrar(id, rolar) {
 // ---- mecanismos
 const MECS = [
   ["Dividir um lote entre resgatadores", "Se só há veículos pequenos livres, leva-se já a parte que cabe e o resto volta à fila. Na v1, um lote de 30 kg esperava por um carro.",
-   "Sem ele, o resgate cai para perto da v1: S1-sem-folga 78% → 71%, S2 33% → 27%.", "forte", "Traz o maior ganho"],
+   "Sem ele, o resgate cai para perto da v1: S1-sem-folga 78% → 71%, S2 33% → 27%.", "forte", "Traz o maior ganho", "Ablação (S1-sem-folga e S2)"],
   ["Refrigerados esperam por uma ONG", "No primeiro terço da validade, o refrigerado fica no restaurante e volta a ser oferecido às ONGs de 20 em 20 min, em vez de ir logo para o armazém.",
-   "Sem ele, o S1-sem-folga desperdiça 75 kg em vez de 51 e mete 124 kg no armazém em vez de 81.", "forte", "Corta o desperdício"],
+   "Sem ele, o S1-sem-folga desperdiça 75 kg em vez de 51 e mete 124 kg no armazém em vez de 81.", "forte", "Corta o desperdício", "Ablação (S1-sem-folga e S2)"],
   ["Distância na escolha da ONG", "Pontuação = kg − 2 × km. Na v1, a ONG que queria mais kg ganhava e a distância só desempatava.",
-   "Menos km por kg (S2: 1,79 → 1,59). No resgate, no limite da variação.", "medio", "Poupa km"],
+   "Menos km por kg (S2: 1,79 → 1,59). No resgate, no limite da variação.", "medio", "Poupa km", "Ablação (S1-sem-folga e S2)"],
   ["Equidade entre ONGs", "Desconta 0,5 por cada kg que a ONG já recebeu esta noite, de todos os doadores.",
-   "Não muda o resgate; o Jain sobe em todos os cenários (S2, 15 corridas: 0,78 → 0,88).", "medio", "Reparte melhor"],
+   "Não muda o resgate; o Jain sobe em todos os cenários (S2, 15 corridas: 0,78 → 0,88).", "medio", "Reparte melhor", "Ablação (S1-sem-folga e S2) e S2 com 15 corridas, com e sem"],
   ["Reputação partilhada (P8, TrocarTestemunho)", "Cada doador conta aos outros o que viu de cada resgatador; o que lhe contam pesa metade do que viu.",
-   "Com o dobro dos veículos, corta 44% das faltas (só local: 20%). O resgate não muda.", "medio", "Menos faltas"],
+   "Com o dobro dos veículos, corta 44% das faltas (só local: 20%). O resgate não muda.", "medio", "Menos faltas", "S4 e S4 com o dobro dos veículos: sem reputação, só local e partilhada (secção seguinte)"],
   ["Transbordo (cenário S5)", "Quando um veículo avaria com a comida, outro resgatador vai buscá-la onde ele parou.",
-   "S5: 78% → 82%; recupera 37 de 49 avarias.", "medio", "+4 pontos no S5"],
-  ["Poupar veículos grandes", "Penaliza deixar capacidade por usar: não ocupar o carro de 60 kg com 5 kg quando uma bicicleta os leva.",
-   "Sem efeito medido. Deixou de fazer falta quando os lotes passaram a dividir-se.", "nada", "Sem efeito medido"],
+   "S5: 78% → 82%; recupera 37 de 49 avarias.", "medio", "+4 pontos no S5", "S5 contra S5-sem-transbordo (10 corridas cada)"],
+  ["Poupar veículos grandes", "Na escolha do resgatador, soma-se 0,5 min por cada kg de capacidade que ficaria por usar. Lote de 10 kg: carro de 60 kg a 20 min custa 20 + 0,5 × 50 = 45; bicicleta de carga de 25 kg a 30 min custa 30 + 0,5 × 15 = 37,5. Vai a bicicleta, e o carro fica livre para um lote grande ou de frio.",
+   "Sem efeito medido no resgate: servia para um lote grande não esperar por um carro, e isso deixou de acontecer quando os lotes passaram a dividir-se. Fica porque não custa comida e porque é a regra que um coordenador humano usaria (o veículo mais pequeno que serve).", "nada", "Sem efeito medido", "Ablação (S1-sem-folga e S2)"],
   ["AnunciarNecessidade (P1)", "Cada ONG diz ao armazém, de hora a hora, quanto espaço tem; o armazém só oferece a quem tem espaço.",
-   "Sem efeito medido no resgate. Implementa um protocolo que já estava na análise Gaia.", "nada", "Sem efeito medido"],
+   "Sem efeito medido no resgate: a ONG sem espaço já recusava a oferta, por isso o P1 só poupa essas recusas, e os anúncios também custam mensagens. Fica porque completa os 8 protocolos da análise Gaia.", "nada", "Sem efeito medido", "Ablação (S1-sem-folga e S2)"],
 ];
 
-document.getElementById("mecanismos").innerHTML = MECS.map(([n, o, v, cls, selo]) =>
-  `<div class="mec"><div><h3>${esc(n)}</h3><p class="muted" style="font-size:14px">${esc(o)}</p></div><p style="font-size:14px">${esc(v)}</p><span class="selo ${cls}">${esc(selo)}</span></div>`).join("");
+document.getElementById("mecanismos").innerHTML = MECS.map(([n, o, v, cls, selo, onde]) =>
+  `<div class="mec"><div><h3>${esc(n)}</h3><p class="muted" style="font-size:14px">${esc(o)}</p></div><div><p style="font-size:14px">${esc(v)}</p><p class="onde">Medido em: ${esc(onde)}</p></div><span class="selo ${cls}">${esc(selo)}</span></div>`).join("");
 
 
 async function carregar() {
@@ -407,6 +435,22 @@ async function carregar() {
   try { inicial = localStorage.getItem("v1v2-cenario") || "S2"; } catch (e) {}
   mostrar(inicial, false);
 }
+// Siglas e medidas: o mesmo conteúdo da aba do painel (siglas.html), carregado daqui.
+async function carregarSiglas() {
+  const caixa = document.getElementById("siglas-conteudo");
+  try {
+    const r = await fetch("siglas.html");
+    if (r.ok) caixa.innerHTML = await r.text();
+  } catch (e) {}
+}
+document.addEventListener("click", (e) => {   // índice do glossário: ir para a ficha
+  const b = e.target.closest("[data-ir]");
+  const alvo = b && document.getElementById(b.dataset.ir);
+  if (!alvo) return;
+  alvo.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  alvo.classList.add("gl-realce"); setTimeout(() => alvo.classList.remove("gl-realce"), 1600);
+});
+carregarSiglas();
 carregar();
 </script>
 </body>

@@ -103,13 +103,26 @@ table.tab tr.destaque td { background: #fff7ee; }
 
 /* ---- mapa ---- */
 .mapa-envolto { position: relative; }
-svg.mapa { width: 100%; height: auto; background: #fbfcfd; border-radius: 0 0 6px 6px; display: block; }
+/* O mapa de um bairro é quadrado: limitado à altura do ecrã menos ~165 px (com um pequeno
+   scroll, o mapa e o play cabem juntos). Nunca menos de 500 px. Fica centrado na largura;
+   o S1×2, mais largo, fica limitado pela largura. */
+svg.mapa { width: 100%; height: auto; max-height: max(500px, calc(100vh - 165px)); background: #fbfcfd;
+  border-radius: 0 0 6px 6px; display: block; }
+.g-mapa { grid-template-columns: 1fr 300px; }
+@media (max-width: 1100px) { .g-mapa { grid-template-columns: 1fr; } }
+/* o painel dos acontecimentos acompanha a altura do mapa (não a define) */
+.cartao-feed { display: flex; flex-direction: column; }
 .controles { display: flex; gap: 10px; align-items: center; padding: 10px 14px; border-top: 1px solid var(--borda); flex-wrap: wrap; }
 .controles input[type=range] { flex: 1; min-width: 200px; }
+.cab-mapa { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px 16px; flex-wrap: wrap; }
+.campo-corrida { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--cinza); margin-bottom: 8px; }
+.cab-mapa p { margin-bottom: 10px; }
+.campo-corrida select { width: auto; }
+.controles select { width: auto; }   /* a velocidade fica na mesma linha do relógio */
 .relogio { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; min-width: 70px; }
 .contadores { display: flex; gap: 18px; font-size: 13px; flex-wrap: wrap; }
 .contadores b { font-size: 16px; }
-.feed { font-family: Consolas, monospace; font-size: 12px; height: 520px; overflow: auto; line-height: 1.5; }
+.feed { font-family: Consolas, monospace; font-size: 12px; flex: 1 1 0; height: 0; min-height: 300px; overflow: auto; line-height: 1.5; }
 .feed div { padding: 2px 0; border-bottom: 1px dotted #eef1f4; }
 .feed .t { color: var(--cinza); margin-right: 6px; }
 .feed .ok { color: var(--verde); } .feed .mau { color: var(--vermelho); } .feed .aviso { color: var(--laranja); }

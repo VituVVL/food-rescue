@@ -1,0 +1,61 @@
+/* Siglas e medidas (siglas.html): estilo próprio, de "ficha de consulta", para não
+   parecer a continuação da página onde aparece. Usado no painel e em "v1 contra v2".
+   Fundo de papel e texto serifado; as entradas são uma lista simples. Com a classe gl-auto segue o
+   tema escuro do sistema (a página "v1 contra v2"); o painel é sempre claro. */
+.gl {
+  --gl-fundo: #f7f4ec;      /* papel */
+  --gl-ficha: #fffdf8;
+  --gl-texto: #2a2620;
+  --gl-mudo: #6f675b;
+  --gl-borda: #e4dccb;
+  --gl-codigo: #f1ece0;
+  --gl-serif: "Sitka Text", Charter, "Bitstream Charter", Cambria, Georgia, serif;
+  --gl-sans: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  --gl-mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  background: var(--gl-fundo); color: var(--gl-texto);
+  border: 1px solid var(--gl-borda); border-radius: 12px;
+  padding: 24px clamp(16px, 3vw, 32px) 28px;
+  display: flex; flex-direction: column; gap: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .gl.gl-auto {
+    --gl-fundo: #1c1a16; --gl-ficha: #24211c; --gl-texto: #ece6da; --gl-mudo: #b3aa9a;
+    --gl-borda: #3a352c; --gl-codigo: #2e2a23;
+  }
+}
+:root[data-theme="dark"] .gl.gl-auto {
+  --gl-fundo: #1c1a16; --gl-ficha: #24211c; --gl-texto: #ece6da; --gl-mudo: #b3aa9a;
+  --gl-borda: #3a352c; --gl-codigo: #2e2a23;
+}
+
+.gl-topo { display: flex; flex-direction: column; gap: 10px; padding-bottom: 14px; border-bottom: 1px dashed var(--gl-borda); }
+.gl-olho { font: 600 11.5px var(--gl-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--gl-mudo); }
+.gl-intro { margin: 0; font: italic 15px/1.6 var(--gl-serif); color: var(--gl-mudo); max-width: 75ch; }
+.gl-indice { display: flex; flex-wrap: wrap; gap: 6px; }
+.gl-indice button {
+  font: 500 12.5px var(--gl-sans); color: var(--gl-texto); background: var(--gl-ficha);
+  border: 1px solid var(--gl-borda); border-radius: 999px; padding: 4px 11px; cursor: pointer;
+}
+.gl-indice button:hover { border-color: var(--gl-mudo); }
+.gl-indice button:focus-visible { outline: 2px solid var(--gl-mudo); outline-offset: 2px; }
+
+.gl-grupo {
+  margin: 10px 0 0; font: 600 12.5px var(--gl-sans); letter-spacing: .08em; text-transform: uppercase;
+  color: var(--gl-mudo);
+}
+
+/* entradas: lista em duas colunas, separadas por linhas (sem cartões) */
+.gl-lista { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; }
+@media (max-width: 860px) { .gl-lista { grid-template-columns: minmax(0, 1fr); } }
+.gl-ficha { padding: 14px 0; border-bottom: 1px solid var(--gl-borda); min-width: 0; scroll-margin-top: 16px; transition: background .3s; }
+.gl-ficha.gl-realce { background: var(--gl-codigo); }
+.gl-ficha dt { font: 600 15.5px var(--gl-sans); margin: 0 0 6px; }
+.gl-ficha dd { margin: 0; font: 15px/1.6 var(--gl-serif); display: flex; flex-direction: column; gap: 8px; }
+.gl-ficha dd p { margin: 0; max-width: none; }
+.gl-ficha ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 3px; }
+.gl-ficha b { font-weight: 700; }
+.gl-ficha code { font: 0.88em var(--gl-mono); background: var(--gl-codigo); border-radius: 4px; padding: 0 4px; }
+.gl-formula {
+  font: 13px/1.5 var(--gl-mono); background: var(--gl-codigo); border-radius: 6px;
+  padding: 7px 10px; overflow-wrap: anywhere;
+}

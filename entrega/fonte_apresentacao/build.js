@@ -104,13 +104,18 @@ async function construir() {
   texto(s, "Victor · Joe · Rodrigo · Marvin", { x: M + 0.1, y: 5.0, w: 6.4, h: 0.4, fontSize: 16, bold: true, color: P.branco });
   texto(s, "Introdução aos Sistemas Inteligentes e Autónomos · FCUP/FEUP 2026/27\nAssignment 1, tema K · metodologia Gaia · novembro de 2026",
     { x: M + 0.1, y: 5.45, w: 6.6, h: 0.7, fontSize: 12, color: "BFD6CA" });
-  // rede ilustrativa (restaurantes, armazém, ONGs, resgatadores)
-  const nos = { r1: [8.3, 2.2], r2: [8.0, 4.6], r3: [9.6, 5.9], a: [10.2, 3.6], o1: [12.2, 1.9], o2: [12.0, 4.9], o3: [11.0, 6.2], g1: [9.2, 3.0], g2: [11.2, 2.6], g3: [10.9, 4.9] };
-  const ligacoes = [["r1", "g1"], ["g1", "o1"], ["r2", "a"], ["a", "g3"], ["g3", "o2"], ["r3", "o3"], ["r1", "a"], ["a", "g2"], ["g2", "o1"]];
-  for (const [p, q] of ligacoes) {
-    const [x1, y1] = nos[p], [x2, y2] = nos[q];
-    s.addShape(pres.shapes.LINE, { x: Math.min(x1, x2), y: Math.min(y1, y2), w: Math.abs(x2 - x1) || 0.001, h: Math.abs(y2 - y1) || 0.001,
-      flipV: (x2 - x1) * (y2 - y1) < 0, line: { color: "5E8F78", width: 1.25, dashType: "dash" }, objectName: "ligação" });
+  // rede ilustrativa: cada viagem passa por um resgatador (origem -> resgatador -> destino) e cada
+  // resgatador faz uma só viagem (6, como no S1); o armazém fica no meio da rede. Seta só do
+  // resgatador ao destino (23/11)
+  const nos = { r1: [8.3, 2.2], r2: [8.0, 4.6], r3: [9.6, 5.9], a: [10.2, 3.6], o1: [12.2, 1.9], o2: [12.0, 4.9], o3: [11.6, 6.2],
+    g1: [9.2, 3.0], g2: [11.2, 2.6], g3: [10.9, 4.9], g4: [10.5, 5.55], g5: [9.1, 4.3], g6: [10.1, 1.75] };
+  const viagens = [["r1", "g6", "o1"], ["r1", "g1", "a"], ["r2", "g5", "a"], ["a", "g2", "o1"], ["a", "g3", "o2"], ["r3", "g4", "o3"]];
+  const raioNo = (k) => (k[0] === "a" ? 0.31 + 0.06 : k[0] === "g" ? 0.19 + 0.03 : 0.25 + 0.03);
+  for (const v of viagens) for (let i = 0; i < v.length - 1; i++) {
+    const [p, q] = [v[i], v[i + 1]], [x1, y1] = nos[p], [x2, y2] = nos[q];
+    const d = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / d, uy = (y2 - y1) / d;   // da borda de um nó à borda do outro
+    seta(s, x1 + ux * raioNo(p), y1 + uy * raioNo(p), x2 - ux * raioNo(q), y2 - uy * raioNo(q), "5E8F78",
+      { tracejado: true, largura: 1.25, semPonta: p[0] !== "g", nome: `viagem ${p}-${q}` });
   }
   for (const [k, [x, y]] of Object.entries(nos)) {
     const tipo = k[0], d = tipo === "a" ? 0.62 : tipo === "g" ? 0.38 : 0.5;
@@ -127,26 +132,26 @@ async function construir() {
 
   // ---------------------------------------------------------------- 2. CONTEXTO
   s = pres.addSlide({ masterName: "CONTEUDO", sectionTitle: "Abertura" });
-  s.addText("À noite, os restaurantes deitam fora comida que ninguém consegue levar a tempo a quem precisa", { placeholder: "title" });
+  s.addText("Ao fim do expediente, os restaurantes não têm o que fazer com a comida que sobra", { placeholder: "title" });
   texto(s, "O problema", { x: M, y: 1.65, w: 5.4, h: 0.35, fontSize: 16, bold: true, color: P.verde });
   texto(s, bullets([
-    "Ao fecho, cada restaurante tem lotes que já não vai vender, com validade curta (refrigerados: 4 a 6 h)",
+    "Cada restaurante tem lotes que já não vai vender e decide doá-los",
     "Comida de frio só viaja em veículos com caixa térmica e pouco tempo fora do frio",
-    "Quem transporta são voluntários: aceitam, desistem, faltam; e as ONGs têm capacidade limitada",
+    "Quem transporta são voluntários: aceitam, desistem, faltam; e as ONGs e os abrigos têm capacidade limitada",
     "O tema exige coordenação sem despachante central: cada agente decide com o que sabe",
   ], { esp: 10 }), { x: M, y: 2.1, w: 5.4, h: 3.3, fontSize: 15 });
   cartao(s, M, 5.55, 5.4, 1.25, "objetivo");
-  texto(s, rich([["Objetivo (G0): ", { bold: true, color: P.verde }], ["maximizar a comida segura que chega a quem precisa antes de expirar, sem coordenador central, e recuperar das falhas pelo caminho.", {}]]),
+  texto(s, rich([["Objetivo: ", { bold: true, color: P.verde }], ["maximizar a comida segura que chega a quem precisa antes de expirar, sem coordenador central, e recuperar das falhas pelo caminho.", {}]]),
     { x: M + 0.25, y: 5.72, w: 4.95, h: 0.95, fontSize: 14, valign: "middle" });
   // tabela tema -> resposta
   texto(s, "O que o tema K pede, e como respondemos", { x: 6.6, y: 1.65, w: 6.1, h: 0.35, fontSize: 16, bold: true, color: P.verde });
   const pede = [
     ["FaClock", "Perecibilidade", "validade por lote, FEFO no armazém, fecho da noite às 04h"],
     ["FaSnowflake", "Cadeia de frio", "caixa térmica, máx. 60 min fora do frio, inspeção à chegada"],
-    ["FaSyncAlt", "Cancelamentos de última hora", "desistência avisada e nova tentativa pelo motivo (OL2)"],
+    ["FaSyncAlt", "Cancelamentos de última hora", "o resgatador avisa que desiste e contrata-se logo outro"],
     ["FaUsers", "Disponibilidade dos voluntários", "cada resgatador recusa o que não consegue cumprir"],
-    ["FaClipboardCheck", "Verificação", "na recolha (lotes mal rotulados) e na entrega (OS3)"],
-    ["FaStar", "Reputação", "de cada doador, partilhada por testemunhos: tempo ÷ reputação (OL3)"],
+    ["FaClipboardCheck", "Verificação", "na recolha (lotes mal rotulados) e na entrega"],
+    ["FaStar", "Reputação", "de cada resgatador, guardada por cada doador e partilhada por testemunhos: tempo ÷ reputação"],
   ];
   for (let i = 0; i < pede.length; i++) {
     const y = 2.12 + i * 0.78;
@@ -154,7 +159,7 @@ async function construir() {
     texto(s, pede[i][1], { x: 7.35, y: y - 0.02, w: 5.3, h: 0.3, fontSize: 14, bold: true });
     texto(s, pede[i][2], { x: 7.35, y: y + 0.27, w: 5.3, h: 0.32, fontSize: 13, color: P.cinza });
   }
-  s.addNotes(`[~1 min] O problema: ao fim da noite cada restaurante tem lotes que já não vai vender. Os refrigerados duram 4 a 6 horas e só podem viajar em veículos com caixa térmica. Quem transporta são voluntários, que podem desistir ou faltar, e as ONGs só aceitam o que conseguem guardar. O enunciado pede que isto funcione sem um despachante central. À direita está o que o tema K pede explicitamente, perecibilidade, cadeia de frio, cancelamentos, disponibilidade, verificação e reputação, e o mecanismo com que respondemos a cada um. Vou voltar a estes mecanismos nos próximos slides.`);
+  s.addNotes(`[~1 min] O problema: ao fim do expediente, que na simulação é às 18h, cada restaurante tem lotes que já não vai vender e decide doá-los. Os refrigerados só podem viajar em veículos com caixa térmica e pouco tempo fora do frio. Quem transporta são voluntários, que podem desistir ou faltar, e as ONGs e os abrigos só aceitam o que conseguem guardar. O enunciado pede que isto funcione sem um despachante central. À direita está o que o tema K pede explicitamente, perecibilidade, cadeia de frio, cancelamentos, disponibilidade, verificação e reputação, e o mecanismo com que respondemos a cada um. Vou voltar a estes mecanismos nos próximos slides.`);
 
   // ---------------------------------------------------------------- 3. SISTEMA
   pres.addSection({ title: "Trabalho desenvolvido" });
@@ -200,7 +205,7 @@ async function construir() {
   const msgs = [
     ["Restaurante", "ONGs", "cfp (P2): lote, kg, validade", HEX.verde],
     ["ONGs", "Restaurante", "propose kg (e reserva) | refuse", HEX.verde, true],
-    ["Restaurante", "ONGs", "accept{kg} a várias | reject", HEX.verde],
+    ["Restaurante", "ONGs", "accept: kg de cada ONG | reject", HEX.verde],
     ["Restaurante", "Armazém", "cfp: o excedente", HEX.verde],
     ["Armazém", "Restaurante", "propose kg | refuse", HEX.verde, true],
     ["Restaurante", "Resgatador", "cfp (P3): origem, destino", HEX.laranja],
@@ -220,11 +225,11 @@ async function construir() {
   // tabela P1..P7
   const linhasP = [
     ["P1 AnunciarNecessidade", "inform", "ONG → armazém"],
-    ["P2 AnunciarOferta", "Contract Net", "sim (D13)"],
-    ["P3 ContratarResgate", "Contract Net", "sim (OL2)"],
+    ["P2 AnunciarOferta", "Contract Net", "reparte pelas ONGs"],
+    ["P3 ContratarResgate", "Contract Net", "nova tentativa"],
     ["P4 ConfirmarColeta", "inform", "deteta no-show"],
     ["P5 EntregarLote", "inform", "com inspeção"],
-    ["P6 DistribuirTarefas", "interno", "sim (operadores)"],
+    ["P6 DistribuirTarefas", "interno", "operadores"],
     ["P7 TratarImprevisto", "failure, cancel", "+ transbordo"],
     ["P8 TrocarTestemunho", "inform", "entre doadores"],
   ];
@@ -235,7 +240,7 @@ async function construir() {
   texto(s, rich([["Prazos de resposta: ", { bold: true }], ["cada pergunta espera no máximo 3 s reais (60 min simulados); quem não responde fica de fora.\n", {}],
     ["Templates por lote: ", { bold: true }], ["cada lote tem o seu comportamento SPADE, que só vê as respostas desse lote.", {}]]),
     { x: 8.85, y: 5.2, w: 3.7, h: 1.45, fontSize: 12 });
-  s.addNotes(`[~1 min 15 s] Cada lote passa por quatro protocolos. P2: o restaurante faz uma Contract Net às ONGs; cada uma propõe os kg de que precisa e reserva-os logo, para nada ser prometido duas vezes. O lote reparte-se por várias ONGs, quem quer mais primeiro, e só o excedente vai ao armazém. P3: segunda Contract Net, agora aos resgatadores; cada um propõe o tempo e a hora a que chega à recolha, ou recusa com o motivo; ganha o menor tempo dividido pela reputação, com uma penalização por deixar capacidade por usar. P4: ao recolher, o resgatador avisa; se o aviso não chegar até à hora prevista mais 15 minutos, é uma falta e tenta-se outro. P5: quem recebe inspeciona e confirma ou recusa. À direita, os protocolos da análise, todos implementados na v2: o P1, em que cada ONG diz ao armazém quanto espaço tem, e o P8, em que os doadores trocam testemunhos sobre os resgatadores.`);
+  s.addNotes(`[~1 min 15 s] Cada lote passa por quatro protocolos. P2: o restaurante faz uma Contract Net às ONGs; cada uma propõe os kg de que precisa e reserva-os logo, para nada ser prometido duas vezes. O lote reparte-se pelas ONGs pela ordem da pontuação, que conta os kg, a distância e o que cada uma já recebeu: cada escolhida recebe um accept com os kg que lhe cabem, as outras um reject, e só o excedente vai ao armazém. P3: segunda Contract Net, agora aos resgatadores; cada um propõe o tempo e a hora a que chega à recolha, ou recusa com o motivo; ganha o menor tempo dividido pela reputação, com uma penalização por deixar capacidade por usar. P4: ao recolher, o resgatador avisa; se o aviso não chegar até à hora prevista mais 15 minutos, é uma falta e tenta-se outro. P5: quem recebe inspeciona e confirma ou recusa. À direita, os protocolos da análise, todos implementados na v2: o P1, em que cada ONG diz ao armazém quanto espaço tem, e o P8, em que os doadores trocam testemunhos sobre os resgatadores.`);
 
   // ---------------------------------------------------------------- 5. DECISÕES
   s = pres.addSlide({ masterName: "CONTEUDO", sectionTitle: "Trabalho desenvolvido" });
@@ -255,33 +260,33 @@ async function construir() {
 
   await cab(1, "FaUtensils", P.laranja, "Doador: escolhe");
   texto(s, [
-    { text: "Destino: ", options: { bold: true } }, { text: "ONGs primeiro, por kg − 2 × km − 0,5 × kg que a ONG já recebeu; o lote reparte-se; o excedente vai ao armazém (refrigerados esperam até 1/3 da validade)", options: { breakLine: true } },
+    { text: "Destino: ", options: { bold: true } }, { text: "ONGs/abrigos primeiro, por kg − 2 × km − 0,5 × kg que a ONG/abrigo já recebeu; o lote reparte-se; o excedente vai ao armazém (refrigerados esperam até 1/3 da validade)", options: { breakLine: true } },
     { text: " ", options: { breakLine: true, fontSize: 6 } },
     { text: "Resgatador: ", options: { bold: true } }, { text: "menor tempo ÷ reputação + 0,5 × kg de capacidade por usar; se só há veículos pequenos livres, divide-se o lote", options: { breakLine: true } },
     { text: " ", options: { breakLine: true, fontSize: 6 } },
     { text: "Reputação: ", options: { bold: true } }, { text: "(cumpridas + 1) ÷ (total + 2); o que os outros doadores contam pesa metade. Desconhecido vale 0,5", options: { breakLine: true } },
   ], { x: colX[1], y: 2.3, w: colW, h: 2.3, fontSize: 12 });
   cartao(s, colX[1], 4.6, colW, 1.6, "OL2");
-  texto(s, rich([["Nova tentativa pelo motivo (OL2)\n", { bold: true, color: P.laranja }],
+  texto(s, rich([["Se o transporte falha, depende do motivo\n", { bold: true, color: P.laranja }],
     ["o escolhido falhou → tenta já outro\ntodos ocupados → espera 20 min\nninguém consegue a viagem → desiste\navaria a meio → outro vai buscar (transbordo)", {}]]),
     { x: colX[1] + 0.18, y: 4.68, w: colW - 0.36, h: 1.45, fontSize: 12 });
 
   await cab(2, "FaHome", P.verde, "Receptor e armazém");
   texto(s, bullets([
-    "Reservam os kg logo ao propor: nada é prometido duas vezes (OS2)",
+    "Reservam os kg logo ao propor: nada é prometido duas vezes",
     "Inspecionam à chegada: frio partido ou kg a mais → recusam",
-    "A ONG distribui um tanto por hora e diz ao armazém quanto espaço tem (P1)",
+    "A ONG/abrigo distribui um tanto por hora e diz ao armazém quanto espaço tem (P1)",
     "No armazém, cada operador livre pega na tarefa mais urgente que sabe fazer",
   ], { esp: 8 }), { x: colX[2], y: 2.35, w: colW, h: 3.0, fontSize: 13 });
   cartao(s, M, 6.3, W - 2 * M, 0.55, "spade", P.tint);
-  texto(s, rich([["Em SPADE: ", { bold: true, color: P.verde }], ["CyclicBehaviour = caixa de entrada de cada agente · OneShotBehaviour = a vida de cada lote e de cada entrega · PeriodicBehaviour = ciclo do armazém e consumo das ONGs", {}]]),
+  texto(s, rich([["Em SPADE: ", { bold: true, color: P.verde }], ["CyclicBehaviour = caixa de entrada de cada agente · OneShotBehaviour = a vida de cada lote e de cada entrega · PeriodicBehaviour = ciclo do armazém e consumo das ONGs/abrigos", {}]]),
     { x: M + 0.2, y: 6.33, w: W - 2 * M - 0.4, h: 0.5, fontSize: 12, valign: "middle" });
-  s.addNotes(`[~1 min 15 s] As decisões são todas locais. O resgatador verifica cada pedido por esta ordem e recusa o que não consegue cumprir: se está ocupado, se o lote não cabe, se é frio e não tem caixa térmica, se a viagem com carga passa os 60 minutos, ou se chegaria fora da validade. Senão propõe. O doador escolhe o destino por uma pontuação: os kg que a ONG aceita, menos 2 por km, menos meio ponto por kg que essa ONG já recebeu esta noite, para não favorecer sempre a mesma. Os refrigerados esperam um terço da validade por uma ONG antes de irem ao armazém. O resgatador escolhe-se pelo menor tempo dividido pela reputação, com uma penalização por deixar capacidade vazia, para poupar os carros para os lotes grandes; e, se só há veículos pequenos livres, o lote divide-se. A reputação soma 1 às cumpridas e 2 ao total, para um desconhecido valer 0,5 e uma única falha não o excluir; o que os outros doadores contam pesa metade. Quando o transporte falha, a regra OL2 decide pelo motivo: tenta já, espera, desiste, ou, se o veículo avariou a meio, manda outro buscar a carga. A alocação global ninguém a calcula: emerge das Contract Nets.`);
+  s.addNotes(`[~1 min 15 s] As decisões são todas locais. O resgatador verifica cada pedido por esta ordem e recusa o que não consegue cumprir: se está ocupado, se o lote não cabe, se é frio e não tem caixa térmica, se a viagem com carga passa os 60 minutos, ou se chegaria fora da validade. Senão propõe. O doador escolhe o destino por uma pontuação: os kg que a ONG aceita, menos 2 por km, menos meio ponto por kg que essa ONG já recebeu esta noite, para não favorecer sempre a mesma. Os refrigerados esperam um terço da validade por uma ONG antes de irem ao armazém. O resgatador escolhe-se pelo menor tempo dividido pela reputação, com uma penalização por deixar capacidade vazia, para poupar os carros para os lotes grandes; e, se só há veículos pequenos livres, o lote divide-se. A reputação soma 1 às cumpridas e 2 ao total, para um desconhecido valer 0,5 e uma única falha não o excluir; o que os outros doadores contam pesa metade. Quando o transporte falha, o que se faz depende do motivo: tenta já, espera, desiste, ou, se o veículo avariou a meio, manda outro buscar a carga. A alocação global ninguém a calcula: emerge das Contract Nets.`);
 
   // ---------------------------------------------------------------- 6. MECANISMOS
   s = pres.addSlide({ masterName: "CONTEUDO", sectionTitle: "Trabalho desenvolvido" });
   s.addText("O armazém é um buffer no tempo; faltas e lotes mal rotulados são apanhados na recolha", { placeholder: "title" });
-  texto(s, "Dentro do armazém (operadores internos, sem mensagens: decisão D7)", { x: M, y: 1.6, w: 8, h: 0.35, fontSize: 15, bold: true, color: P.azul });
+  texto(s, "Dentro do armazém (operadores internos, sem mensagens)", { x: M, y: 1.6, w: 8, h: 0.35, fontSize: 15, bold: true, color: P.azul });
   const etapas = [["Doca", "espera um operador livre"], ["Receber", "10 min, entra na zona"], ["Zonas", "seco 500 · refr. 200 · cong. 100 kg"], ["Controlar", "de hora a hora, descarta vencidos"], ["Reoferta", "FEFO: vence primeiro, sai primeiro"], ["Preparar", "15 min, depois P3"]];
   const ew = 1.92, eg = 0.12;
   etapas.forEach(([t, d], i) => {
@@ -290,11 +295,11 @@ async function construir() {
     texto(s, t, { x: x + 0.5, y: 2.12, w: ew - 0.85, h: 0.32, fontSize: 13, bold: true, color: i === 4 ? P.branco : P.texto });
     texto(s, d, { x: x + 0.5, y: 2.43, w: ew - 0.85, h: 0.52, fontSize: 10.5, color: i === 4 ? P.branco : P.cinza });
   });
-  texto(s, "Lote de frio sem operador ao fim de 60 min na doca: descartado na hora (OS4). As ONGs distribuem por hora; o armazém devolve o excedente quando voltam a ter espaço.",
+  texto(s, "Lote de frio sem operador ao fim de 60 min na doca: descartado na hora. As ONGs/abrigos distribuem por hora; o armazém devolve o excedente quando voltam a ter espaço.",
     { x: M, y: 3.1, w: W - 2 * M, h: 0.4, fontSize: 12, color: P.cinza, italic: true });
   const mec = [
     ["FaClipboardCheck", P.azul, "ConfirmarColeta (P4)", "O resgatador diz a que horas chega e avisa ao recolher. Sem aviso até essa hora + 15 min → falta, tenta-se outro. Deteção em 20–38 min (antes: até ~140)."],
-    ["FaThermometerHalf", P.vermelho, "Verificação na recolha (OS3)", "Quem doa não certifica o próprio alimento: o resgatador mede a temperatura e recusa um lote de frio que já vem quente, sem perder reputação."],
+    ["FaThermometerHalf", P.vermelho, "Verificação na recolha", "Quem doa não certifica o próprio alimento: o resgatador mede a temperatura e recusa um lote de frio que já vem quente, sem perder reputação."],
     ["FaMoon", P.escuro, "Uma noite com hora de fecho", "18h às 04h. No fecho, o que ficou no restaurante sem transporte é descartado; o que está em viagem termina; o armazém guarda o resto para amanhã."],
     ["FaProjectDiagram", P.verde, "Sem páginas amarelas", "Todos conhecem todos. O raio de 10 km foi retirado porque fazia do armazém um ponto central; o limite é a viabilidade de cada viagem."],
   ];
@@ -366,7 +371,7 @@ async function construir() {
     { x: M, y: 5.35, w: 6.0, h: 0.6, fontSize: 13 });
   texto(s, "Porque as falhas saem baratas", { x: 7.3, y: 1.62, w: 5.4, h: 0.35, fontSize: 15, bold: true, color: P.verde });
   const porque = [
-    ["FaSyncAlt", P.laranja, "A desistência é avisada e tenta-se logo outro (OL2): 98% das falhas recuperadas"],
+    ["FaSyncAlt", P.laranja, "A desistência é avisada e tenta-se logo outro: 98% das falhas recuperadas"],
     ["FaClipboardCheck", P.azul, "A falta é detetada na hora da recolha (ConfirmarColeta), não no fim da viagem"],
     ["FaTruck", P.verde, "Se o veículo avaria já com a carga (S5), outro vai buscá-la onde parou: 3 em 4 avarias recuperadas"],
   ];
@@ -414,7 +419,7 @@ async function construir() {
     texto(s, n, { x: 9.6, y, w: 3.0, h: 0.3, fontSize: 12.5, color: P.cinza });
     texto(s, rich([[a, { color: P.texto }], ["  →  ", { color: P.cinza, fontSize: 18 }], [b, { color: cor }]]), { x: 9.6, y: y + 0.3, w: 3.0, h: 0.6, fontSize: 28, bold: true });
   });
-  texto(s, "Todos falam com todos, e ~1/3 das entregas atravessam para o outro bairro: as ONGs do bairro enchem.", { x: 9.6, y: 5.85, w: 3.0, h: 0.9, fontSize: 11.5, color: P.texto });
+  texto(s, "Todos falam com todos, e ~1/3 das entregas atravessam para o outro bairro: as ONGs/abrigos do bairro enchem.", { x: 9.6, y: 5.85, w: 3.0, h: 0.9, fontSize: 11.5, color: P.texto });
   s.addNotes(`[~1 min] Confiança e escala. A verificação na recolha apanhou os três lotes mal rotulados em todas as corridas. A reputação, no S4 normal, quase não se nota: as faltas descem 13%, porque muitas vezes o pouco fiável é o único livre ou o único que leva lotes grandes. Testámos se o problema era falta de alternativa, com o dobro dos veículos: aí a reputação só local corta as faltas 20% e a partilhada 44%, de 18 para 10 por corrida, porque cada doador aprende também com o que os outros viram. O resgate fica igual, porque cada falta é detetada a tempo e só custa tempo. E o teto do S4 é 81%: os lotes mal rotulados perdem-se sempre. Na escalabilidade, com o dobro dos agentes, o resgate mantém-se; o custo aparece nas mensagens, que quase duplicam porque todos falam com todos, e nos quilómetros, porque cerca de um terço das entregas vai para o outro bairro quando as ONGs do próprio bairro já estão cheias.`);
 
   // ---------------------------------------------------------------- 10. CONCLUSÕES
@@ -436,7 +441,7 @@ async function construir() {
       "Variância alta entre corridas; todos conhecem todos",
     ]],
     ["FaLightbulb", P.azul, "Trabalho futuro", [
-      "Autonomia da caixa térmica por veículo (D9)",
+      "Autonomia da caixa térmica por veículo (hoje, 60 min para todos)",
       "Reatribuir entregas já aceites",
       "Avaria de uma zona do armazém a meio da noite",
       "Receptores a avaliar os doadores (rotulagem errada)",
@@ -519,7 +524,7 @@ async function construir() {
     ...T2.map((l) => l.map((t, j) => ({ text: t, options: { align: j === 0 ? "left" : "center", bold: j === 2 } })))],
   { x: M, y: 1.4, w: W - 2 * M, colW: [3.5, 1.3, 1.4, 1.7, 1.5, 1.4, 1.3].map((c) => c * (W - 2 * M) / 12.1), fontSize: 12, color: P.texto,
     border: { type: "solid", pt: 0.75, color: HEX.grelha }, rowH: 0.36, margin: 0.04, objectName: "tabela v2" });
-  texto(s, rich([["O que mudou: ", { bold: true }], ["distância e equidade na escolha do destino; poupar veículos grandes; dividir lotes entre resgatadores; refrigerados esperam por uma ONG; AnunciarNecessidade (P1); TrocarTestemunho (P8); S5 (avarias depois da recolha, com transbordo). Ganha onde falta transporte e desperdiça menos; custa mais km por kg (cada viagem leva menos) e mais mensagens (testemunhos). Detalhe: v2/src/README.md e docs/01-requisitos.md §1.9.9.", {}]]),
+  texto(s, rich([["O que mudou: ", { bold: true }], ["distância e equidade na escolha do destino; poupar veículos grandes; dividir lotes entre resgatadores; refrigerados esperam por uma ONG/abrigo; AnunciarNecessidade (P1); TrocarTestemunho (P8); S5 (avarias depois da recolha, com transbordo). Ganha onde falta transporte e desperdiça menos; custa mais km por kg (cada viagem leva menos) e mais mensagens (testemunhos). Detalhe: v2/src/README.md e docs/01-requisitos.md §1.9.9.", {}]]),
     { x: M, y: 6.05, w: W - 2 * M, h: 0.65, fontSize: 11, color: P.cinza });
   s.addNotes(`Se perguntarem pela comparação: os mesmos cenários e seeds, com e sem as melhorias. A v2 ganha onde falta transporte (sem folga, 69 para 78%; S2, 27 para 33%), porque os lotes se dividem entre os veículos livres. Com folga, o resgate fica parecido, mas desperdiça menos, porque os refrigerados esperam por uma ONG em vez de irem ao armazém. Custa mais quilómetros por kg, porque cada viagem leva menos, e mais mensagens, sobretudo dos testemunhos entre doadores.`);
 
@@ -543,7 +548,7 @@ async function construir() {
     border: { type: "solid", pt: 0.75, color: HEX.grelha }, rowH: 0.42, margin: 0.05, objectName: "tabela ablação" });
   texto(s, bullets([
     "Dividir o lote é o que mais vale: sem ele, o resgate cai para perto da v1",
-    "Os refrigerados à espera de uma ONG cortam o desperdício e o que entra no armazém",
+    "Os refrigerados à espera de uma ONG/abrigo cortam o desperdício e o que entra no armazém",
     "A distância poupa km; a equidade melhora a distribuição, não o resgate (S2: Jain 0,78 → 0,88)",
     "Poupar veículos grandes e AnunciarNecessidade: sem efeito mensurável",
   ], { esp: 12 }), { x: 9.2, y: 1.5, w: 3.55, h: 4.6, fontSize: 13 });
@@ -610,8 +615,8 @@ async function construir() {
     ["Perda de mensagens retirada", "Era um acréscimo nosso ao tema; perder o aviso de entrega fazia descartar comida que tinha chegado. O tema K não a pede."],
     ["Fim da corrida pelo destino dos lotes", "Antes parava aos 600 min com lotes a meio. Agora a noite fecha às 04h, as viagens terminam e as sobras ficam identificadas."],
     ["ConfirmarColeta (P4)", "O no-show só era detetado ao fim de 3 × a viagem (até ~140 min). Agora na hora da recolha + 15 min."],
-    ["Voltar a oferecer (OL1)", "Com ONGs momentaneamente reservadas, o restaurante desistia da parte. Agora volta a oferecer de 20 em 20 min (S3: 18% → 92%)."],
-    ["Lote repartido (D13)", "Proposta do grupo: o lote ia a uma só ONG e o resto ao armazém (3 viagens). Agora reparte-se pelas ONGs."],
+    ["Voltar a oferecer (OL1)", "Com ONGs/abrigos momentaneamente reservados, o restaurante desistia da parte. Agora volta a oferecer de 20 em 20 min (S3: 18% → 92%)."],
+    ["Lote repartido (D13)", "Proposta do grupo: o lote ia a uma só ONG/abrigo e o resto ao armazém (3 viagens). Agora reparte-se pelas ONGs/abrigos."],
   ];
   corr.forEach(([t, d], i) => {
     const y = 2.2 + i * 0.92;

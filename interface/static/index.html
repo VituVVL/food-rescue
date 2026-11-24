@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Food Rescue · Painel</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="siglas.css">
 </head>
 <body>
 <div class="app">
@@ -21,6 +22,7 @@
       <a href="v1-ou-v2.html"><span class="ic">🆚</span>v1 contra v2</a>
       <a data-pag="bateria"><span class="ic">🔁</span>Bateria de testes</a>
       <a data-pag="como"><span class="ic">💡</span>Como funciona</a>
+      <a data-pag="siglas"><span class="ic">📖</span>Siglas e medidas</a>
     </nav>
     <div class="estado-lateral"><span class="ponto" id="ponto"></span><span id="estado-txt">parado</span></div>
   </aside>
@@ -62,9 +64,12 @@
 
     <!-- ============ MAPA ============ -->
     <section class="pagina" id="pag-mapa">
-      <div class="cabecalho"><h1>Mapa da noite</h1>
-        <p id="mapa-sub">Repetição animada da última corrida: quem levou o quê, de onde, para onde.</p></div>
-      <div class="grelha" style="grid-template-columns: 1fr 340px">
+      <div class="cabecalho cab-mapa">
+        <div><h1>Mapa da noite</h1>
+          <p id="mapa-sub">Repetição animada da última corrida: quem levou o quê, de onde, para onde.</p></div>
+        <label class="campo-corrida">Corrida <select id="sel-corrida-mapa"></select></label>
+      </div>
+      <div class="grelha g-mapa">
         <div class="cartao">
           <h3><span class="contadores" id="contadores"></span></h3>
           <div class="mapa-envolto"><svg class="mapa" id="mapa"></svg></div>
@@ -73,12 +78,13 @@
             <span class="relogio" id="relogio">18:00</span>
             <input type="range" id="tempo" min="0" max="600" value="0" step="1">
             <select id="velocidade">
+              <option value="5">5 min/s</option><option value="10">10 min/s</option>
               <option value="20">20 min/s</option><option value="40" selected>40 min/s</option>
-              <option value="90">90 min/s</option><option value="5">5 min/s</option>
+              <option value="90">90 min/s</option>
             </select>
           </div>
         </div>
-        <div class="cartao"><h3>O que está a acontecer</h3><div class="corpo feed" id="feed"></div></div>
+        <div class="cartao cartao-feed"><h3>O que está a acontecer</h3><div class="corpo feed" id="feed"></div></div>
       </div>
       <div class="mudo" style="margin-top:10px">🍽 restaurante · 🏠 ONG · ⛺ abrigo · 🏭 armazém · 🚗 carro · 🛺 bicicleta de carga · 🚲 bicicleta.
         A barra por baixo de cada receptor mostra quanto já recebeu face ao que podia receber até essa hora (necessidade inicial + o que já distribuiu). O número sobre o armazém é o estoque.</div>
@@ -133,15 +139,23 @@
           <li><b>Fecho (04:00).</b> O que ficou no restaurante sem transporte é descartado; o que está em viagem termina; o armazém guarda o resto.</li>
         </ol></div></div>
         <div class="cartao"><h3>Regras que garantem o comportamento</h3><div class="corpo">
-          <p><span class="chip">OL1</span> Nenhum lote esquecido: o que fica sem destino volta a ser oferecido de 20 em 20 min.</p>
+          <p><span class="chip">OL1 + OL5</span> Cada lote segue oferta → transporte → recolha → entrega e acaba entregue, em estoque ou descartado, nunca esquecido: o que fica sem destino volta a ser oferecido de 20 em 20 min; o armazém volta a oferecer o estoque de hora a hora.</p>
           <p><span class="chip">OL2</span> Nova tentativa pelo motivo da falha: já, se o escolhido falhou; depois de esperar, se estavam todos ocupados; nunca, se ninguém consegue a viagem.</p>
-          <p><span class="chip">OL3</span> Reputação: (cumpridas + 1) ÷ (total + 2). Pondera a escolha, não exclui. Na v2, o que os outros doadores contam pesa metade.</p>
+          <p><span class="chip">OL3</span> Toda a entrega é inspecionada, e a inspeção alimenta a reputação do resgatador: (cumpridas + 1) ÷ (total + 2). Pondera a escolha, não exclui. Na v2, o que os outros doadores contam pesa metade.</p>
           <p><span class="chip">OS2</span> Nada prometido duas vezes: quem propõe reserva os kg.</p>
           <p><span class="chip">OS3</span> Quem doa não certifica o próprio alimento: verificação na recolha e na entrega.</p>
           <p><span class="chip">OS4/OS5</span> Cadeia de frio: lote de frio quente é recusado; sem operador na doca ao fim de 60 min é descartado.</p>
+          <p class="mudo">As siglas vêm da análise Gaia (docs/02): P1–P8 são os protocolos (§2.4); OL são regras de <i>liveness</i> (algo bom acaba por acontecer) e OS de <i>safety</i> (algo mau nunca acontece) (§2.5). A aba "Siglas e medidas" explica-as todas, com as fórmulas.</p>
           <p class="mudo">Documentação completa: docs/01-requisitos.md (decisões e resultados), docs/02 (Gaia), docs/03 (protocolos).</p>
         </div></div>
       </div>
+    </section>
+
+    <!-- ============ SIGLAS E MEDIDAS ============ -->
+    <section class="pagina" id="pag-siglas">
+      <div class="cabecalho"><h1>Siglas e medidas</h1>
+        <p>Para consultar: o que mede cada indicador, as fórmulas de escolha e as siglas da análise Gaia (P, OL, OS).</p></div>
+      <div class="gl" id="siglas-conteudo"><p>A carregar…</p></div>
     </section>
   </main>
 </div>

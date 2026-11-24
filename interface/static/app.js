@@ -25,7 +25,7 @@ const hora = (min) => {
 };
 const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
 
-const ESTADO = { versao: "v2", info: null, resultado: null, linhasVistas: 0, aCorrer: false };
+const ESTADO = { versao: "v2", info: null, resultado: null, ficheiro: null, linhasVistas: 0, aCorrer: false };
 
 // ============================================================================
 // Navegação
@@ -37,7 +37,25 @@ function mostrarPagina(p) {
   document.querySelectorAll(".pagina").forEach((s) => s.classList.toggle("ativa", s.id === "pag-" + p));
   if (p === "comparar") carregarComparacao();
   if (p === "mapa") desenharMapa();
+  if (p === "siglas") carregarSiglas();
 }
+
+// Siglas e medidas: conteúdo em siglas.html (o mesmo que a página "v1 contra v2" mostra).
+let siglasCarregadas = false;
+async function carregarSiglas() {
+  if (siglasCarregadas) return;
+  try {
+    const r = await fetch("siglas.html");
+    if (r.ok) { $("#siglas-conteudo").innerHTML = await r.text(); siglasCarregadas = true; }
+  } catch (e) {}
+}
+document.addEventListener("click", (e) => {   // índice do glossário: ir para a ficha
+  const b = e.target.closest("[data-ir]");
+  const alvo = b && document.getElementById(b.dataset.ir);
+  if (!alvo) return;
+  alvo.scrollIntoView({ behavior: "smooth", block: "start" });
+  alvo.classList.add("gl-realce"); setTimeout(() => alvo.classList.remove("gl-realce"), 1600);
+});
 
 // ============================================================================
 // Versões, cenários e parâmetros
@@ -67,7 +85,7 @@ async function carregarVersao(v) {
   ESTADO.info = await api("/api/versao?v=" + v);
   const sel = $("#sel-cenario");
   sel.innerHTML = Object.entries(ESTADO.info.cenarios)
-    .map(([n, c]) => `<option value="${n}">${n} — ${esc(c.descricao).slice(0, 60)}</option>`).join("");
+    .map(([n, c]) => `<option value="${n}" title="${esc(c.descricao)}">${n} — ${esc(c.descricao)}</option>`).join("");
   sel.value = "S1";
   sel.onchange = () => desenharParametros();
   desenharParametros();
@@ -182,23 +200,51 @@ async function vigiar() {
   }
 }
 
+// "20261123-192512__v2__S1__seed5.json" -> { quando: "23/11 19:25", v: "v2", cen: "S1", seed: "5" }
+function lerNomeCorrida(f) {
+  const [q, v, cen, s] = f.replace(".json", "").split("__");
+  return { quando: q.slice(6, 8) + "/" + q.slice(4, 6) + " " + q.slice(9, 11) + ":" + q.slice(11, 13), v, cen, seed: s.replace("seed", "") };
+}
+
 async function carregarCorridas() {
   const { corridas } = await api("/api/corridas");
+  preencherCorridasMapa(corridas);
   const t = $("#tab-corridas");
   if (!corridas.length) { t.innerHTML = "<tr><td class='mudo'>Nenhuma ainda.</td></tr>"; return; }
   t.innerHTML = "<tr><th>Quando</th><th>Versão</th><th>Cenário</th><th>Seed</th><th></th></tr>" +
     corridas.map((c) => {
-      const [q, v, cen, s] = c.ficheiro.replace(".json", "").split("__");
-      const quando = q.slice(6, 8) + "/" + q.slice(4, 6) + " " + q.slice(9, 11) + ":" + q.slice(11, 13);
-      return `<tr><td>${quando}</td><td>${v}</td><td>${cen}</td><td>${s.replace("seed", "")}</td>` +
+      const n = lerNomeCorrida(c.ficheiro);
+      return `<tr><td>${n.quando}</td><td>${n.v}</td><td>${n.cen}</td><td>${n.seed}</td>` +
         `<td class="n"><button class="botao sec" style="padding:2px 10px" data-f="${c.ficheiro}">abrir</button></td></tr>`;
     }).join("");
   t.querySelectorAll("button").forEach((b) => (b.onclick = () => carregarResultado(b.dataset.f, true)));
+}
+
+// Mapa: escolher entre as 5 corridas mais recentes (a que está aberta entra sempre na lista,
+// mesmo que seja mais antiga, por ter sido aberta na tabela de "Simular").
+const N_CORRIDAS_MAPA = 5;
+function preencherCorridasMapa(corridas) {
+  const sel = $("#sel-corrida-mapa");
+  const lista = corridas.slice(0, N_CORRIDAS_MAPA).map((c) => c.ficheiro);
+  const aberta = ESTADO.ficheiro || lista[0];
+  if (aberta && !lista.includes(aberta)) lista.push(aberta);
+  if (!lista.length) { sel.innerHTML = "<option>nenhuma ainda</option>"; sel.disabled = true; return; }
+  sel.disabled = false;
+  sel.innerHTML = lista.map((f) => {
+    const n = lerNomeCorrida(f);
+    return `<option value="${esc(f)}">${n.quando} · ${n.v} · ${n.cen} · seed ${n.seed}</option>`;
+  }).join("");
+  sel.value = aberta;
+  sel.onchange = () => carregarResultado(sel.value);
 }
 $("#bt-atualizar").onclick = carregarCorridas;
 
 async function carregarResultado(ficheiro, irPara) {
   ESTADO.resultado = await api("/api/resultado" + (ficheiro ? "?ficheiro=" + encodeURIComponent(ficheiro) : ""));
+  ESTADO.ficheiro = ficheiro || null;             // null: a corrida que acabou de correr (a mais recente)
+  const sel = $("#sel-corrida-mapa");
+  if (ficheiro && [...sel.options].some((o) => o.value === ficheiro)) sel.value = ficheiro;
+  else if (ficheiro) carregarCorridas();          // aberta na tabela e fora das 5 últimas: entra na lista
   prepararRepeticao();
   desenharResultados();
   desenharMapa();
@@ -341,6 +387,7 @@ function prepararRepeticao() {
   REP.movs = movs; REP.ev = ev; REP.posDe = posDe;
   REP.max = Math.ceil(R.resumo.duracao_min || 600);
   REP.t = 0;
+  REP.a_tocar = false; $("#bt-play").textContent = "▶";   // trocar de corrida para a repetição
   $("#tempo").max = REP.max; $("#tempo").value = 0;
   $("#mapa-sub").textContent = `${R.cenario} · seed ${R.seed} — ${R.descricao}`;
 }
@@ -368,21 +415,25 @@ function desenharMapa() {
   const maxX = Math.max(9, ...todos.map((p) => p[0])), maxY = Math.max(9, ...todos.map((p) => p[1]));
   const u = Math.min(900 / (maxX + 1), 560 / (maxY + 1)), pad = 30;
   const X = (x) => pad + x * u, Y = (y) => pad + (maxY - y) * u;
+  // Ícones e nomes crescem com a escala: num mapa de um bairro (S1, ~56 por km) ficam 1,24x maiores
+  // do que no S1×2 (dois bairros, ~45 por km), onde já se liam bem.
+  const k = Math.min(1.5, Math.max(1, u / 45));
+  REP.k = k;
   const larg = X(maxX) + pad, alt = Y(0) + pad;
   svg.setAttribute("viewBox", `0 0 ${larg} ${alt}`);
   let s = "";
   for (let i = 0; i <= maxX; i++) s += `<line x1="${X(i)}" y1="${Y(0)}" x2="${X(i)}" y2="${Y(maxY)}" stroke="#eef1f4"/>`;
   for (let j = 0; j <= maxY; j++) s += `<line x1="${X(0)}" y1="${Y(j)}" x2="${X(maxX)}" y2="${Y(j)}" stroke="#eef1f4"/>`;
   s += `<text x="${X(maxX)}" y="${alt - 8}" text-anchor="end" font-size="11" fill="#9aa5ad">1 quadrado = 1 km</text>`;
-  const no = (x, y, emo, cor, rot, id) => `<g class="no" ${id ? `id="${id}"` : ""} transform="translate(${X(x)},${Y(y)})">` +
+  const no = (x, y, emo, cor, rot, id) => `<g class="no" ${id ? `id="${id}"` : ""} transform="translate(${X(x)},${Y(y)}) scale(${k})">` +
     `<circle r="16" fill="${cor}" opacity=".18"/><circle r="12" fill="#fff" stroke="${cor}" stroke-width="2"/>` +
     `<text text-anchor="middle" dy="5" font-size="14">${emo}</text>` +
     `<text text-anchor="middle" y="29" font-size="10.5" fill="#3f4a52">${rot}</text></g>`;
-  for (const a of W.armazens) s += `<g transform="translate(${X(a.pos[0])},${Y(a.pos[1])})"><rect x="-17" y="-17" width="34" height="34" rx="5" fill="#fff" stroke="${CORES.azul}" stroke-width="2"/><text text-anchor="middle" dy="6" font-size="17">🏭</text><text text-anchor="middle" y="31" font-size="10.5" fill="#3f4a52">${a.nome}</text><text id="stk-${a.nome}" text-anchor="middle" y="-22" font-size="10.5" font-weight="700" fill="${CORES.azul}"></text></g>`;
+  for (const a of W.armazens) s += `<g transform="translate(${X(a.pos[0])},${Y(a.pos[1])}) scale(${k})"><rect x="-17" y="-17" width="34" height="34" rx="5" fill="#fff" stroke="${CORES.azul}" stroke-width="2"/><text text-anchor="middle" dy="6" font-size="17">🏭</text><text text-anchor="middle" y="31" font-size="10.5" fill="#3f4a52">${a.nome}</text><text id="stk-${a.nome}" text-anchor="middle" y="-22" font-size="10.5" font-weight="700" fill="${CORES.azul}"></text></g>`;
   for (const r of W.restaurantes) s += no(r.pos[0], r.pos[1], "🍽", CORES.laranja, r.nome.replace("restaurante", "rest."), "");
   for (const o of W.ongs) {
     s += no(o.pos[0], o.pos[1], o.nome.startsWith("abrigo") ? "⛺" : "🏠", CORES.verde, o.nome, "");
-    s += `<g transform="translate(${X(o.pos[0]) - 15},${Y(o.pos[1]) + 33})"><rect width="30" height="4" fill="#e3e8ec"/><rect id="enc-${o.nome}" width="0" height="4" fill="${CORES.verde}"/></g>`;
+    s += `<g transform="translate(${X(o.pos[0]) - 15 * k},${Y(o.pos[1]) + 33 * k}) scale(${k})"><rect width="30" height="4" fill="#e3e8ec"/><rect id="enc-${o.nome}" width="0" height="4" fill="${CORES.verde}"/></g>`;
   }
   for (const g of W.resgatadores) s += `<g id="rg-${g.nome}"><circle r="11" fill="#fff" stroke="#555" stroke-width="1.2"/><text text-anchor="middle" dy="4.5" font-size="13">${tipoResg(g.nome)}</text><text class="rot" text-anchor="middle" y="-14" font-size="9.5" fill="#555">${g.nome}</text></g>`;
   svg.innerHTML = s;
@@ -403,7 +454,7 @@ function atualizarMapa() {
     const todos = [...W.restaurantes, ...W.ongs, ...W.armazens, ...W.resgatadores].map((x) => x.pos);
     const maxX = Math.max(9, ...todos.map((q) => q[0])), maxY = Math.max(9, ...todos.map((q) => q[1]));
     const uu = Math.min(900 / (maxX + 1), 560 / (maxY + 1)), pad = 30;
-    n.setAttribute("transform", `translate(${pad + p.x * uu},${pad + (maxY - p.y) * uu})`);
+    n.setAttribute("transform", `translate(${pad + p.x * uu},${pad + (maxY - p.y) * uu}) scale(${REP.k || 1})`);
     n.querySelector("circle").setAttribute("stroke", p.carga ? CORES.laranja : "#555");
     n.querySelector("circle").setAttribute("stroke-width", p.carga ? 3 : 1.2);
   }
