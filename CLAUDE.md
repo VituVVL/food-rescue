@@ -247,6 +247,41 @@ na sala, "Não incomodar" (Win + N), fechar o resto, carregador, PDF dos slides 
 notas no telemóvel. Para mostrar a interface: arrastar o navegador para a tela grande ou Duplicar só
 durante a demo; correr ou abrir resultados antes (30–70 s por corrida, uma de cada vez).
 
+## Estudo para a defesa: simulação de perguntas (proposta de 26/11)
+
+O Victor quer estudar a apresentação tirando dúvidas, sobretudo as **técnicas** (é onde se
+sente menos seguro; o professor fez esse tipo de pergunta aos grupos que já apresentaram, mas
+não só desse tipo). Quando ele disser para retomar o estudo:
+
+- **Método:** o Claude faz de professor. **Uma pergunta de cada vez**, em PT-PT como na sala;
+  o Victor responde sem consultar; o Claude corrige: o que estava certo, o que faltou e onde
+  está no código (`ficheiro:linha`) ou nos resultados, para ele poder apontar se lhe pedirem.
+  Ele pode interromper com dúvidas próprias a qualquer momento. Não inventar números; confirmar
+  as linhas no código antes de as citar.
+- **Base:** o deck está em `entrega/fonte_apresentacao/build.js` (texto dos 10 slides, anexos
+  A1–A8 e notas do orador em `addNotes`). O PDF não se lê aqui (falta o poppler).
+- **Temas técnicos prováveis, por ordem:**
+  1. Contract Net no SPADE (não vem pronto): performativa e campos nos metadados, corpo JSON,
+     `thread` = lote (`mensagens.py:30-40`); prazo de resposta / reply-by (`esperar_respostas`,
+     `mensagens.py:94-119`; `PRAZO_RESPOSTAS_S`).
+  2. Encaminhamento: campo `fase` pedido/resposta e Template por lote, porque o SPADE entrega
+     uma mensagem a **todos** os comportamentos cujo Template combina (`mensagens.py:11-16`,
+     `83-90`).
+  3. Behaviours: Cyclic = `Inbox` de cada agente; OneShot = `GerirLote`/`ConduzirLote`
+     (`doador.py:125`, `restaurante.py:85`), `Entrega`, `Desistir` (`resgatador.py:186`, `207`),
+     `Receber` (`armazem.py:273`); Periodic = `CicloEstoque` (`armazem.py:307`), `Distribuir`
+     (`ong.py:47`). Cada lote ganha o seu comportamento com `template_respostas(lote)`
+     (`restaurante.py:82`, `armazem.py:331`).
+  4. Concorrência: reserva ao propor (OS2), `failure "ocupado"` a um 2.º accept, `reject`/
+     `cancel` libertam reservas (ver "A alocação global ninguém a calcula" acima).
+  5. Tempo simulado vs real (`ESCALA_S`, `dormir_minutos`) e porque a seed não reproduz a corrida.
+  6. Reputação: fórmula, quando muda, o que não conta; testemunhos (P8).
+  7. Porque é descentralizado se o armazém parece um ponto central (OS1; serviço, não coordenador).
+- **Onde ficou:** foi feita a **Pergunta 1**, ainda **sem resposta**: *"O SPADE não traz uma
+  implementação de Contract Net. Como é que vocês o implementaram? Mostrem-me o que acontece,
+  ao nível das mensagens e dos comportamentos, desde que um restaurante gera um lote até
+  escolher a ONG."* Retomar por aqui.
+
 ## Resultados (v2, entregue; médias de 5–15 corridas)
 
 Taxa de resgate = kg que chegaram a quem precisa ÷ kg oferecidos. Equidade = índice de
