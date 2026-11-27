@@ -1,7 +1,7 @@
 # CLAUDE.md: Food Rescue Descentralizado
 
 Contexto para o Claude Code. Junta o que está no repositório e o que se decidiu
-e explicou nas conversas com o Claude (até 26/11/2026).
+e explicou nas conversas com o Claude (até 27/11/2026).
 
 ## Estado atual (ler primeiro)
 
@@ -159,6 +159,93 @@ frio partido → descarta; o limite é a validade.
 
 **Servidor XMPP embutido:** continua a ser SPADE com comunicação real (agentes autónomos,
 FIPA-ACL, XMPP); só não é preciso instalar o servidor. Corridas limpas e reprodutíveis (RNF06).
+
+## Mais respostas para a defesa (conversas de 26–27/11)
+
+**Quando se reparte um lote?** Em dois sítios.
+- *Entre ONGs (P2):* `dividir_lote` (`doador.py:64-77`) ordena por pontuação (não por kg); a 1.ª
+  leva `min(kg pedidos, resto)` e só o que sobra passa à seguinte. Se a mais bem pontuada quer
+  tudo, não há divisão (querer mais kg pesa na pontuação). O que nenhuma ONG quer vai ao armazém
+  (destino único, `restaurante.py:169-175`), exceto refrigerados no 1.º terço da validade, que
+  esperam no restaurante (`espera_por_ong`, `restaurante.py:149-158`). O armazém reparte o seu
+  estoque da mesma forma (`armazem.py:349-350`).
+- *Entre resgatadores (P3):* se ninguém propõe e algum livre recusou por `acima da capacidade`,
+  o maior desses leva o que cabe e o resto volta à fila (`doador.py:358-370`, `278-288`;
+  `restaurante.py:138-141`). Só o restaurante divide (`restaurante.py:88`). Divide antes de
+  esperar: mesmo com o carro ocupado, usa já as bicicletas livres.
+
+**"A alocação global ninguém a calcula: emerge das Contract Nets" (slide 5).** Não há otimizador
+global: cada lote tem o seu `ConduzirLote` e os seus leilões; cada ONG só conhece o seu espaço,
+cada resgatador o seu estado. A soma é sempre coerente porque a ONG reserva ao propor
+(`ong.py:83-84`, OS2), o resgatador responde `failure "ocupado"` a um 2.º accept
+(`resgatador.py:163-165`) e `reject`/`cancel` libertam reservas (`ong.py:91-103`). Não é ótima
+(gulosa, depende da ordem das mensagens); prova-se boa pelos resultados (perto do teto do transporte).
+
+**"O armazém é um buffer no tempo" (slide 6).** Muda a comida de *hora*, não de sítio: os
+restaurantes oferecem em blocos, as ONGs absorvem `consumo_kg_h` por hora. O armazém guarda o
+excedente e volta a oferecê-lo de hora a hora (`CICLO_ESTOQUE_MIN = 60`) por FEFO, quando as ONGs
+já têm espaço (`armazem.py:8-9`). Não coordena nem é obrigatório (ONGs primeiro). Custo: 2.ª
+viagem, doca (máx. 60 min para frio), receber 10 + preparar 15 min; por isso o frio espera.
+
+**Operadores (funções)** (`cenarios.py:66-71`; `armazem.py:22-27`: uma tarefa de cada vez, fila
+por prazo):
+
+| Configuração | Operadores | receber | controlar | preparar |
+|---|---|:-:|:-:|:-:|
+| S1, S4, S5 (base) | op1 rec+ctl, op2 prep, op3 rec+prep, op4 todas | 3 | 2 | 3 |
+| S2 | op1 rec+ctl, op2 prep | 1 | 1 | 1 |
+| S3 (sai o op4, `[:3]`) e demonstração (`config.py:125-129`) | op1–op3 | 2 | 1 | 2 |
+| S1×2 | 2 armazéns como o S1 | 3+3 | 2+2 | 3+3 |
+
+**Slide 9, "Resgate (6 / 12)":** número de veículos (S4 normal / dobro dos veículos). Sem rep.
+0,763 / 0,779; local 0,758 / 0,787; partilhada 0,758 / 0,789 (`resumo.json`). O resgate quase
+não muda (falta detetada a tempo; teto 0,81); as diferenças de 1–3 pontos estão dentro da variação.
+
+**Lotes mal rotulados (S4).** 3 lotes que o restaurante declara refrigerados mas já estão a 10 °C
+(limite 5 °C) (`cenarios.py:120-128`). Quem rotulou mal: o doador (de boa-fé; não se modela
+porquê: tabuleiro fora do frigorífico, frigorífico com falha...). O resgatador mede na recolha e
+recusa (`resgatador.py:231-241`); o restaurante descarta e cancela a reserva (`doador.py:271-277`);
+a reputação não muda (só "quebra da cadeia de frio" conta, `doador.py:420-422`). Justificação:
+o S4 vem dos requisitos (`01-requisitos.md:192`) e testa a **OS3**, separação de funções: o doador
+não certifica o próprio alimento (`02-analise-gaia.md:587`). 3 de 3 apanhados em todas as
+corridas; 65 de 335 kg → teto 0,81. Os doadores não são avaliados (limitação; trabalho futuro).
+
+**Slide 10, "Custos".** km/kg v1 → v2: S1 1,73 → 1,78; S1-sem-folga 1,33 → 1,73; S3-sem-folga
+1,39 → 1,83; S2 2,04 → 1,59 (desce, pesa a distância). Causa: dividir lotes = mais viagens
+pequenas (`01-requisitos.md:610`). Mensagens S1 39 → 46, sobretudo testemunhos (~6/entrega); sem
+folga descem (71 → 54), porque dividir evita rondas de "todos ocupados".
+
+**Slide 10, "Variância alta; todos conhecem todos".** Ex.: v1 S1 0,82–0,99; v2 S5 0,74–0,89; v2
+S4-sem-testemunhos 0,65–0,80. A seed fixa os sorteios, não qual lote apanha qual sorteio (ordem das
+mensagens; `01-requisitos.md:358`); poucos lotes (um de 20 kg = 6 pontos no S4). Por isso médias e
+nada concluído de 1–2 pontos. Todos conhecem todos: cada cfp vai a todas as ONGs e todos os
+resgatadores; no S1×2 msg/entrega 46 → 87 e km/kg 1,78 → 2,29 (~1/3 das entregas mudam de bairro).
+Trabalho futuro: vizinhança limitada.
+
+**Trabalho futuro: autonomia da caixa térmica por veículo (D9, `01-requisitos.md:214`).** Hoje a
+caixa é só sim/não e todos usam `LIMITE_FORA_DO_FRIO_MIN` = 60 min (`config.py:59-62`;
+`resgatador.py:122-123`), a mesma constante da doca: mistura o tempo que o alimento pode estar
+fora do frio com o tempo que a caixa aguenta. O carro nunca bate no limite (18 km a 0,5 km/min =
+36 + 10 min); a bicicleta de carga só faz ~12,5 km com frio. Proposta: um valor por veículo
+(geleira 60 ou 30 min, carrinha refrigerada sem limite).
+
+**Trabalho futuro: reatribuir entregas já aceites** (`v2/src/README.md:436`). Depois do accept o
+resgatador fica `ocupado` até ao fim (`resgatador.py:174`, `205`, `304`); só volta ao leilão se
+falhar (P7), nunca por haver alternativa melhor. Ex.: carro contratado para 5 kg às 20:00, às
+20:05 aparecem 30 kg e só há bicicletas. A v2 atenua na escolha (poupar veículos grandes,
+`doador.py:112`; dividir o lote), não depois. Reatribuir = *decommitment* (cancel + novo CNP):
+custa mensagens, km já feitos, instabilidade, negociação sem coordenador, e não deve contar para
+a reputação.
+
+## Apresentação (27/11): notas só no portátil
+
+Win + P → **Expandir** (em Duplicar as notas aparecem na tela). PowerPoint, separador
+Apresentação de Diapositivos: marcar **Utilizar a Vista de Apresentador** e, em Monitor, escolher a
+tela externa. F5 (início) / Shift + F5 (slide atual). Se ficar trocado: Definições de Apresentação →
+Trocar Vista de Apresentador e Apresentação. A+/A− aumentam as notas; B escurece a tela. Antes: testar
+na sala, "Não incomodar" (Win + N), fechar o resto, carregador, PDF dos slides numa pen e PDF com
+notas no telemóvel. Para mostrar a interface: arrastar o navegador para a tela grande ou Duplicar só
+durante a demo; correr ou abrir resultados antes (30–70 s por corrida, uma de cada vez).
 
 ## Resultados (v2, entregue; médias de 5–15 corridas)
 
